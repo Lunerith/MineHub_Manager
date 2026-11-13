@@ -1,0 +1,2 @@
+[*.{ts,vue,scss}]
+max_line_length = 100

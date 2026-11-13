@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <!-- 继承 Spring Boot 的版本管理和 Maven 构建默认配置 -->
+  <parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>4.1.2</version>
+    <relativePath/>
+  </parent>
+
+  <!-- 父工程只聚合模块, 不生成可执行 JAR -->
+  <groupId>com.minehub.minecraftmanager</groupId>
+  <artifactId>minehub-backend</artifactId>
+  <version>0.1.0-SNAPSHOT</version>
+  <packaging>pom</packaging>
+
+  <!-- 三个模块分别生成各自的构建产物 -->
+  <modules>
+    <module>minhub-keeper</module>
+    <module>minhub-plugins</module>
+    <module>minhub-admin</module>
+  </modules>
+
+  <!-- 统一使用 Java 21 编译, 并覆盖存在安全问题的 Logback 版本 -->
+  <properties>
+    <java.version>21</java.version>
+    <logback.version>1.6.6</logback.version>
+  </properties>
+</project>

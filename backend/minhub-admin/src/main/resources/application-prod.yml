@@ -1,0 +1,17 @@
+spring:
+  datasource:
+    url: jdbc:h2:file:${minehub.data-dir}/minehub
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+
+# 生产环境保存日志并限制归档大小和保留时间
+logging:
+  level:
+    root: info
+  file:
+    name: ${minehub.data-dir}/logs/admin.log
+  logback:
+    rollingpolicy:
+      max-file-size: 10MB
+      max-history: 30
+      total-size-cap: 1GB

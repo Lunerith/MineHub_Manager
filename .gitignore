@@ -1,0 +1,34 @@
+# 构建和编译产物
+*.exe
+*.dll
+*.class
+target/
+web/dist/
+web/.vite/
+
+# JavaScript 依赖和缓存
+web/coverage/
+web/node_modules/
+web/*.tsbuildinfo
+web/fonts/source/
+web/.stylelintcache
+web/packages/*/node_modules/
+
+# IntelliJ IDEA 配置
+.idea/
+*.iml
+
+# Windows 系统文件
+Thumbs.db
+Desktop.ini
+
+# 日志和临时文件
+*.log
+*.tmp
+tmp/
+
+# 本地环境和敏感配置
+/data/
+*.local
+.env.local
+.env.*.local

@@ -1,0 +1,37 @@
+spring:
+  # 应用名称和默认开发配置
+  application:
+    name: admin
+  profiles:
+    default: dev
+  datasource:
+    # 开发和生产环境共用 H2 驱动
+    driver-class-name: org.h2.Driver
+  jackson:
+    # Jackson 日期格式化使用的时区
+    time-zone: ${APP_TIME_ZONE:Asia/Shanghai}
+
+# 管理端 HTTP 端口
+server:
+  port: 8083
+
+# 数据目录默认为启动工作目录下的 data
+minehub:
+  data-dir: ${MINEHUB_DATA_DIR:./data}
+
+# 日志时间使用与 Jackson 相同的时区
+logging:
+  pattern:
+    dateformat: "yyyy-MM-dd'T'HH:mm:ss.SSSXXX,${APP_TIME_ZONE:Asia/Shanghai}"
+
+# MyBatis-Plus 基础配置
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    banner: false
+
+# Sa-Token 基础配置
+sa-token:
+  token-name: satoken
+  is-print: false
