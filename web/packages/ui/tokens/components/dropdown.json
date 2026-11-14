@@ -22,7 +22,7 @@
         "paddingHorizontal": { "$type": "dimension", "$value": "{semantic.spacing.comfortable}" },
         "gap": { "$type": "dimension", "$value": "{semantic.spacing.compact}" },
         "radius": { "$type": "dimension", "$value": "{semantic.radius.default}" },
-        "fontSize": { "$type": "dimension", "$value": "{semantic.fontSize.secondary}" },
+        "fontSize": { "$type": "dimension", "$value": "{semantic.fontSize.body}" },
         "text": {
           "$type": "color",
           "default": { "$value": "{semantic.color.text.primary}" },

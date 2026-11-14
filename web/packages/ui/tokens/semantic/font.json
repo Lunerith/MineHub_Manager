@@ -2,11 +2,11 @@
   "semantic": {
     "fontSize": {
       "$type": "dimension",
-      "display": { "$value": "{core.fontSize.3xl}" },
-      "brand": { "$value": "{core.fontSize.2xl}" },
-      "body": { "$value": "{core.fontSize.md}" },
-      "secondary": { "$value": "{core.fontSize.sm}" },
-      "large": { "$value": "{core.fontSize.lg}" }
+      "display": { "$value": "{core.fontSize.2xl}" },
+      "brand": { "$value": "{core.fontSize.xl}" },
+      "body": { "$value": "{core.fontSize.sm}" },
+      "secondary": { "$value": "{core.fontSize.xs}" },
+      "large": { "$value": "{core.fontSize.md}" }
     },
     "fontWeight": {
       "$type": "fontWeight",

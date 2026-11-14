@@ -8,7 +8,7 @@
       "border": { "$type": "color", "$value": "{semantic.color.border.default}" },
       "text": { "$type": "color", "$value": "{semantic.color.text.primary}" },
       "shadow": { "$type": "shadow", "$value": "{semantic.shadow.default}" },
-      "fontSize": { "$type": "dimension", "$value": "{semantic.fontSize.secondary}" },
+      "fontSize": { "$type": "dimension", "$value": "{semantic.fontSize.body}" },
       "lineHeight": { "$type": "number", "$value": "{semantic.lineHeight.body}" },
       "maxWidth": { "$type": "dimension", "$value": "240px" },
       "zIndex": { "$type": "number", "$value": "{semantic.zIndex.tooltip}" }

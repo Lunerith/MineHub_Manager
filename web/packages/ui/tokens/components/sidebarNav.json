@@ -7,7 +7,7 @@
         "height": { "$type": "dimension", "$value": "{semantic.spacing.spacious}" },
         "padding": { "$type": "dimension", "$value": "{semantic.spacing.default}" },
         "color": { "$type": "color", "$value": "{semantic.color.text.secondary}" },
-        "fontSize": { "$type": "dimension", "$value": "{semantic.fontSize.secondary}" },
+        "fontSize": { "$type": "dimension", "$value": "{semantic.fontSize.body}" },
         "fontWeight": { "$type": "fontWeight", "$value": "{semantic.fontWeight.medium}" },
         "lineHeight": { "$type": "number", "$value": "{semantic.lineHeight.body}" }
       },
@@ -16,7 +16,7 @@
         "padding": { "$type": "dimension", "$value": "{semantic.spacing.comfortable}" },
         "gap": { "$type": "dimension", "$value": "{semantic.spacing.default}" },
         "radius": { "$type": "dimension", "$value": "{semantic.radius.default}" },
-        "fontSize": { "$type": "dimension", "$value": "{semantic.fontSize.secondary}" },
+        "fontSize": { "$type": "dimension", "$value": "{semantic.fontSize.body}" },
         "text": {
           "$type": "color",
           "default": { "$value": "{semantic.color.text.secondary}" },

@@ -14,6 +14,7 @@ html, body {
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   font-family: 'AlibabaPuHuiTi', sans-serif;
+  font-size: var(--mh-semantic-font-size-body);
   color: var(--mh-semantic-color-text-primary);
   font-weight: var(--mh-semantic-font-weight-regular);
 }
