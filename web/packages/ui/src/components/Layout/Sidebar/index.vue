@@ -10,10 +10,10 @@ defineOptions({
 })
 
 // 定义组件属性
-const props = defineProps<MSidebarProps>()
+const props = withDefaults(defineProps<MSidebarProps>(), { width: 240 })
 
 // 计算侧边栏宽度样式
-const sidebarStyle = computed(() => getLayoutSizeStyle('width', props.width, 'var(--mh-components-layout-sidebar-width)'))
+const sidebarStyle = computed(() => getLayoutSizeStyle('width', props.collapsed ? props.collapsedWidth ?? props.width : props.width))
 </script>
 
 <template>
@@ -24,6 +24,7 @@ const sidebarStyle = computed(() => getLayoutSizeStyle('width', props.width, 'va
 
 <style scoped lang="scss">
 @use '../../../styles/modules/token' as token;
+@use '../../../styles/modules/motion' as motion;
 
 .m-layout-sidebar {
   height: 100%;
@@ -31,6 +32,12 @@ const sidebarStyle = computed(() => getLayoutSizeStyle('width', props.width, 'va
   display: flex;
   overflow: auto;
   grid-area: sidebar;
+  @include motion.transition(
+    $property: width,
+    $easing: var(--mh-components-sidebar-nav-motion-easing),
+    $duration: var(--mh-components-sidebar-nav-motion-collapse-duration)
+
+  );
 }
 
 @media (max-width: calc(token.$mh-semantic-breakpoint-tablet - 1px)) {
