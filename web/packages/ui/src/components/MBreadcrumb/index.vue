@@ -1,0 +1,69 @@
+<script setup lang="ts">
+// 引入依赖
+import { MIcon } from '../MIcon'
+import { ChevronRight } from 'lucide'
+import type { MBreadcrumbProps } from './types'
+
+// 定义组件名称和属性
+defineOptions({ name: 'MBreadcrumb' })
+const props = defineProps<MBreadcrumbProps>()
+</script>
+
+<template>
+  <TransitionGroup name="breadcrumb" tag="div" class="m-breadcrumb">
+    <div v-for="(item, index) in props.items" :key="item.key" class="m-breadcrumb__entry" :class="{ 'is-current': index === props.items.length - 1 }">
+      <span v-if="index > 0" class="m-breadcrumb__separator"><MIcon :icon="ChevronRight" /></span>
+      <span class="m-breadcrumb__item">
+        <span v-if="item.icon" class="m-breadcrumb__icon"><MIcon :icon="item.icon" /></span>
+        <Transition name="breadcrumb-label" mode="out-in">
+          <span :key="item.label" class="m-breadcrumb__label">{{ item.label }}</span>
+        </Transition>
+      </span>
+    </div>
+  </TransitionGroup>
+</template>
+
+<style scoped lang="scss">
+@use '../../styles/modules/motion' as motion;
+
+.m-breadcrumb {
+  min-width: 0;
+  display: flex;
+  overflow: hidden;
+  position: relative;
+  align-items: center;
+  font-size: var(--mh-semantic-font-size-body);
+
+  &__entry {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    color: var(--mh-semantic-color-text-secondary);
+
+    &.is-current { color: var(--mh-semantic-color-text-primary); }
+  }
+
+  &__item {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--mh-semantic-spacing-snug);
+    border-radius: var(--mh-semantic-radius-default);
+    padding: var(--mh-semantic-spacing-compact) var(--mh-semantic-spacing-default);
+    @include motion.transition($property: background-color);
+
+    &:hover { background: var(--mh-semantic-color-action-text-background-hover); }
+  }
+
+  &__separator, &__icon { display: flex; flex-shrink: 0; }
+  &__separator { color: var(--mh-semantic-color-icon-disabled); }
+  &__label { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+}
+
+.breadcrumb-move, .breadcrumb-enter-active, .breadcrumb-leave-active, .breadcrumb-label-enter-active, .breadcrumb-label-leave-active {
+  @include motion.transition($property: (opacity, transform));
+}
+
+.breadcrumb-leave-active { position: absolute; }
+.breadcrumb-enter-from, .breadcrumb-leave-to, .breadcrumb-label-enter-from, .breadcrumb-label-leave-to { opacity: 0; transform: translateY(4px); }
+</style>
