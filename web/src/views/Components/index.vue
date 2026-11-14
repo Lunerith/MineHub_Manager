@@ -1,10 +1,7 @@
 <script setup lang="ts">
 // 引入依赖
 import { ref } from 'vue'
-import {
-  ChevronDown, ChevronsRight, CircleHelp, LayoutTemplate, LogOut, MessageSquareText,
-  MousePointerClick, PanelLeft, Server, Settings, Shapes, SlidersHorizontal, UserRound
-} from 'lucide'
+import { ChevronDown, ChevronsRight, CircleHelp, LayoutTemplate, LogOut, MessageSquareText, MousePointerClick, PanelLeft, Server, Settings, Shapes, SlidersHorizontal, UserRound } from 'lucide'
 import type { IconNode } from 'lucide'
 import {
   MBreadcrumb, MButton, MCard, MConfigProvider, MContent, MDropdown, MFooter,

@@ -53,7 +53,7 @@ const SEMANTIC_GROUPS = [
   }
 ] as const
 
-// 定义 CSS 变量分组（变量名省略 --mh-semantic-color- 前缀）
+// 定义 CSS 变量分组
 const VARIABLE_GROUPS = [
   {
     label: '动作 · 主按钮',
@@ -208,16 +208,16 @@ onMounted(() => {
 }
 
 .design-card {
-  // 离屏区块跳过渲染, 降低长页面滚动重绘开销
   content-visibility: auto;
   contain-intrinsic-size: auto 560px;
 }
 
 .group-title {
-  margin-bottom: var(--mh-semantic-spacing-default);
-  font-size: var(--mh-semantic-font-size-caption);
-  font-weight: var(--mh-semantic-font-weight-medium);
   color: var(--mh-semantic-color-text-secondary);
+  font-size: var(--mh-semantic-font-size-caption);
+  margin-bottom: var(--mh-semantic-spacing-default);
+  font-weight: var(--mh-semantic-font-weight-medium);
+
 }
 
 // 核心色板
@@ -227,39 +227,38 @@ onMounted(() => {
   gap: var(--mh-semantic-spacing-default);
   padding: var(--mh-semantic-spacing-relaxed) 0;
 
-  &:first-of-type {
-    padding-top: 0;
-  }
+  &:first-of-type { padding-top: 0; }
 }
 
 .palette-label {
   flex: none;
   width: 56px;
+  color: var(--mh-semantic-color-text-secondary);
   padding-top: var(--mh-semantic-spacing-compact);
   font-size: var(--mh-semantic-font-size-caption);
-  color: var(--mh-semantic-color-text-secondary);
 }
 
 .palette-swatches {
-  display: flex;
-  gap: var(--mh-semantic-spacing-snug);
   flex: 1;
   min-width: 0;
+  display: flex;
   overflow-x: auto;
+  gap: var(--mh-semantic-spacing-snug);
   padding-bottom: var(--mh-semantic-spacing-compact);
 }
 
 .swatch {
+  height: 56px;
+  display: flex;
   flex: 1 0 62px;
   min-width: 62px;
-  height: 56px;
   box-sizing: border-box;
-  padding: var(--mh-semantic-spacing-snug) var(--mh-semantic-spacing-default);
-  border-radius: var(--mh-semantic-radius-default);
-  display: flex;
   flex-direction: column;
-  justify-content: space-between;
   align-items: flex-start;
+  justify-content: space-between;
+
+  border-radius: var(--mh-semantic-radius-default);
+  padding: var(--mh-semantic-spacing-snug) var(--mh-semantic-spacing-default);
 }
 
 .swatch-step {
@@ -268,12 +267,11 @@ onMounted(() => {
 }
 
 .swatch-hex {
-  font-size: var(--mh-semantic-font-size-caption);
-  font-family: var(--mh-semantic-font-family-mono, monospace);
   white-space: nowrap;
+  font-size: var(--mh-semantic-font-size-caption);
+  font-family: var(--mh-semantic-font-family-mono, monospace),sans-serif;
 }
 
-// 语义色
 .semantic-groups {
   display: flex;
   flex-direction: column;
@@ -302,17 +300,16 @@ onMounted(() => {
 }
 
 .semantic-label {
-  font-size: var(--mh-semantic-font-size-caption);
   color: var(--mh-semantic-color-text-primary);
+  font-size: var(--mh-semantic-font-size-caption);
 }
 
 .semantic-hex {
   font-size: var(--mh-semantic-font-size-caption);
-  font-family: var(--mh-semantic-font-family-mono, monospace);
   color: var(--mh-semantic-color-text-placeholder);
+  font-family: var(--mh-semantic-font-family-mono, monospace),sans-serif;
 }
 
-// CSS 变量
 .variable-groups {
   display: flex;
   flex-direction: column;
@@ -326,10 +323,10 @@ onMounted(() => {
 }
 
 .variable-row {
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: var(--mh-semantic-spacing-default);
-  min-width: 0;
 }
 
 .variable-chip {
@@ -345,17 +342,17 @@ onMounted(() => {
   flex: 1;
   min-width: 0;
   overflow: hidden;
-  text-overflow: ellipsis;
   white-space: nowrap;
-  font-family: var(--mh-semantic-font-family-mono, monospace);
-  font-size: var(--mh-semantic-font-size-caption);
+  text-overflow: ellipsis;
   color: var(--mh-semantic-color-text-secondary);
+  font-size: var(--mh-semantic-font-size-caption);
+  font-family: var(--mh-semantic-font-family-mono, monospace),sans-serif;
 }
 
 .variable-value {
   flex: none;
-  font-family: var(--mh-semantic-font-family-mono, monospace);
-  font-size: var(--mh-semantic-font-size-caption);
   color: var(--mh-semantic-color-text-primary);
+  font-size: var(--mh-semantic-font-size-caption);
+  font-family: var(--mh-semantic-font-family-mono, monospace),sans-serif;
 }
 </style>
