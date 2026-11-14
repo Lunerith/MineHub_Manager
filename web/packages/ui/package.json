@@ -3,7 +3,11 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "files": ["src", "styles", "tokens"],
+  "files": [
+    "src",
+    "styles",
+    "tokens"
+  ],
   "main": "./src/index.ts",
   "module": "./src/index.ts",
   "types": "./src/index.ts",
@@ -19,6 +23,7 @@
     "type-check": "vue-tsc --noEmit --project tsconfig.json"
   },
   "dependencies": {
+    "@floating-ui/vue": "^2.0.1",
     "lucide": "1.67.0",
     "morphicons": "2.0.2"
   },
