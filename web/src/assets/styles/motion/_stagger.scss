@@ -1,0 +1,18 @@
+// 引入组件库动效混入工具
+@use '@minehub/ui/motion/mixins' as motion;
+
+// 定义编排入场关键帧
+@include motion.keyframes(motion-stagger-enter) {
+  from { opacity: 0; transform: translateY(var(--motion-stagger-offset, 12px)); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+// 按索引错开元素的入场时间
+.motion-stagger-enter {
+  @include motion.animation(
+    $name: motion-stagger-enter,
+    $duration: var(--motion-stagger-duration, var(--mh-semantic-motion-duration-default)),
+    $easing: var(--mh-semantic-motion-easing-enter)
+  );
+  animation-delay: calc(var(--motion-stagger-index, 0) * var(--motion-stagger-interval, 60ms));
+}

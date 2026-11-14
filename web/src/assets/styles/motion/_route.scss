@@ -1,0 +1,16 @@
+// 引入组件库动效混入工具
+@use '@minehub/ui/motion/mixins' as motion;
+
+// 路由切换过渡预设
+.motion-route-enter-active, .motion-route-leave-active {
+  @include motion.transition(
+    $property: (opacity, transform),
+    $duration: var(--mh-semantic-motion-duration-default),
+    $easing: var(--mh-semantic-motion-easing-standard)
+  );
+}
+
+.motion-route-enter-from, .motion-route-leave-to {
+  opacity: 0;
+  transform: translateY(4px);
+}
