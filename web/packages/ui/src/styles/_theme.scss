@@ -1,0 +1,68 @@
+// 浅色和深色主题分别定义语义角色与组件角色, 确保嵌套主题能够重新计算变量
+@mixin component-tokens {
+  --mh-button-primary-bg: var(--mh-action-primary-bg);
+  --mh-button-primary-hover: var(--mh-action-primary-hover);
+  --mh-button-primary-active: var(--mh-action-primary-active);
+  --mh-button-primary-text: var(--mh-action-primary-text);
+  --mh-button-secondary-bg: var(--mh-action-secondary-bg);
+  --mh-button-secondary-hover: var(--mh-action-secondary-hover);
+  --mh-button-secondary-active: var(--mh-action-secondary-active);
+  --mh-button-secondary-text: var(--mh-action-secondary-text);
+  --mh-button-secondary-border: var(--mh-action-secondary-border);
+  --mh-button-ghost-bg: var(--mh-action-ghost-bg);
+  --mh-button-ghost-hover: var(--mh-action-ghost-hover);
+  --mh-button-ghost-active: var(--mh-action-ghost-active);
+  --mh-button-disabled-opacity: var(--mh-core-opacity-60);
+  --mh-button-radius: var(--mh-core-radius-lg);
+  --mh-button-gap: var(--mh-core-spacing-4);
+  --mh-button-padding-x: var(--mh-core-spacing-8);
+  --mh-button-duration: var(--mh-core-duration-160);
+  --mh-button-easing: var(--mh-core-easing-standard);
+}
+
+:root, [data-theme='light'] {
+  --mh-surface: var(--mh-core-color-white);
+  --mh-surface-border: var(--mh-core-color-neutral-200);
+  --mh-surface-shadow: var(--mh-core-shadow-sm);
+  --mh-action-primary-bg: var(--mh-core-color-brown-600);
+  --mh-action-primary-hover: var(--mh-core-color-brown-700);
+  --mh-action-primary-active: var(--mh-core-color-brown-800);
+  --mh-action-primary-text: var(--mh-core-color-white);
+  --mh-action-secondary-bg: var(--mh-core-color-white);
+  --mh-action-secondary-hover: var(--mh-core-color-neutral-100);
+  --mh-action-secondary-active: var(--mh-core-color-neutral-200);
+  --mh-action-secondary-text: var(--mh-core-color-neutral-900);
+  --mh-action-secondary-border: var(--mh-core-color-neutral-300);
+  --mh-action-ghost-bg: var(--mh-core-color-transparent);
+  --mh-action-ghost-hover: var(--mh-core-color-neutral-100);
+  --mh-action-ghost-active: var(--mh-core-color-neutral-200);
+  @include component-tokens;
+}
+
+[data-theme='dark'] {
+  --mh-surface: var(--mh-core-color-neutral-900);
+  --mh-surface-border: var(--mh-core-color-neutral-700);
+  --mh-surface-shadow: var(--mh-core-shadow-strong-sm);
+  --mh-action-primary-bg: var(--mh-core-color-brown-300);
+  --mh-action-primary-hover: var(--mh-core-color-brown-200);
+  --mh-action-primary-active: var(--mh-core-color-brown-100);
+  --mh-action-primary-text: var(--mh-core-color-brown-950);
+  --mh-action-secondary-bg: var(--mh-core-color-neutral-800);
+  --mh-action-secondary-hover: var(--mh-core-color-neutral-700);
+  --mh-action-secondary-active: var(--mh-core-color-neutral-600);
+  --mh-action-secondary-text: var(--mh-core-color-neutral-50);
+  --mh-action-secondary-border: var(--mh-core-color-neutral-600);
+  --mh-action-ghost-bg: var(--mh-core-color-transparent);
+  --mh-action-ghost-hover: var(--mh-core-color-neutral-800);
+  --mh-action-ghost-active: var(--mh-core-color-neutral-700);
+  @include component-tokens;
+}
+
+@keyframes mh-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .m-button { transition-duration: 0ms; }
+  .m-button__loader { animation: none; }
+}

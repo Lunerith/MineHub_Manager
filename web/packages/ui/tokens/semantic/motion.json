@@ -1,0 +1,17 @@
+{
+  "semantic": {
+    "motion": {
+      "duration": {
+        "$type": "duration",
+        "default": { "$value": "{core.duration.300}" }
+      },
+      "easing": {
+        "$type": "cubicBezier",
+        "linear": { "$value": "{core.easing.linear}" },
+        "standard": { "$value": "{core.easing.standard}" },
+        "enter": { "$value": "{core.easing.enter}" },
+        "exit": { "$value": "{core.easing.exit}" }
+      }
+    }
+  }
+}

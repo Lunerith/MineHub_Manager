@@ -1,0 +1,9 @@
+{
+  "semantic": {
+    "lineHeight": {
+      "$type": "number",
+      "body": { "$value": "{core.lineHeight.normal}" },
+      "heading": { "$value": "{core.lineHeight.tight}" }
+    }
+  }
+}

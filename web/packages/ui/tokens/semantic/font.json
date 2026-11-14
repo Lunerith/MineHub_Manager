@@ -1,0 +1,17 @@
+{
+  "semantic": {
+    "fontSize": {
+      "$type": "dimension",
+      "display": { "$value": "{core.fontSize.3xl}" },
+      "brand": { "$value": "{core.fontSize.2xl}" },
+      "body": { "$value": "{core.fontSize.md}" },
+      "secondary": { "$value": "{core.fontSize.sm}" }
+    },
+    "fontWeight": {
+      "$type": "fontWeight",
+      "regular": { "$value": "{core.fontWeight.400}" },
+      "medium": { "$value": "{core.fontWeight.500}" },
+      "semibold": { "$value": "{core.fontWeight.600}" }
+    }
+  }
+}

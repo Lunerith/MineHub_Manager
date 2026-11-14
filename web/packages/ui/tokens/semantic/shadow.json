@@ -1,0 +1,8 @@
+{
+  "semantic": {
+    "shadow": {
+      "$type": "shadow",
+      "default": { "$value": "{core.shadow.sm}" }
+    }
+  }
+}

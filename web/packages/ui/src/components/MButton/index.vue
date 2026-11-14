@@ -38,46 +38,53 @@ const isDisabled = computed(() => props.disabled || props.loading)
 
 <style scoped lang="scss">
 .m-button {
-  --m-button-background: #2563eb;
-  --m-button-background-hover: #1d4ed8;
+  --m-button-background: var(--mh-button-primary-bg);
+  --m-button-background-hover: var(--mh-button-primary-hover);
+  --m-button-background-active: var(--mh-button-primary-active);
   --m-button-border: transparent;
-  --m-button-color: #fff;
+  --m-button-color: var(--mh-button-primary-text);
 
   display: inline-flex;
   position: relative;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: var(--mh-button-gap);
   min-height: 36px;
-  padding: 0 16px;
+  padding: 0 var(--mh-button-padding-x);
   border: 1px solid var(--m-button-border);
-  border-radius: 6px;
+  border-radius: var(--mh-button-radius);
   background: var(--m-button-background);
   color: var(--m-button-color);
   cursor: pointer;
   font: inherit;
-  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+  transition: background-color var(--mh-button-duration) var(--mh-button-easing), border-color var(--mh-button-duration) var(--mh-button-easing), color var(--mh-button-duration) var(--mh-button-easing);
 
   &:hover:not(:disabled) {
     background: var(--m-button-background-hover);
   }
 
+  &:active:not(:disabled) {
+    background: var(--m-button-background-active);
+  }
+
   &:disabled {
     cursor: not-allowed;
-    opacity: 0.56;
+    opacity: var(--mh-button-disabled-opacity);
   }
 
   &--secondary {
-    --m-button-background: #fff;
-    --m-button-background-hover: #f5f5f5;
-    --m-button-border: #d4d4d4;
-    --m-button-color: #262626;
+    --m-button-background: var(--mh-button-secondary-bg);
+    --m-button-background-hover: var(--mh-button-secondary-hover);
+    --m-button-background-active: var(--mh-button-secondary-active);
+    --m-button-border: var(--mh-button-secondary-border);
+    --m-button-color: var(--mh-button-secondary-text);
   }
 
   &--ghost {
-    --m-button-background: transparent;
-    --m-button-background-hover: #f5f5f5;
-    --m-button-color: #262626;
+    --m-button-background: var(--mh-button-ghost-bg);
+    --m-button-background-hover: var(--mh-button-ghost-hover);
+    --m-button-background-active: var(--mh-button-ghost-active);
+    --m-button-color: var(--mh-button-secondary-text);
   }
 
   &__content--loading {
@@ -91,23 +98,8 @@ const isDisabled = computed(() => props.disabled || props.loading)
     border: 2px solid currentColor;
     border-right-color: transparent;
     border-radius: 50%;
-    animation: m-button-spin 700ms linear infinite;
+    animation: mh-spin 700ms linear infinite;
   }
 }
 
-@keyframes m-button-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .m-button {
-    transition-duration: 0ms;
-
-    &__loader {
-      animation-duration: 0ms;
-    }
-  }
-}
 </style>

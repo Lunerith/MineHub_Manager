@@ -1,0 +1,10 @@
+{
+  "semantic": {
+    "breakpoint": {
+      "$type": "dimension",
+      "tablet": { "$value": "{core.breakpoint.md}" },
+      "laptop": { "$value": "{core.breakpoint.lg}" },
+      "desktop": { "$value": "{core.breakpoint.xl}" }
+    }
+  }
+}

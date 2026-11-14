@@ -1,0 +1,10 @@
+{
+  "semantic": {
+    "radius": {
+      "$type": "dimension",
+      "none": { "$value": "{core.radius.none}" },
+      "default": { "$value": "{core.radius.xl}" },
+      "pill": { "$value": "{core.radius.full}" }
+    }
+  }
+}

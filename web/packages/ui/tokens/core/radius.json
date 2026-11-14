@@ -1,0 +1,16 @@
+{
+  "core": {
+    "radius": {
+      "$type": "dimension",
+      "none": { "$value": "0px" },
+      "sm": { "$value": "2px" },
+      "md": { "$value": "4px" },
+      "lg": { "$value": "6px" },
+      "xl": { "$value": "8px" },
+      "2xl": { "$value": "12px" },
+      "3xl": { "$value": "16px" },
+      "4xl": { "$value": "24px" },
+      "full": { "$value": "9999px" }
+    }
+  }
+}

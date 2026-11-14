@@ -1,0 +1,10 @@
+{
+  "semantic": {
+    "spacing": {
+      "$type": "dimension",
+      "compact": { "$value": "{core.spacing.2}" },
+      "default": { "$value": "{core.spacing.4}" },
+      "comfortable": { "$value": "{core.spacing.8}" }
+    }
+  }
+}
