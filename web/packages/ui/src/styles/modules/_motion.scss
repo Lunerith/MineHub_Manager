@@ -1,11 +1,16 @@
-// 定义状态变化过渡
+// 引入列表工具
+@use 'sass:list';
+
+// 定义单个或多个属性的状态变化过渡
 @mixin transition(
+  $delay: 0ms,
   $property: all,
-  $duration: var(--mh-semantic-motion-duration-default),
   $easing: var(--mh-semantic-motion-easing-standard),
-  $delay: 0ms
+  $duration: var(--mh-semantic-motion-duration-default),
 ) {
-  transition: $property $duration $easing $delay;
+  $transitions: ();
+  @each $item in $property { $transitions: list.append($transitions, ($item $duration $easing $delay), comma); }
+  transition: $transitions;
 }
 
 // 定义元素变换
@@ -23,11 +28,9 @@
 // 定义动画播放参数
 @mixin animation(
   $name,
-  $duration: var(--mh-semantic-motion-duration-default),
-  $easing: var(--mh-semantic-motion-easing-standard),
+  $fill-mode: both,
   $iteration-count: 1,
   $direction: normal,
-  $fill-mode: both
-) {
-  animation: $name $duration $easing $iteration-count $direction $fill-mode;
-}
+  $easing: var(--mh-semantic-motion-easing-standard),
+  $duration: var(--mh-semantic-motion-duration-default)
+) { animation: $name $duration $easing $iteration-count $direction $fill-mode; }

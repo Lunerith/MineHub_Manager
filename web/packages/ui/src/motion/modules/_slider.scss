@@ -1,0 +1,11 @@
+// 引入动效工具
+@use '../../styles/modules/motion' as motion;
+
+// 定义活动滑块的位置和尺寸过渡
+.motion-slider--active {
+  @include motion.transition(
+    $property: (transform, width, height),
+    $duration: var(--motion-slider-duration, var(--mh-semantic-motion-duration-default)),
+    $easing: var(--motion-slider-easing, var(--mh-semantic-motion-easing-standard))
+  );
+}

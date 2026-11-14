@@ -1,2 +1,3 @@
-// 预留 UI 组合式函数公共入口
-export type UiComposable = () => void
+// 导出滑块组合式函数和类型
+export { useMotionSlider } from './modules/useMotionSlider'
+export type { MotionSliderOptions, MotionSliderResult } from './modules/useMotionSlider'
