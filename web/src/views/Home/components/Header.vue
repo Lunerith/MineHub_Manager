@@ -1,8 +1,8 @@
 <script setup lang="ts">
 // 引入依赖
 import { PanelLeftClose, PanelLeftOpen } from 'lucide'
-import { MButton, MDropdown, MTooltip } from '@minehub/ui'
-import type { MDropdownItem } from '@minehub/ui'
+import { MBreadcrumb, MButton, MDropdown, MTooltip } from '@minehub/ui'
+import type { MBreadcrumbItem, MDropdownItem } from '@minehub/ui'
 import type { IconNode } from 'lucide'
 
 // 定义头部操作项
@@ -14,7 +14,7 @@ interface HomeHeaderAction {
 }
 
 // 定义组件属性和事件
-defineProps<{ userName: string, menuItems: MDropdownItem[], sidebarCollapsed: boolean, actions: HomeHeaderAction[] }>()
+defineProps<{ breadcrumbItems: MBreadcrumbItem[], userName: string, menuItems: MDropdownItem[], sidebarCollapsed: boolean, actions: HomeHeaderAction[] }>()
 const emit = defineEmits<{ select: [item: MDropdownItem], toggleSidebar: [], action: [key: string, event: MouseEvent] }>()
 </script>
 
@@ -29,6 +29,7 @@ const emit = defineEmits<{ select: [item: MDropdownItem], toggleSidebar: [], act
           :icon="sidebarCollapsed ? PanelLeftOpen : PanelLeftClose"
         />
       </MTooltip>
+      <MBreadcrumb :items="breadcrumbItems" />
     </div>
     <div class="home-header__right">
       <MTooltip
@@ -70,6 +71,7 @@ const emit = defineEmits<{ select: [item: MDropdownItem], toggleSidebar: [], act
 
 .home-header__left {
   flex: 1;
+  gap: var(--mh-semantic-spacing-default);
 }
 
 .home-header__right {

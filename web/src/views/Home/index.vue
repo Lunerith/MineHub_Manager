@@ -1,18 +1,18 @@
 <script setup lang="ts">
 // 引入依赖
 import { computed } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import { Bell, LogOut, Moon, Settings, Sun, UserRound } from 'lucide'
-import type { IconNode } from 'lucide'
-import { MFooter, MHeader, MLayout } from '@minehub/ui'
-import type { MDropdownItem } from '@minehub/ui'
-import { AccessRoutes } from '@/router'
-import { useAppStore } from '@/stores'
-import { useThemeTransition } from '@/composables'
 import { storeToRefs } from 'pinia'
+import type { IconNode } from 'lucide'
+import { useAppStore } from '@/stores'
+import { AccessRoutes } from '@/router'
 import HomeHeader from './components/Header.vue'
+import { useRoute, useRouter } from 'vue-router'
+import { useThemeTransition } from '@/composables'
 import HomeSidebar from './components/Sidebar.vue'
 import HomeContent from './components/Content.vue'
+import { MFooter, MHeader, MLayout } from '@minehub/ui'
+import type { MBreadcrumbItem, MDropdownItem } from '@minehub/ui'
+import { Bell, LogOut, Moon, Settings, Sun, UserRound } from 'lucide'
 
 // 定义侧边栏状态和路由
 const route = useRoute()
@@ -27,8 +27,16 @@ const menuRoutes = AccessRoutes().flatMap((item) => {
   if (!item.name || typeof title !== 'string' || typeof group !== 'string' || !Array.isArray(icon)) return []
   return [{ name: item.name, item: { label: title, icon: icon as IconNode, group, to: router.resolve({ name: item.name }).path } }]
 })
+
 const menuItems = menuRoutes.map(({ item }) => item)
 const activeTo = computed(() => menuRoutes.find(({ name }) => route.matched.some((record) => record.name === name))?.item.to)
+
+// 根据匹配的路由生成面包屑
+const breadcrumbItems = computed<MBreadcrumbItem[]>(() => route.matched.flatMap((record) => {
+  const { title, icon } = record.meta
+  if (typeof title !== 'string') return []
+  return [{ key: record.path, label: title, icon: Array.isArray(icon) ? icon as IconNode : undefined }]
+}))
 
 // 定义用户菜单展示数据
 const userName = '用户'
@@ -46,7 +54,6 @@ const headerActions = computed(() => [
 function handleHeaderAction(key: string, event: MouseEvent) {
   if (key === 'theme') void toggleTheme(event)
 }
-
 </script>
 
 <template>
@@ -62,6 +69,7 @@ function handleHeaderAction(key: string, event: MouseEvent) {
       <MHeader>
         <HomeHeader
           :user-name="userName"
+          :breadcrumb-items="breadcrumbItems"
           :menu-items="userMenuItems"
           :actions="headerActions"
           :sidebar-collapsed="appStore.isSidebarCollapsed"
@@ -70,7 +78,6 @@ function handleHeaderAction(key: string, event: MouseEvent) {
         />
       </MHeader>
       <HomeContent />
-      <MFooter>4</MFooter>
     </MLayout>
   </MLayout>
 </template>

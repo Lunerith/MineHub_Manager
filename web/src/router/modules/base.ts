@@ -1,4 +1,5 @@
 // 引入依赖
+import { House } from 'lucide'
 import type { RouteRecordRaw } from 'vue-router'
 import { AccessRoutes } from './access'
 
@@ -10,7 +11,7 @@ export function BaseRoutes(): RouteRecordRaw[] {
       name: 'home',
       component: () => import('@/views/Home/index.vue'),
       redirect: { name: 'instances' },
-      meta: { title: '首页' },
+      meta: { title: '首页', icon: House },
       children: AccessRoutes()
     },
     {
