@@ -121,6 +121,7 @@ $button-types: primary, success, warning, error, info, text;
 
   &__ripple { inset: -1px; }
   &__icon { flex-shrink: 0; }
+  &--text { box-shadow: none; }
   &__label { white-space: nowrap; }
   &--circle { border-radius: var(--mh-semantic-radius-pill); }
   &__icon, &__label { align-items: center; display: inline-flex; }
