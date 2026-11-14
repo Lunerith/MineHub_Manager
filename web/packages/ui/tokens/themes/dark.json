@@ -9,6 +9,10 @@
         "default": { "$value": "{core.color.neutral.900}" },
         "muted": { "$value": "{core.color.neutral.800}" }
       },
+      "brand": {
+        "subtle": { "$value": "{core.color.brown.900}" },
+        "foreground": { "$value": "{core.color.brown.200}" }
+      },
       "text": {
         "primary": { "$value": "{core.color.neutral.50}" },
         "secondary": { "$value": "{core.color.neutral.400}" },

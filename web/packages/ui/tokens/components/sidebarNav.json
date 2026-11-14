@@ -1,0 +1,45 @@
+{
+  "components": {
+    "sidebarNav": {
+      "padding": { "$type": "dimension", "$value": "{semantic.spacing.default}" },
+      "groupGap": { "$type": "dimension", "$value": "{semantic.spacing.comfortable}" },
+      "groupLabel": {
+        "height": { "$type": "dimension", "$value": "{semantic.spacing.spacious}" },
+        "padding": { "$type": "dimension", "$value": "{semantic.spacing.default}" },
+        "color": { "$type": "color", "$value": "{semantic.color.text.secondary}" },
+        "fontSize": { "$type": "dimension", "$value": "{semantic.fontSize.secondary}" },
+        "fontWeight": { "$type": "fontWeight", "$value": "{semantic.fontWeight.medium}" },
+        "lineHeight": { "$type": "number", "$value": "{semantic.lineHeight.body}" }
+      },
+      "item": {
+        "height": { "$type": "dimension", "$value": "40px" },
+        "padding": { "$type": "dimension", "$value": "{semantic.spacing.comfortable}" },
+        "gap": { "$type": "dimension", "$value": "{semantic.spacing.default}" },
+        "radius": { "$type": "dimension", "$value": "{semantic.radius.default}" },
+        "fontSize": { "$type": "dimension", "$value": "{semantic.fontSize.body}" },
+        "text": {
+          "$type": "color",
+          "default": { "$value": "{semantic.color.text.secondary}" },
+          "active": { "$value": "{semantic.color.text.primary}" }
+        },
+        "icon": {
+          "color": {
+            "$type": "color",
+            "default": { "$value": "{semantic.color.icon.secondary}" },
+            "active": { "$value": "{semantic.color.brand.foreground}" }
+          }
+        },
+        "background": {
+          "$type": "color",
+          "hover": { "$value": "{semantic.color.action.text.background.hover}" },
+          "active": { "$value": "{semantic.color.brand.subtle}" }
+        }
+      },
+      "motion": {
+        "sliderDuration": { "$type": "duration", "$value": "{semantic.motion.duration.slider}" },
+        "collapseDuration": { "$type": "duration", "$value": "{semantic.motion.duration.collapse}" },
+        "easing": { "$type": "cubicBezier", "$value": "{semantic.motion.easing.standard}" }
+      }
+    }
+  }
+}

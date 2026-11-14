@@ -4,6 +4,8 @@
       "duration": {
         "$type": "duration",
         "default": { "$value": "{core.duration.300}" },
+        "slider": { "$value": "{core.duration.220}" },
+        "collapse": { "$value": "{core.duration.240}" },
         "ripple": { "$value": "{core.duration.640}" }
       },
       "easing": {
