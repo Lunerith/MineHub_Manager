@@ -1,0 +1,125 @@
+{
+  "components": {
+    "button": {
+      "$type": "color",
+      "shadow": {
+        "$type": "shadow",
+        "default": { "$value": "{semantic.shadow.default}" }
+      },
+      "primary": {
+        "background": {
+          "default": { "$value": "{semantic.color.action.primary.background.default}" },
+          "hover": { "$value": "{semantic.color.action.primary.background.hover}" },
+          "active": { "$value": "{semantic.color.action.primary.background.active}" },
+          "disabled": { "$value": "{semantic.color.action.primary.background.disabled}" }
+        },
+        "text": {
+          "default": { "$value": "{semantic.color.action.primary.text.default}" },
+          "disabled": { "$value": "{semantic.color.action.primary.text.disabled}" }
+        },
+        "rippleColor": { "$value": "{semantic.color.action.primary.background.default}" },
+        "border": {
+          "default": { "$value": "{semantic.color.action.primary.border.default}" },
+          "hover": { "$value": "{semantic.color.action.primary.border.hover}" },
+          "active": { "$value": "{semantic.color.action.primary.border.active}" },
+          "disabled": { "$value": "{semantic.color.action.primary.border.disabled}" }
+        }
+      },
+      "success": {
+        "background": {
+          "default": { "$value": "{semantic.color.action.success.background.default}" },
+          "hover": { "$value": "{semantic.color.action.success.background.hover}" },
+          "active": { "$value": "{semantic.color.action.success.background.active}" },
+          "disabled": { "$value": "{semantic.color.action.success.background.disabled}" }
+        },
+        "text": {
+          "default": { "$value": "{semantic.color.action.success.text.default}" },
+          "disabled": { "$value": "{semantic.color.action.success.text.disabled}" }
+        },
+        "rippleColor": { "$value": "{semantic.color.action.success.background.default}" },
+        "border": {
+          "default": { "$value": "{semantic.color.action.success.border.default}" },
+          "hover": { "$value": "{semantic.color.action.success.border.hover}" },
+          "active": { "$value": "{semantic.color.action.success.border.active}" },
+          "disabled": { "$value": "{semantic.color.action.success.border.disabled}" }
+        }
+      },
+      "warning": {
+        "background": {
+          "default": { "$value": "{semantic.color.action.warning.background.default}" },
+          "hover": { "$value": "{semantic.color.action.warning.background.hover}" },
+          "active": { "$value": "{semantic.color.action.warning.background.active}" },
+          "disabled": { "$value": "{semantic.color.action.warning.background.disabled}" }
+        },
+        "text": {
+          "default": { "$value": "{semantic.color.action.warning.text.default}" },
+          "disabled": { "$value": "{semantic.color.action.warning.text.disabled}" }
+        },
+        "rippleColor": { "$value": "{semantic.color.action.warning.background.default}" },
+        "border": {
+          "default": { "$value": "{semantic.color.action.warning.border.default}" },
+          "hover": { "$value": "{semantic.color.action.warning.border.hover}" },
+          "active": { "$value": "{semantic.color.action.warning.border.active}" },
+          "disabled": { "$value": "{semantic.color.action.warning.border.disabled}" }
+        }
+      },
+      "error": {
+        "background": {
+          "default": { "$value": "{semantic.color.action.error.background.default}" },
+          "hover": { "$value": "{semantic.color.action.error.background.hover}" },
+          "active": { "$value": "{semantic.color.action.error.background.active}" },
+          "disabled": { "$value": "{semantic.color.action.error.background.disabled}" }
+        },
+        "text": {
+          "default": { "$value": "{semantic.color.action.error.text.default}" },
+          "disabled": { "$value": "{semantic.color.action.error.text.disabled}" }
+        },
+        "rippleColor": { "$value": "{semantic.color.action.error.background.default}" },
+        "border": {
+          "default": { "$value": "{semantic.color.action.error.border.default}" },
+          "hover": { "$value": "{semantic.color.action.error.border.hover}" },
+          "active": { "$value": "{semantic.color.action.error.border.active}" },
+          "disabled": { "$value": "{semantic.color.action.error.border.disabled}" }
+        }
+      },
+      "info": {
+        "background": {
+          "default": { "$value": "{semantic.color.action.info.background.default}" },
+          "hover": { "$value": "{semantic.color.action.info.background.hover}" },
+          "active": { "$value": "{semantic.color.action.info.background.active}" },
+          "disabled": { "$value": "{semantic.color.action.info.background.disabled}" }
+        },
+        "text": {
+          "default": { "$value": "{semantic.color.action.info.text.default}" },
+          "disabled": { "$value": "{semantic.color.action.info.text.disabled}" }
+        },
+        "rippleColor": { "$value": "{semantic.color.action.info.background.default}" },
+        "border": {
+          "default": { "$value": "{semantic.color.action.info.border.default}" },
+          "hover": { "$value": "{semantic.color.action.info.border.hover}" },
+          "active": { "$value": "{semantic.color.action.info.border.active}" },
+          "disabled": { "$value": "{semantic.color.action.info.border.disabled}" }
+        }
+      },
+      "text": {
+        "background": {
+          "default": { "$value": "{semantic.color.action.text.background.default}" },
+          "hover": { "$value": "{semantic.color.action.text.background.hover}" },
+          "active": { "$value": "{semantic.color.action.text.background.active}" },
+          "disabled": { "$value": "{semantic.color.action.text.background.disabled}" }
+        },
+        "text": {
+          "default": { "$value": "{semantic.color.action.text.text.default}" },
+          "disabled": { "$value": "{semantic.color.action.text.text.disabled}" }
+        },
+        "rippleColor": { "$value": "{semantic.color.action.text.background.default}" },
+        "border": {
+          "default": { "$value": "{semantic.color.action.text.border.default}" },
+          "hover": { "$value": "{semantic.color.action.text.border.hover}" },
+          "active": { "$value": "{semantic.color.action.text.border.active}" },
+          "disabled": { "$value": "{semantic.color.action.text.border.disabled}" }
+        }
+      }
+    }
+  }
+}

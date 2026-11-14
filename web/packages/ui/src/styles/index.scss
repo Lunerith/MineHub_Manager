@@ -1,5 +1,7 @@
 // 导入基础变量
 @use 'modules/token';
+@use 'modules/motion';
+@use '../motion' as motion-presets;
 
 // 定义全局滚动条样式
 * {

@@ -62,7 +62,7 @@
             "disabled": { "$value": "{core.color.neutral.200}" }
           }
         },
-        "ghost": {
+        "text": {
           "background": {
             "default": { "$value": "{core.color.transparent}" },
             "hover": { "$value": "{core.color.neutral.100}" },

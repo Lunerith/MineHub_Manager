@@ -1,0 +1,46 @@
+// 引入动效工具
+@use '../../styles/modules/motion' as motion;
+
+// 定义旋转动效
+@include motion.keyframes(motion-spin) {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+// 定义淡入动效
+@include motion.keyframes(motion-fade-in) {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+// 定义淡出动效
+@include motion.keyframes(motion-fade-out) {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+// 定义旋转 class 动效
+.motion-spin {
+  @include motion.animation(
+    $name: motion-spin,
+    $duration: 1000ms,
+    $easing: var(--mh-semantic-motion-easing-linear),
+    $iteration-count: infinite
+  );
+}
+
+// 定义淡入 class 动效
+.motion-fade-in {
+  @include motion.animation(
+    $name: motion-fade-in,
+    $easing: var(--mh-semantic-motion-easing-enter)
+  );
+}
+
+// 定义淡出 class 动效
+.motion-fade-out {
+  @include motion.animation(
+    $name: motion-fade-out,
+    $easing: var(--mh-semantic-motion-easing-exit)
+  );
+}

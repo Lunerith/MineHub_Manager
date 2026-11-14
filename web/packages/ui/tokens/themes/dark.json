@@ -62,7 +62,7 @@
             "disabled": { "$value": "{core.color.neutral.800}" }
           }
         },
-        "ghost": {
+        "text": {
           "background": {
             "default": { "$value": "{core.color.transparent}" },
             "hover": { "$value": "{core.color.neutral.800}" },
@@ -179,6 +179,10 @@
           "border": { "$value": "{core.color.orange.800}" }
         }
       }
+    },
+    "opacity": {
+      "$type": "number",
+      "ripple": { "$value": "{core.opacity.80}" }
     }
   }
 }

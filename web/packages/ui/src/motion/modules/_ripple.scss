@@ -1,0 +1,33 @@
+// 引入动效工具
+@use '../../styles/modules/motion' as motion;
+
+// 定义波纹扩散关键帧
+@include motion.keyframes(motion-ripple-spread) {
+  from { box-shadow: 0 0 0.5px 0 var(--motion-ripple-color, currentColor); }
+  to { box-shadow: 0 0 0.5px 4.5px var(--motion-ripple-color, currentColor); }
+}
+
+// 定义波纹透明度关键帧
+@include motion.keyframes(motion-ripple-opacity) {
+  from { opacity: var(--mh-semantic-opacity-ripple); }
+  to { opacity: 0; }
+}
+
+// 定义波纹动效层
+.motion-ripple {
+  inset: 0;
+  opacity: 0;
+  position: absolute;
+  pointer-events: none;
+  border-radius: inherit;
+  z-index: var(--mh-semantic-z-index-ripple);
+  animation-iteration-count: 1;
+  animation-duration: var(--mh-semantic-motion-duration-ripple);
+  animation-timing-function: var(--mh-semantic-motion-easing-enter), var(--mh-semantic-motion-easing-enter);
+}
+
+// 处理主动触发状态
+.motion-ripple--active {
+  animation-name: motion-ripple-spread, motion-ripple-opacity;
+  animation-fill-mode: forwards;
+}

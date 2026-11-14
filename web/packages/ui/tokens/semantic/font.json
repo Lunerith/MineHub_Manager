@@ -5,7 +5,8 @@
       "display": { "$value": "{core.fontSize.3xl}" },
       "brand": { "$value": "{core.fontSize.2xl}" },
       "body": { "$value": "{core.fontSize.md}" },
-      "secondary": { "$value": "{core.fontSize.sm}" }
+      "secondary": { "$value": "{core.fontSize.sm}" },
+      "large": { "$value": "{core.fontSize.lg}" }
     },
     "fontWeight": {
       "$type": "fontWeight",

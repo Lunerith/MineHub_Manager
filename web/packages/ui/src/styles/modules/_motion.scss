@@ -1,0 +1,33 @@
+// 定义状态变化过渡
+@mixin transition(
+  $property: all,
+  $duration: var(--mh-semantic-motion-duration-default),
+  $easing: var(--mh-semantic-motion-easing-standard),
+  $delay: 0ms
+) {
+  transition: $property $duration $easing $delay;
+}
+
+// 定义元素变换
+@mixin transform($value) {
+  transform: $value;
+}
+
+// 定义关键帧动画
+@mixin keyframes($name) {
+  @keyframes #{$name} {
+    @content;
+  }
+}
+
+// 定义动画播放参数
+@mixin animation(
+  $name,
+  $duration: var(--mh-semantic-motion-duration-default),
+  $easing: var(--mh-semantic-motion-easing-standard),
+  $iteration-count: 1,
+  $direction: normal,
+  $fill-mode: both
+) {
+  animation: $name $duration $easing $iteration-count $direction $fill-mode;
+}

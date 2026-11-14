@@ -1,0 +1,161 @@
+<script setup lang="ts">
+// 引入依赖
+import { LoaderCircle } from 'lucide'
+import MIcon from '../MIcon/index.vue'
+import type { MButtonProps } from './types'
+import { computed, nextTick, onBeforeUnmount, ref } from 'vue'
+
+// 定义组件名称
+defineOptions({
+  name: 'MButton'
+})
+
+// 定义组件属性
+const props = withDefaults(defineProps<MButtonProps>(), {
+  type: 'primary',
+  size: 'medium',
+  circle: false,
+  disabled: false,
+  loading: false
+})
+
+// 计算按钮禁用状态
+const isDisabled = computed(() => props.disabled || props.loading)
+
+// 定义波纹动效状态
+let ripplePlayId = 0
+let rippleTimer: number | undefined
+
+const isRippleActive = ref(false)
+const rippleElement = ref<HTMLElement | null>(null)
+
+
+// 清理波纹动效定时器
+onBeforeUnmount(() => {
+  ripplePlayId++
+  if (rippleTimer !== undefined) window.clearTimeout(rippleTimer)
+})
+
+// 计算按钮图标
+const buttonIcon = computed(() => props.loading ? LoaderCircle : props.icon)
+
+// 计算按钮样式类名
+const buttonClass = computed(() => [
+  `m-button--${props.type}`,
+  `m-button--${props.size}`,
+  {
+    'm-button--circle': props.circle,
+    'm-button--disabled': props.disabled,
+    'm-button--loading': props.loading
+  }
+])
+
+// 触发并重启动效波纹
+const handleClick = () => {
+  if (isDisabled.value || props.type === 'text') return
+  if (rippleTimer !== undefined) window.clearTimeout(rippleTimer)
+  isRippleActive.value = false
+  const currentPlayId = ++ripplePlayId
+  void nextTick(() => {
+    if (currentPlayId !== ripplePlayId || !rippleElement.value || isDisabled.value || props.type === 'text') return
+    void rippleElement.value?.offsetHeight
+    isRippleActive.value = true
+    rippleTimer = window.setTimeout(() => {
+      isRippleActive.value = false
+      rippleTimer = undefined
+    }, 1000)
+  })
+}
+</script>
+
+<template>
+  <button class="m-button" type="button" :class="buttonClass" :disabled="isDisabled" @click="handleClick">
+    <span v-if="buttonIcon" class="m-button__icon"><MIcon :icon="buttonIcon" /></span>
+    <span v-if="!props.circle && $slots.default" class="m-button__label"><slot /></span>
+    <span v-if="props.type !== 'text'" ref="rippleElement" class="m-button__ripple motion-ripple" :class="{ 'motion-ripple--active': isRippleActive }" aria-hidden="true"/>
+  </button>
+</template>
+
+<style scoped lang="scss">
+@use 'sass:map';
+
+$button-size: (
+  small: (
+    font-size: var(--mh-semantic-font-size-secondary),
+    padding: var(--mh-semantic-spacing-compact) var(--mh-semantic-spacing-default)
+  ),
+  medium: (
+    font-size: var(--mh-semantic-font-size-body),
+    padding: var(--mh-semantic-spacing-compact) var(--mh-semantic-spacing-comfortable)
+  ),
+  large: (
+    font-size: var(--mh-semantic-font-size-large),
+    padding: var(--mh-semantic-spacing-compact) var(--mh-semantic-spacing-comfortable)
+  )
+);
+
+$button-types: primary, success, warning, error, info, text;
+
+.m-button {
+  padding: 0;
+  min-width: 0;
+  font: inherit;
+  color: inherit;
+  max-width: 100%;
+  cursor: pointer;
+  appearance: none;
+  position: relative;
+  width: fit-content;
+  align-items: center;
+  justify-self: start;
+  display: inline-flex;
+  align-self: flex-start;
+  box-sizing: border-box;
+  justify-content: center;
+  border: 1px solid transparent;
+  background-color: transparent;
+  gap: var(--mh-semantic-spacing-compact);
+  border-radius: var(--mh-semantic-radius-default);
+  line-height: var(--mh-semantic-line-height-body);
+  box-shadow: var(--mh-components-button-shadow-default);
+
+  &__ripple { inset: -1px; }
+  &__icon { flex-shrink: 0; }
+  &__label { white-space: nowrap; }
+  &--circle { border-radius: var(--mh-semantic-radius-pill); }
+  &__icon, &__label { align-items: center; display: inline-flex; }
+
+  @each $type in $button-types {
+    &--#{$type} {
+      --motion-ripple-color: var(--mh-components-button-#{$type}-ripple-color);
+      color: var(--mh-components-button-#{$type}-text-default);
+      border-color: var(--mh-components-button-#{$type}-border-default);
+      background-color: var(--mh-components-button-#{$type}-background-default);
+
+      &:hover:not(:disabled) {
+        border-color: var(--mh-components-button-#{$type}-border-hover);
+        background-color: var(--mh-components-button-#{$type}-background-hover);
+      }
+
+      &:active:not(:disabled) {
+        border-color: var(--mh-components-button-#{$type}-border-active);
+        background-color: var(--mh-components-button-#{$type}-background-active);
+      }
+
+      &:disabled {
+        cursor: not-allowed;
+        color: var(--mh-components-button-#{$type}-text-disabled);
+        border-color: var(--mh-components-button-#{$type}-border-disabled);
+        background-color: var(--mh-components-button-#{$type}-background-disabled);
+      }
+    }
+  }
+
+  @each $size, $properties in $button-size {
+    &--#{$size} {
+      padding: map.get($properties, padding);
+      font-size: map.get($properties, font-size);
+    }
+  }
+}
+</style>

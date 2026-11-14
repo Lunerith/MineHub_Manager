@@ -2,6 +2,7 @@
   "semantic": {
     "zIndex": {
       "$type": "number",
+      "ripple": { "$value": "{core.zIndex.10}" },
       "dropdown": { "$value": "{core.zIndex.20}" },
       "modal": { "$value": "{core.zIndex.40}" },
       "tooltip": { "$value": "{core.zIndex.50}" },

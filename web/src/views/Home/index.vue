@@ -11,7 +11,7 @@ import { MContent, MFooter, MHeader, MLayout, MSidebar } from '@minehub/ui'
       <MContent>
         <RouterView />
       </MContent>
-      <MFooter>3</MFooter>
+      <MFooter>4</MFooter>
     </MLayout>
   </MLayout>
 </template>

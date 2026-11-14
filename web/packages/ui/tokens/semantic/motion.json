@@ -3,7 +3,8 @@
     "motion": {
       "duration": {
         "$type": "duration",
-        "default": { "$value": "{core.duration.300}" }
+        "default": { "$value": "{core.duration.300}" },
+        "ripple": { "$value": "{core.duration.640}" }
       },
       "easing": {
         "$type": "cubicBezier",

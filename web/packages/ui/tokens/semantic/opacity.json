@@ -1,0 +1,8 @@
+{
+  "semantic": {
+    "opacity": {
+      "$type": "number",
+      "ripple": { "$value": "{core.opacity.60}" }
+    }
+  }
+}
