@@ -1,0 +1,2 @@
+// 定义通用 UI 尺寸
+export type UiSize = 'small' | 'medium' | 'large'
