@@ -11,10 +11,7 @@ export function resolveLayoutSize(value: LayoutSizeValue): string {
 }
 
 // 生成布局组件使用的尺寸样式
-export function getLayoutSizeStyle(
-  dimension: LayoutDimension,
-  value: LayoutSizeValue
-): CSSProperties {
+export function getLayoutSizeStyle(dimension: LayoutDimension, value: LayoutSizeValue): CSSProperties {
   const size = resolveLayoutSize(value)
   return dimension === 'height' ? { height: size } : { width: size }
 }

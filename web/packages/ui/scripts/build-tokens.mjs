@@ -1,6 +1,6 @@
 // 引入依赖
-import { readdir, readFile, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
+import { readdir, readFile, writeFile } from 'node:fs/promises'
 
 // 定义输入和输出路径
 const tokensDir = fileURLToPath(new URL('../tokens/', import.meta.url))

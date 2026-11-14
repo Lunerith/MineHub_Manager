@@ -3,6 +3,7 @@
     "sidebarNav": {
       "padding": { "$type": "dimension", "$value": "{semantic.spacing.default}" },
       "groupGap": { "$type": "dimension", "$value": "{semantic.spacing.comfortable}" },
+      "itemSpacing": { "$type": "dimension", "$value": "{semantic.spacing.compact}" },
       "groupLabel": {
         "height": { "$type": "dimension", "$value": "{semantic.spacing.spacious}" },
         "padding": { "$type": "dimension", "$value": "{semantic.spacing.default}" },

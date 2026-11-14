@@ -1,8 +1,8 @@
 <script setup lang="ts">
 // 引入依赖
-import { computed, inject, ref, watch } from 'vue'
-import { ChevronDown } from 'lucide'
 import { MIcon } from '../MIcon'
+import { ChevronDown } from 'lucide'
+import { computed, inject, ref, watch } from 'vue'
 import { uiConfigKey } from '../MConfigProvider/context'
 import { useFloatingPosition } from '../../composables'
 import type { MDropdownEmits, MDropdownItem, MDropdownProps } from './types'

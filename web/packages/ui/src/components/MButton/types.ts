@@ -7,10 +7,10 @@ export type MButtonType = 'primary' | 'success' | 'warning' | 'error' | 'info' |
 
 // 定义按钮属性
 export interface MButtonProps {
-  type?: MButtonType
   size?: UiSize
-  circle?: boolean
   icon?: IconNode
-  disabled?: boolean
+  circle?: boolean
   loading?: boolean
+  disabled?: boolean
+  type?: MButtonType
 }

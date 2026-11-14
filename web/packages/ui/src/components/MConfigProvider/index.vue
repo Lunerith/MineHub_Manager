@@ -1,7 +1,9 @@
 <script setup lang="ts">
 // 引入依赖
 import { uiConfigKey } from './context'
+import MMessage from '../MMessage/index.vue'
 import type { MConfigProviderProps, UiTheme } from './types'
+import { useMessageState } from '../MMessage/useMessageState'
 import { computed, inject, provide, useTemplateRef } from 'vue'
 
 // 定义名称
@@ -13,17 +15,25 @@ defineOptions({
 const props = defineProps<MConfigProviderProps>()
 
 // 继承父级主题并向后代提供响应式配置 & 获取配置器根元素作为浮层挂载点
+const messages = useMessageState()
 const parentConfig = inject(uiConfigKey, null)
 const provider = useTemplateRef<HTMLElement>('provider')
 const currentTheme = computed<UiTheme>(() => props.theme ?? parentConfig?.theme.value ?? 'light')
 
 // 通过 provide 向组件树注入主题和挂载点
-provide(uiConfigKey, { theme: currentTheme, providerElement: provider })
+provide(uiConfigKey, { theme: currentTheme, providerElement: provider, message: messages.service })
 </script>
 
 <template>
   <div ref="provider" class="m-config-provider" :data-theme="currentTheme">
     <slot />
+    <MMessage
+      @close="messages.close"
+      :items="messages.visible"
+      @left="messages.finishLeave"
+      @expanded="messages.setExpanded"
+      :expanded="messages.expanded.value"
+    />
   </div>
 </template>
 

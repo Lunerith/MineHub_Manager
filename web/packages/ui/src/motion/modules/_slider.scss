@@ -5,7 +5,7 @@
 .motion-slider--active {
   @include motion.transition(
     $property: (transform, width, height),
-    $duration: var(--motion-slider-duration, var(--mh-semantic-motion-duration-default)),
-    $easing: var(--motion-slider-easing, var(--mh-semantic-motion-easing-standard))
+    $easing: var(--motion-slider-easing, var(--mh-semantic-motion-easing-standard)),
+    $duration: var(--motion-slider-duration, var(--mh-semantic-motion-duration-default))
   );
 }

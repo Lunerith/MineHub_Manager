@@ -11,6 +11,8 @@ export interface MTooltipProps {
   hideDelay?: number
 }
 
+// 定义提示浮层的状态变更事件
 export interface MTooltipEmits {
+  // 通知调用方提示浮层的显示状态变化
   'update:open': [open: boolean]
 }

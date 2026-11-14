@@ -71,6 +71,7 @@ function handleBeforeLeave(element: Element) {
   floating.value = element as HTMLElement
 }
 
+// 离场完成后释放浮层引用和位置监听
 function handleAfterLeave() {
   if (isOpen.value) return
   isPresent.value = false
@@ -84,16 +85,19 @@ watch(isOpen, (open) => {
   else if (!portalTarget.value) isPresent.value = false
 }, { flush: 'sync' })
 
+// 禁用提示时取消待处理任务并关闭当前浮层
 watch(() => props.disabled, (disabled) => {
   if (!disabled) return
   clearTimer()
   setOpen(false)
 })
 
+// 挂载目标销毁后清理未打开的浮层状态
 watch(portalTarget, (target) => {
   if (!target && !isOpen.value) isPresent.value = false
 })
 
+// 卸载时清理延迟显示或隐藏的计时器
 onBeforeUnmount(clearTimer)
 </script>
 

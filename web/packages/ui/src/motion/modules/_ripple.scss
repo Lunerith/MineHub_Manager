@@ -20,14 +20,14 @@
   position: absolute;
   pointer-events: none;
   border-radius: inherit;
-  z-index: var(--mh-semantic-z-index-ripple);
   animation-iteration-count: 1;
+  z-index: var(--mh-semantic-z-index-ripple);
   animation-duration: var(--mh-semantic-motion-duration-ripple);
   animation-timing-function: var(--mh-semantic-motion-easing-enter), var(--mh-semantic-motion-easing-enter);
 }
 
 // 处理主动触发状态
 .motion-ripple--active {
-  animation-name: motion-ripple-spread, motion-ripple-opacity;
   animation-fill-mode: forwards;
+  animation-name: motion-ripple-spread, motion-ripple-opacity;
 }

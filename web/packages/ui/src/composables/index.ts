@@ -5,3 +5,6 @@ export type { MotionSliderOptions, MotionSliderResult } from './modules/useMotio
 // 导出浮层定位组合式函数和类型
 export { useFloatingPosition } from './modules/useFloatingPosition'
 export type { FloatingPlacement, FloatingStrategy, FloatingPositionOptions, FloatingPositionResult } from './modules/useFloatingPosition'
+
+// 导出消息组合式函数
+export { useMessage } from './modules/useMessage'

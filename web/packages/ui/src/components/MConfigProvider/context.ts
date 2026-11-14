@@ -1,9 +1,12 @@
 // 引入依赖
 import type { UiTheme } from './types'
+import type { MessageService } from '../MMessage'
 import type { ComputedRef, InjectionKey, Ref } from 'vue'
+
 
 // 定义配置上下文
 export interface UiConfig {
+  message: MessageService
   theme: ComputedRef<UiTheme>
   providerElement: Readonly<Ref<HTMLElement | null>>
 }

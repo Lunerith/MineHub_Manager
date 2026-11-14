@@ -176,9 +176,10 @@ watch(() => props.collapsed, () => { updateSlider() }, { flush: 'post' })
   }
 }
 
-.m-sidebar-nav__group :deep(.m-tooltip__trigger) { display: flex; width: 100%; }
 .m-sidebar-nav.is-collapsed .m-sidebar-nav__label { width: 0; opacity: 0; }
+.m-sidebar-nav__group :deep(.m-tooltip__trigger) { display: flex; width: 100%; }
 .m-sidebar-nav.is-collapsed .m-sidebar-nav__group-label { height: 0; opacity: 0; }
 .m-sidebar-nav.is-collapsed .m-sidebar-nav__icon { left: 50%; transform: translateX(-50%); }
 .m-sidebar-nav__item.is-active .m-sidebar-nav__icon { color: var(--mh-components-sidebar-nav-item-icon-color-active); }
+.m-sidebar-nav__group :deep(.m-tooltip__trigger + .m-tooltip__trigger) { margin-top: var(--mh-components-sidebar-nav-item-spacing); }
 </style>

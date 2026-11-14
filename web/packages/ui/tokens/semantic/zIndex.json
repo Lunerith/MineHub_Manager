@@ -6,7 +6,7 @@
       "dropdown": { "$value": "{core.zIndex.60}" },
       "modal": { "$value": "{core.zIndex.40}" },
       "tooltip": { "$value": "{core.zIndex.50}" },
-      "message": { "$value": "{core.zIndex.60}" }
+      "message": { "$value": "{core.zIndex.70}" }
     }
   }
 }

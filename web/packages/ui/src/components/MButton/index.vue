@@ -103,11 +103,11 @@ $button-types: primary, success, warning, error, info, text;
   line-height: var(--mh-semantic-line-height-body);
   box-shadow: var(--mh-components-button-shadow-default);
   transition:
-    width var(--mh-semantic-motion-duration-default) var(--mh-semantic-motion-easing-standard),
-    background-color var(--mh-semantic-motion-duration-fast) var(--mh-semantic-motion-easing-standard),
-    border-color var(--mh-semantic-motion-duration-fast) var(--mh-semantic-motion-easing-standard),
     color var(--mh-semantic-motion-duration-fast) var(--mh-semantic-motion-easing-standard),
-    box-shadow var(--mh-semantic-motion-duration-fast) var(--mh-semantic-motion-easing-standard);
+    width var(--mh-semantic-motion-duration-default) var(--mh-semantic-motion-easing-standard),
+    box-shadow var(--mh-semantic-motion-duration-fast) var(--mh-semantic-motion-easing-standard),
+    border-color var(--mh-semantic-motion-duration-fast) var(--mh-semantic-motion-easing-standard),
+    background-color var(--mh-semantic-motion-duration-fast) var(--mh-semantic-motion-easing-standard);
 
   &--circle {
     padding: 0;
@@ -125,9 +125,9 @@ $button-types: primary, success, warning, error, info, text;
 
   @each $type in $button-types {
     &--#{$type} {
-      --motion-ripple-color: var(--mh-components-button-#{$type}-ripple-color);
       color: var(--mh-components-button-#{$type}-text-default);
       border-color: var(--mh-components-button-#{$type}-border-default);
+      --motion-ripple-color: var(--mh-components-button-#{$type}-ripple-color);
       background-color: var(--mh-components-button-#{$type}-background-default);
 
       &:hover:not(:disabled) {
@@ -151,8 +151,9 @@ $button-types: primary, success, warning, error, info, text;
 
   @each $size in small, medium, large {
     &--#{$size} {
-      padding: var(--mh-components-button-size-#{$size}-padding-vertical) var(--mh-components-button-size-#{$size}-padding-horizontal);
       font-size: var(--mh-components-button-size-#{$size}-font-size);
+      padding: var(--mh-components-button-size-#{$size}-padding-vertical) var(--mh-components-button-size-#{$size}-padding-horizontal);
+
     }
   }
 }

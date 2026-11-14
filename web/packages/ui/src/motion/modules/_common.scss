@@ -38,8 +38,6 @@
   );
 }
 
-.motion-rotate--active { transform: rotate(180deg); }
-
 // 定义淡入 class 动效
 .motion-fade-in {
   @include motion.animation(
@@ -55,4 +53,7 @@
     $easing: var(--mh-semantic-motion-easing-exit)
   );
 }
+
+// 定义激活状态下的半圈旋转
+.motion-rotate--active { transform: rotate(180deg); }
 

@@ -1,0 +1,25 @@
+// 定义全局滚动条样式
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--mh-semantic-color-border-strong) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-clip: padding-box;
+  border-radius: var(--mh-semantic-radius-pill);
+  background-color: var(--mh-semantic-color-border-strong);
+  border: 2px solid transparent;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: var(--mh-semantic-color-icon-secondary);
+}

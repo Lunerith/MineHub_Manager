@@ -2,7 +2,6 @@
 import type { CSSProperties, Ref } from 'vue'
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
-
 // 定义滑块定位所需的元素
 export interface MotionSliderOptions {
   observe?: Readonly<Ref<readonly Element[]>>

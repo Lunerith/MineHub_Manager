@@ -4,7 +4,6 @@ import { computed } from 'vue'
 import type { MHeaderProps } from './types'
 import { getLayoutSizeStyle } from '../../../utils'
 
-
 // 定义组件名称
 defineOptions({
   name: 'MHeader'

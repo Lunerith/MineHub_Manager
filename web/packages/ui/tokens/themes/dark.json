@@ -3,11 +3,11 @@
     "color": {
       "$type": "color",
       "background": {
-        "page": { "$value": "{core.color.black}" }
+        "page": { "$value": "{core.color.neutral.950}" }
       },
       "surface": {
-        "default": { "$value": "{core.color.neutral.950}" },
-        "muted": { "$value": "{core.color.neutral.900}" }
+        "default": { "$value": "{core.color.neutral.900}" },
+        "muted": { "$value": "{core.color.neutral.800}" }
       },
       "brand": {
         "wash": { "$value": "{core.color.brown.800}" },
