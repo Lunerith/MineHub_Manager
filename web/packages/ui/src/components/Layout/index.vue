@@ -25,6 +25,10 @@ defineOptions({
   overflow: hidden;
 }
 
+.m-layout > .m-layout {
+  grid-area: content;
+}
+
 @media (max-width: calc(token.$mh-semantic-breakpoint-tablet - 1px)) {
   .m-layout {
     grid-template-areas: 'header' 'content' 'sidebar' 'footer';

@@ -1,6 +1,7 @@
 // 引入依赖
 import App from './App.vue'
 import { createApp } from 'vue'
+import { setupStore } from './stores'
 import { setupRouter } from './router'
 import { MineHubUi } from '@minehub/ui'
 
@@ -8,6 +9,7 @@ import { MineHubUi } from '@minehub/ui'
 export async function startMineHub() {
   const app = createApp(App)
   await setupRouter(app)
+  await setupStore(app)
   app.use(MineHubUi)
   app.mount('#app')
 }
