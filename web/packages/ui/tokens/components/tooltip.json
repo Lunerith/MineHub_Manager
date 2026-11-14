@@ -1,0 +1,17 @@
+{
+  "components": {
+    "tooltip": {
+      "paddingVertical": { "$type": "dimension", "$value": "{semantic.spacing.compact}" },
+      "paddingHorizontal": { "$type": "dimension", "$value": "{semantic.spacing.default}" },
+      "radius": { "$type": "dimension", "$value": "{semantic.radius.default}" },
+      "background": { "$type": "color", "$value": "{semantic.color.surface.default}" },
+      "border": { "$type": "color", "$value": "{semantic.color.border.default}" },
+      "text": { "$type": "color", "$value": "{semantic.color.text.primary}" },
+      "shadow": { "$type": "shadow", "$value": "{semantic.shadow.default}" },
+      "fontSize": { "$type": "dimension", "$value": "{semantic.fontSize.secondary}" },
+      "lineHeight": { "$type": "number", "$value": "{semantic.lineHeight.body}" },
+      "maxWidth": { "$type": "dimension", "$value": "240px" },
+      "zIndex": { "$type": "number", "$value": "{semantic.zIndex.tooltip}" }
+    }
+  }
+}

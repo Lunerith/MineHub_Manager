@@ -16,7 +16,7 @@
         "padding": { "$type": "dimension", "$value": "{semantic.spacing.comfortable}" },
         "gap": { "$type": "dimension", "$value": "{semantic.spacing.default}" },
         "radius": { "$type": "dimension", "$value": "{semantic.radius.default}" },
-        "fontSize": { "$type": "dimension", "$value": "{semantic.fontSize.body}" },
+        "fontSize": { "$type": "dimension", "$value": "{semantic.fontSize.secondary}" },
         "text": {
           "$type": "color",
           "default": { "$value": "{semantic.color.text.secondary}" },

@@ -1,0 +1,44 @@
+{
+  "components": {
+    "dropdown": {
+      "padding": { "$type": "dimension", "$value": "{semantic.spacing.compact}" },
+      "menuGap": { "$type": "dimension", "$value": "{semantic.spacing.compact}" },
+      "radius": { "$type": "dimension", "$value": "{semantic.radius.default}" },
+      "background": { "$type": "color", "$value": "{semantic.color.surface.default}" },
+      "border": { "$type": "color", "$value": "{semantic.color.border.default}" },
+      "shadow": { "$type": "shadow", "$value": "{semantic.shadow.default}" },
+      "zIndex": { "$type": "number", "$value": "{semantic.zIndex.dropdown}" },
+      "trigger": {
+        "paddingVertical": { "$type": "dimension", "$value": "{semantic.spacing.compact}" },
+        "paddingHorizontal": { "$type": "dimension", "$value": "{semantic.spacing.comfortable}" },
+        "radius": { "$type": "dimension", "$value": "{semantic.radius.default}" },
+        "backgroundHover": { "$type": "color", "$value": "{semantic.color.action.text.background.hover}" },
+        "backgroundActive": { "$type": "color", "$value": "{semantic.color.action.text.background.active}" },
+        "textDisabled": { "$type": "color", "$value": "{semantic.color.action.text.text.disabled}" }
+      },
+      "item": {
+        "lineHeight": { "$type": "number", "$value": "{semantic.lineHeight.body}" },
+        "paddingVertical": { "$type": "dimension", "$value": "{semantic.spacing.snug}" },
+        "paddingHorizontal": { "$type": "dimension", "$value": "{semantic.spacing.comfortable}" },
+        "gap": { "$type": "dimension", "$value": "{semantic.spacing.compact}" },
+        "radius": { "$type": "dimension", "$value": "{semantic.radius.default}" },
+        "fontSize": { "$type": "dimension", "$value": "{semantic.fontSize.secondary}" },
+        "text": {
+          "$type": "color",
+          "default": { "$value": "{semantic.color.text.primary}" },
+          "disabled": { "$value": "{semantic.color.action.text.text.disabled}" },
+          "danger": { "$value": "{semantic.color.feedback.error.text}" }
+        },
+        "background": {
+          "$type": "color",
+          "hover": { "$value": "{semantic.color.action.text.background.hover}" },
+          "active": { "$value": "{semantic.color.action.text.background.active}" },
+          "dangerHover": { "$value": "{semantic.color.feedback.error.background}" }
+        }
+      },
+      "empty": {
+        "text": { "$type": "color", "$value": "{semantic.color.text.secondary}" }
+      }
+    }
+  }
+}

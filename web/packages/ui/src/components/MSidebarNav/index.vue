@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // 引入依赖
 import { MIcon } from '../MIcon'
+import { MTooltip } from '../MTooltip'
 import { RouterLink } from 'vue-router'
 import { computed, ref, watch } from 'vue'
 import { useMotionSlider } from '../../composables'
@@ -54,17 +55,21 @@ watch(() => props.collapsed, () => { updateSlider() }, { flush: 'post' })
     <div class="m-sidebar-nav__slider motion-slider" :class="{ 'motion-slider--active': sliderReady }" :style="sliderStyle" />
     <div v-for="group in groups" :key="group.name" class="m-sidebar-nav__group">
       <div v-if="group.name" class="m-sidebar-nav__group-label"><span class="m-sidebar-nav__group-label-text">{{ group.name }}</span></div>
-      <RouterLink
-        :to="item.to"
+      <MTooltip
         :key="item.to"
+        placement="right"
+        :content="item.label"
         v-for="item in group.items"
-        class="m-sidebar-nav__item"
-        @click="emit('select', item, $event)"
-        :title="props.collapsed ? item.label : undefined"
-        :class="{ 'is-active': item.to === props.activeTo }">
-        <span class="m-sidebar-nav__icon"><MIcon :icon="item.icon" /></span>
-        <span class="m-sidebar-nav__label">{{ item.label }}</span>
-      </RouterLink>
+        :disabled="!props.collapsed">
+        <RouterLink
+          :to="item.to"
+          class="m-sidebar-nav__item"
+          @click="emit('select', item, $event)"
+          :class="{ 'is-active': item.to === props.activeTo }">
+          <span class="m-sidebar-nav__icon"><MIcon :icon="item.icon" /></span>
+          <span class="m-sidebar-nav__label">{{ item.label }}</span>
+        </RouterLink>
+      </MTooltip>
     </div>
   </nav>
 </template>
@@ -119,6 +124,7 @@ watch(() => props.collapsed, () => { updateSlider() }, { flush: 'post' })
   }
 
   &__item {
+    width: 100%;
     display: flex;
     overflow: hidden;
     position: relative;
@@ -170,6 +176,7 @@ watch(() => props.collapsed, () => { updateSlider() }, { flush: 'post' })
   }
 }
 
+.m-sidebar-nav__group :deep(.m-tooltip__trigger) { display: flex; width: 100%; }
 .m-sidebar-nav.is-collapsed .m-sidebar-nav__label { width: 0; opacity: 0; }
 .m-sidebar-nav.is-collapsed .m-sidebar-nav__group-label { height: 0; opacity: 0; }
 .m-sidebar-nav.is-collapsed .m-sidebar-nav__icon { left: 50%; transform: translateX(-50%); }

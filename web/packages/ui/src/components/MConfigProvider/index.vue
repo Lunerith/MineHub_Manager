@@ -1,8 +1,8 @@
 <script setup lang="ts">
 // 引入依赖
-import { computed, inject, provide } from 'vue'
 import { uiConfigKey } from './context'
 import type { MConfigProviderProps, UiTheme } from './types'
+import { computed, inject, provide, useTemplateRef } from 'vue'
 
 // 定义名称
 defineOptions({
@@ -12,16 +12,17 @@ defineOptions({
 // 组件属性
 const props = defineProps<MConfigProviderProps>()
 
-// 继承父级主题并向后代提供响应式配置
+// 继承父级主题并向后代提供响应式配置 & 获取配置器根元素作为浮层挂载点
 const parentConfig = inject(uiConfigKey, null)
+const provider = useTemplateRef<HTMLElement>('provider')
 const currentTheme = computed<UiTheme>(() => props.theme ?? parentConfig?.theme.value ?? 'light')
 
-// 通过 provide 向组件树注入当前主题配置
-provide(uiConfigKey, { theme: currentTheme })
+// 通过 provide 向组件树注入主题和挂载点
+provide(uiConfigKey, { theme: currentTheme, providerElement: provider })
 </script>
 
 <template>
-  <div class="m-config-provider" :data-theme="currentTheme">
+  <div ref="provider" class="m-config-provider" :data-theme="currentTheme">
     <slot />
   </div>
 </template>
@@ -31,5 +32,7 @@ provide(uiConfigKey, { theme: currentTheme })
   width: 100%;
   height: 100%;
   min-height: 100vh;
+  color: var(--mh-semantic-color-text-primary);
+  background-color: var(--mh-semantic-color-background-page);
 }
 </style>

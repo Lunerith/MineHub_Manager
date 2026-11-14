@@ -26,7 +26,7 @@ Token 使用项目内部的简洁 JSON 格式: `$type` 定义类型, `$value` �
 
 默认使用浅色主题, 在根元素或局部容器上设置 `data-theme="dark"` 可切换深色主题, `data-theme="light"` 可在深色范围内恢复浅色主题。当前按钮变量保留在 `src/styles/modules/_theme.scss` 中作为组件层过渡映射, 表面阴影暂时使用通用默认阴影
 
-可以使用 `MConfigProvider` 为其后代指定主题, `theme` 支持 `light` 和 `dark`。未设置时继承最近的父级配置, 没有父级时默认为 `light`; 主题选择和保存由应用负责。配置组件会渲染一个带 `data-theme` 的容器, 暂不提供浮层挂载点
+可以使用 `MConfigProvider` 为其后代指定主题, `theme` 支持 `light` 和 `dark`。未设置时继承最近的父级配置, 没有父级时默认为 `light`; 主题选择和保存由应用负责。配置组件将带 `data-theme` 的根元素通过内部上下文提供给后代, 可作为浮层挂载点; 挂载前或卸载后引用为 `null`
 
 ```vue
 <MConfigProvider theme="dark">
@@ -69,3 +69,49 @@ const { sliderStyle, sliderReady, updateSlider } = useMotionSlider({ container, 
 ```
 
 容器或目标尺寸变化会自动同步, 目标切换时执行过渡。通过可选的 `observe` 传入其他需要观察尺寸的元素引用; 如果位置发生变化但观察元素尺寸不变, 在 DOM 更新后调用 `updateSlider()`。过渡时间和缓动可分别通过 `--motion-slider-duration`、`--motion-slider-easing` 设置。
+
+## 浮层定位
+
+`useFloatingPosition` 使用 Floating UI 定位浮层, 不处理打开方式、关闭方式或挂载位置。它接收响应式 `open` 状态, 返回触发元素和浮层的引用、定位样式、实际方向、定位完成状态及手动更新函数:
+
+```vue
+<script setup lang="ts">
+import { ref } from 'vue'
+import { useFloatingPosition } from '@minehub/ui'
+
+const open = ref(false)
+const { reference, floating, floatingStyles, placement, isPositioned, update } = useFloatingPosition({
+  open,
+  placement: 'top',
+  offset: 8,
+  padding: 8
+})
+</script>
+
+<template>
+  <button ref="reference" @click="open = !open">切换浮层</button>
+  <div v-if="open" ref="floating" :style="floatingStyles">浮层内容</div>
+</template>
+```
+
+`placement` 支持 `top`、`bottom`、`left`、`right`, 默认 `bottom`; 空间不足时可能自动翻转, 返回的 `placement` 为实际方向。`offset` 是触发元素与浮层的间距, `padding` 是边界避让距离, 默认均为 `8`; `strategy` 支持 `absolute` 和 `fixed`, 默认 `absolute`。这些选项可以传入响应式引用或 getter。
+
+`open` 表示浮层是否实际可见: 即使使用 `v-show` 保留 DOM, 关闭时也会停止位置监听; 使用离场动画时应在动画结束后将其设为 `false`。使用方可在 `isPositioned` 为 `true` 后展示浮层, 避免首次定位前闪动。需要为浮层添加 `transform` 动效时, 应将动效应用到内部元素, 避免覆盖定位样式。Tooltip 和 Dropdown 通过最近的 `MConfigProvider` 获取挂载点并自行管理 Teleport。
+
+## 下拉菜单
+
+`MDropdown` 使用默认插槽作为触发区域, 接收 `items`、`disabled` 和 `placement`, 并在选择菜单项时触发 `select`。使用时需要位于 `MConfigProvider` 内; 可通过 `v-model:open` 控制显示状态, 未传入时由组件内部管理。菜单项支持 `key`、`label`、`icon`、`disabled` 和 `danger`, 当前仅提供结构与交互逻辑。
+
+## 文字提示
+
+`MTooltip` 使用默认插槽作为触发区域, 通过 `content` 属性或 `content` 插槽提供简短说明, 插槽优先。组件需要位于 `MConfigProvider` 内; 未找到挂载点时不会渲染浮层。
+
+```vue
+<MTooltip content="重启服务器" placement="top">
+  <MButton>重启</MButton>
+</MTooltip>
+```
+
+鼠标或触控笔进入触发区域后默认延迟 300ms 显示, 离开后延迟 100ms 隐藏, 可通过 `showDelay` 和 `hideDelay` 调整, 单位为毫秒。指针移入浮层会取消隐藏。`placement` 默认为 `top`, 空间不足时自动翻转; `disabled` 禁止悬停触发并请求关闭。
+
+可使用 `v-model:open` 控制显示状态, 未传入时由组件内部管理; 受控时调用方需响应 `update:open`。触屏不会模拟悬停, 因此重要信息应同时通过其他方式提供。触发区域由 `inline-flex` 元素包裹, 原生禁用控件可通过此包装元素触发提示; 插槽内容应为简短说明, 不包含交互控件。

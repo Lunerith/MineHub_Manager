@@ -2,7 +2,8 @@
   "components": {
     "layout": {
       "$type": "dimension",
-      "horizontalPadding": { "$value": "{semantic.spacing.default}" }
+      "horizontalPadding": { "$value": "{semantic.spacing.default}" },
+      "headerHorizontalPadding": { "$value": "{semantic.spacing.comfortable}" }
     }
   }
 }

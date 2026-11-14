@@ -29,6 +29,17 @@
   );
 }
 
+// 定义状态切换旋转动效
+.motion-rotate {
+  @include motion.transition(
+    $property: transform,
+    $duration: var(--motion-rotate-duration, var(--mh-semantic-motion-duration-default)),
+    $easing: var(--motion-rotate-easing, var(--mh-semantic-motion-easing-standard))
+  );
+}
+
+.motion-rotate--active { transform: rotate(180deg); }
+
 // 定义淡入 class 动效
 .motion-fade-in {
   @include motion.animation(
@@ -44,3 +55,4 @@
     $easing: var(--mh-semantic-motion-easing-exit)
   );
 }
+

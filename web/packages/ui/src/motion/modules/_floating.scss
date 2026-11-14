@@ -1,0 +1,26 @@
+// 引入动效工具
+@use '../../styles/modules/motion' as motion;
+
+// 定义浮层淡入淡出和方向位移动效
+.motion-pop-enter-active,
+.motion-pop-leave-active {
+  @include motion.transition($property: opacity);
+  .motion-pop__content { @include motion.transition($property: transform); }
+}
+
+.motion-pop-enter-from, .motion-pop-leave-to {
+  opacity: 0;
+  .motion-pop__content {
+    transform: translate(var(--motion-pop-x, 0), var(--motion-pop-y, 0)) scale(0.96);
+  }
+}
+
+.motion-pop--top { --motion-pop-y: 4px; }
+.motion-pop--left { --motion-pop-x: 4px; }
+.motion-pop--right { --motion-pop-x: -4px; }
+.motion-pop--bottom { --motion-pop-y: -4px; }
+.motion-pop-leave-active { pointer-events: none; }
+.motion-pop--top .motion-pop__content { transform-origin: bottom center; }
+.motion-pop--bottom .motion-pop__content { transform-origin: top center; }
+.motion-pop--left .motion-pop__content { transform-origin: right center; }
+.motion-pop--right .motion-pop__content { transform-origin: left center; }

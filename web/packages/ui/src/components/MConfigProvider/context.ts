@@ -1,11 +1,11 @@
 // 引入依赖
 import type { UiTheme } from './types'
-import type { ComputedRef, InjectionKey } from 'vue'
-
+import type { ComputedRef, InjectionKey, Ref } from 'vue'
 
 // 定义配置上下文
 export interface UiConfig {
   theme: ComputedRef<UiTheme>
+  providerElement: Readonly<Ref<HTMLElement | null>>
 }
 
 // 定义配置注入键

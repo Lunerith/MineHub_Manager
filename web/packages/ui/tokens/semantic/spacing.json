@@ -2,7 +2,9 @@
   "semantic": {
     "spacing": {
       "$type": "dimension",
+      "tight": { "$value": "{core.spacing.1}" },
       "compact": { "$value": "{core.spacing.2}" },
+      "snug": { "$value": "{core.spacing.3}" },
       "default": { "$value": "{core.spacing.4}" },
       "comfortable": { "$value": "{core.spacing.8}" },
       "spacious": { "$value": "{core.spacing.14}" }

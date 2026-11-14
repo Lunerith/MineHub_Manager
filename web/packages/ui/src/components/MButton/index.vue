@@ -120,13 +120,20 @@ $button-types: primary, success, warning, error, info, text;
   border-radius: var(--mh-semantic-radius-default);
   line-height: var(--mh-semantic-line-height-body);
   box-shadow: var(--mh-components-button-shadow-default);
-  @include motion.transition($property: width);
+  @include motion.transition($property: (width, background-color));
+
+  &--circle {
+    padding: 0;
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+    border-radius: var(--mh-semantic-radius-pill);
+  }
 
   &__ripple { inset: -1px; }
   &__icon { flex-shrink: 0; }
   &--text { box-shadow: none; }
   &__label { white-space: nowrap; }
-  &--circle { border-radius: var(--mh-semantic-radius-pill); }
   &__icon, &__label { align-items: center; display: inline-flex; }
 
   @each $type in $button-types {

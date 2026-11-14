@@ -1,0 +1,158 @@
+<script setup lang="ts">
+// 引入依赖
+import { computed, inject, ref, watch } from 'vue'
+import { ChevronDown } from 'lucide'
+import { MIcon } from '../MIcon'
+import { uiConfigKey } from '../MConfigProvider/context'
+import { useFloatingPosition } from '../../composables'
+import type { MDropdownEmits, MDropdownItem, MDropdownProps } from './types'
+
+// 定义组件名称
+defineOptions({
+  name: 'MDropdown'
+})
+
+// 定义组件属性和事件
+const props = withDefaults(defineProps<MDropdownProps>(), {
+  open: undefined,
+  disabled: false,
+  placement: 'bottom'
+})
+const emit = defineEmits<MDropdownEmits>()
+
+// 定义菜单显示状态和浮层挂载点
+const internalOpen = ref(false)
+const isOpen = computed(() => props.open ?? internalOpen.value)
+const config = inject(uiConfigKey, null)
+const portalTarget = computed(() => config?.providerElement.value ?? null)
+const { reference, floating, floatingStyles, isPositioned, placement } = useFloatingPosition({ open: isOpen, placement: () => props.placement })
+
+// 更新菜单显示状态并通知调用方
+function setOpen(open: boolean) {
+  if (open === isOpen.value) return
+  if (props.open === undefined) internalOpen.value = open
+  emit('update:open', open)
+}
+
+// 点击触发器时切换菜单
+function toggleOpen() {
+  if (!props.disabled) setOpen(!isOpen.value)
+}
+
+// 选择可用菜单项并关闭菜单
+function selectItem(item: MDropdownItem) {
+  if (item.disabled) return
+  emit('select', item)
+  setOpen(false)
+}
+
+// 菜单打开时监听外部点击并在关闭或卸载时清理
+watch([isOpen, reference, floating], ([open, triggerElement, floatingElement], _, onCleanup) => {
+  if (!open || !triggerElement || !floatingElement) return
+  const ownerDocument = triggerElement.ownerDocument
+  const handlePointerDown = (event: PointerEvent) => {
+    const path = event.composedPath()
+    if (!path.includes(triggerElement) && !path.includes(floatingElement)) setOpen(false)
+  }
+  ownerDocument.addEventListener('pointerdown', handlePointerDown, true)
+  onCleanup(() => { ownerDocument.removeEventListener('pointerdown', handlePointerDown, true) })
+}, { immediate: true, flush: 'post' })
+
+// 禁用组件时关闭已打开的菜单
+watch(() => props.disabled, (disabled) => {
+  if (disabled) setOpen(false)
+})
+</script>
+
+<template>
+  <div ref="reference" class="m-dropdown__trigger" :class="{ 'is-disabled': props.disabled }" @click="toggleOpen">
+    <slot />
+    <span class="m-dropdown__arrow motion-rotate" :class="{ 'motion-rotate--active': isOpen }">
+      <MIcon :icon="ChevronDown" />
+    </span>
+  </div>
+  <Teleport v-if="portalTarget" :to="portalTarget">
+    <Transition name="motion-pop">
+      <div v-if="isOpen" ref="floating" class="m-dropdown__floating" :class="`motion-pop--${placement}`" :style="[floatingStyles, { visibility: isPositioned ? 'visible' : 'hidden' }]">
+        <div class="m-dropdown motion-pop__content">
+          <div v-if="!props.items.length" class="m-dropdown__empty">暂无菜单项</div>
+          <button
+            v-for="item in props.items"
+            :key="item.key"
+            type="button"
+            class="m-dropdown__item"
+            :class="{ 'is-danger': item.danger }"
+            :disabled="item.disabled"
+            @click="selectItem(item)">
+            <MIcon v-if="item.icon" class="m-dropdown__icon" :icon="item.icon" />
+            <span>{{ item.label }}</span>
+          </button>
+        </div>
+      </div>
+    </Transition>
+  </Teleport>
+</template>
+
+<style scoped lang="scss">
+@use '../../styles/modules/motion' as motion;
+
+.m-dropdown {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: column;
+  gap: var(--mh-components-dropdown-menu-gap);
+  padding: var(--mh-components-dropdown-padding);
+  box-shadow: var(--mh-components-dropdown-shadow);
+  border-radius: var(--mh-components-dropdown-radius);
+  border: 1px solid var(--mh-components-dropdown-border);
+  background-color: var(--mh-components-dropdown-background);
+
+  &__trigger {
+    cursor: pointer;
+    align-items: center;
+    display: inline-flex;
+    gap: var(--mh-semantic-spacing-default);
+    border-radius: var(--mh-components-dropdown-trigger-radius);
+    padding: var(--mh-components-dropdown-trigger-padding-vertical) var(--mh-components-dropdown-trigger-padding-horizontal);
+    @include motion.transition($property: background-color);
+
+    &.is-disabled { cursor: not-allowed; color: var(--mh-components-dropdown-trigger-text-disabled); }
+    &:hover:not(.is-disabled) { background-color: var(--mh-components-dropdown-trigger-background-hover); }
+    &:active:not(.is-disabled) { background-color: var(--mh-components-dropdown-trigger-background-active); }
+  }
+
+  &__item, &__empty {
+    white-space: nowrap;
+    box-sizing: border-box;
+    font-size: var(--mh-components-dropdown-item-font-size);
+    line-height: var(--mh-components-dropdown-item-line-height);
+    padding: var(--mh-components-dropdown-item-padding-vertical) var(--mh-components-dropdown-item-padding-horizontal);
+  }
+
+  &__item {
+    border: 0;
+    width: 100%;
+    display: flex;
+    cursor: pointer;
+    text-align: left;
+    align-items: center;
+    font-family: inherit;
+    background: transparent;
+    gap: var(--mh-components-dropdown-item-gap);
+    color: var(--mh-components-dropdown-item-text-default);
+    border-radius: var(--mh-components-dropdown-item-radius);
+
+    &.is-danger { color: var(--mh-components-dropdown-item-text-danger); }
+    &:disabled { color: var(--mh-components-dropdown-item-text-disabled); cursor: not-allowed; }
+    &:hover:not(:disabled) { background-color: var(--mh-components-dropdown-item-background-hover); }
+    &:active:not(:disabled) { background-color: var(--mh-components-dropdown-item-background-active); }
+    &.is-danger:hover:not(:disabled) { background-color: var(--mh-components-dropdown-item-background-danger-hover); }
+
+  }
+
+  &__icon { flex-shrink: 0; }
+  &__arrow { display: inline-flex; }
+  &__empty { color: var(--mh-components-dropdown-empty-text); }
+  &__floating { z-index: var(--mh-components-dropdown-z-index); }
+}
+</style>

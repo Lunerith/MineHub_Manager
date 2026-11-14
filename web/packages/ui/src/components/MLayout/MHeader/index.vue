@@ -31,6 +31,6 @@ const headerStyle = computed(() => getLayoutSizeStyle('height', props.height))
   grid-area: header;
   align-items: center;
   box-sizing: border-box;
-  padding-inline: var(--mh-components-layout-horizontal-padding);
+  padding-inline: var(--mh-components-layout-header-horizontal-padding);
 }
 </style>
