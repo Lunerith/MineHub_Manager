@@ -6,6 +6,24 @@
         "$type": "shadow",
         "default": { "$value": "{semantic.shadow.default}" }
       },
+      "size": {
+        "$type": "dimension",
+        "small": {
+          "paddingVertical": { "$value": "{semantic.spacing.compact}" },
+          "paddingHorizontal": { "$value": "{semantic.spacing.default}" },
+          "fontSize": { "$value": "{semantic.fontSize.caption}" }
+        },
+        "medium": {
+          "paddingVertical": { "$value": "{semantic.spacing.compact}" },
+          "paddingHorizontal": { "$value": "{semantic.spacing.comfortable}" },
+          "fontSize": { "$value": "{semantic.fontSize.body}" }
+        },
+        "large": {
+          "paddingVertical": { "$value": "{semantic.spacing.snug}" },
+          "paddingHorizontal": { "$value": "{semantic.spacing.wide}" },
+          "fontSize": { "$value": "{semantic.fontSize.large}" }
+        }
+      },
       "primary": {
         "background": {
           "default": { "$value": "{semantic.color.action.primary.background.default}" },

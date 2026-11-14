@@ -3,7 +3,12 @@
     "layout": {
       "$type": "dimension",
       "horizontalPadding": { "$value": "{semantic.spacing.default}" },
-      "headerHorizontalPadding": { "$value": "{semantic.spacing.comfortable}" }
+      "headerHorizontalPadding": { "$value": "{semantic.spacing.comfortable}" },
+      "footer": {
+        "$type": "color",
+        "background": { "$value": "{semantic.color.surface.muted}" },
+        "borderColor": { "$value": "{semantic.color.border.default}" }
+      }
     }
   }
 }

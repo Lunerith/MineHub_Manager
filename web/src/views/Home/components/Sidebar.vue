@@ -56,7 +56,7 @@ withDefaults(defineProps<{
 
   &__brand-title {
     min-width: 0;
-    font-size: var(--mh-semantic-font-size-brand);
+    font-size: var(--mh-semantic-font-size-title);
     overflow: hidden;
     user-select: none;
     white-space: nowrap;

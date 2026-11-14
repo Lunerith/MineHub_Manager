@@ -50,7 +50,7 @@ const props = defineProps<MBreadcrumbProps>()
     gap: var(--mh-semantic-spacing-snug);
     border-radius: var(--mh-semantic-radius-default);
     padding: var(--mh-semantic-spacing-compact) var(--mh-semantic-spacing-default);
-    @include motion.transition($property: background-color);
+    @include motion.transition($property: background-color, $duration: var(--mh-semantic-motion-duration-fast));
 
     &:hover { background: var(--mh-semantic-color-action-text-background-hover); }
   }

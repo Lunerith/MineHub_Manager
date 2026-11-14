@@ -2,17 +2,22 @@
   "semantic": {
     "fontSize": {
       "$type": "dimension",
-      "display": { "$value": "{core.fontSize.2xl}" },
-      "brand": { "$value": "{core.fontSize.xl}" },
+      "caption": { "$value": "{core.fontSize.xs}" },
       "body": { "$value": "{core.fontSize.sm}" },
-      "secondary": { "$value": "{core.fontSize.xs}" },
-      "large": { "$value": "{core.fontSize.md}" }
+      "large": { "$value": "{core.fontSize.md}" },
+      "title": { "$value": "{core.fontSize.xl}" },
+      "heading": { "$value": "{core.fontSize.2xl}" }
     },
     "fontWeight": {
       "$type": "fontWeight",
       "regular": { "$value": "{core.fontWeight.400}" },
       "medium": { "$value": "{core.fontWeight.500}" },
       "semibold": { "$value": "{core.fontWeight.600}" }
+    },
+    "fontFamily": {
+      "$type": "fontFamily",
+      "sans": { "$value": "'AlibabaPuHuiTi', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" },
+      "mono": { "$value": "'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace" }
     }
   }
 }

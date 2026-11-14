@@ -2,7 +2,8 @@
   "semantic": {
     "shadow": {
       "$type": "shadow",
-      "default": { "$value": "{core.shadow.sm}" }
+      "default": { "$value": "{core.shadow.sm}" },
+      "floating": { "$value": "{core.shadow.md}" }
     }
   }
 }

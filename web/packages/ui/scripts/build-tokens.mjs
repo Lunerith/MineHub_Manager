@@ -13,6 +13,7 @@ const validators = new Map([
   ['duration', (value) => typeof value === 'string' && /^\d+(\.\d+)?(ms|s)$/.test(value)],
   ['cubicBezier', (value) => typeof value === 'string' && /^cubic-bezier\(\s*(?:-?\d*\.?\d+\s*,\s*){3}-?\d*\.?\d+\s*\)$/.test(value)],
   ['shadow', (value) => typeof value === 'string' && value.length > 0 && !/[;{}]/.test(value)],
+  ['fontFamily', (value) => typeof value === 'string' && value.length > 0 && !/[;{}]/.test(value)],
   ['number', (value) => typeof value === 'number' && Number.isFinite(value)],
   ['fontWeight', (value) => Number.isInteger(value) && value >= 1 && value <= 1000]
 ])
@@ -71,7 +72,7 @@ function variableName(key) {
   return `--mh-${key.replaceAll('.', '-').replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}`
 }
 
-// 输出非 Core 层的变量
+// 输出语义层、组件层以及 core.color 的变量（core.color 仅供预览/工具类页面消费）
 function declarations(registry, keys) {
   return keys.map((key) => {
     const token = registry.get(key)
@@ -86,7 +87,7 @@ function declarations(registry, keys) {
 const layers = (await readdir(tokensDir, { withFileTypes: true })).filter((entry) => entry.isDirectory() && entry.name !== 'themes').map((entry) => entry.name).toSorted()
 await Promise.all(layers.map((layer) => readLayer(layer, tokens, layer)))
 if (![...tokens.keys()].some((key) => key.startsWith('core.'))) throw new Error('未找到 Core Token')
-const outputKeys = [...tokens.keys()].filter((key) => !key.startsWith('core.')).toSorted()
+const outputKeys = [...tokens.keys()].filter((key) => !key.startsWith('core.') || key.startsWith('core.color.')).toSorted()
 if (outputKeys.length === 0) throw new Error('未找到可输出的 Token')
 const names = new Set()
 for (const key of outputKeys) {

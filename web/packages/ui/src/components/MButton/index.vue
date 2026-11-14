@@ -70,31 +70,13 @@ const handleClick = () => {
 
 <template>
   <button class="m-button" type="button" :class="buttonClass" :disabled="isDisabled" @click="handleClick">
-    <span v-if="buttonIcon" class="m-button__icon"><MIcon :icon="buttonIcon" /></span>
+    <span v-if="buttonIcon" class="m-button__icon" :class="{ 'motion-spin': props.loading }"><MIcon :icon="buttonIcon" /></span>
     <span v-if="!props.circle && $slots.default" class="m-button__label"><slot /></span>
     <span v-if="props.type !== 'text'" ref="rippleElement" class="m-button__ripple motion-ripple" :class="{ 'motion-ripple--active': isRippleActive }" aria-hidden="true"/>
   </button>
 </template>
 
 <style scoped lang="scss">
-@use 'sass:map';
-@use '../../styles/modules/motion' as motion;
-
-$button-size: (
-  small: (
-    font-size: var(--mh-semantic-font-size-secondary),
-    padding: var(--mh-semantic-spacing-compact) var(--mh-semantic-spacing-default)
-  ),
-  medium: (
-    font-size: var(--mh-semantic-font-size-body),
-    padding: var(--mh-semantic-spacing-compact) var(--mh-semantic-spacing-comfortable)
-  ),
-  large: (
-    font-size: var(--mh-semantic-font-size-large),
-    padding: var(--mh-semantic-spacing-compact) var(--mh-semantic-spacing-comfortable)
-  )
-);
-
 $button-types: primary, success, warning, error, info, text;
 
 .m-button {
@@ -120,7 +102,12 @@ $button-types: primary, success, warning, error, info, text;
   border-radius: var(--mh-semantic-radius-default);
   line-height: var(--mh-semantic-line-height-body);
   box-shadow: var(--mh-components-button-shadow-default);
-  @include motion.transition($property: (width, background-color));
+  transition:
+    width var(--mh-semantic-motion-duration-default) var(--mh-semantic-motion-easing-standard),
+    background-color var(--mh-semantic-motion-duration-fast) var(--mh-semantic-motion-easing-standard),
+    border-color var(--mh-semantic-motion-duration-fast) var(--mh-semantic-motion-easing-standard),
+    color var(--mh-semantic-motion-duration-fast) var(--mh-semantic-motion-easing-standard),
+    box-shadow var(--mh-semantic-motion-duration-fast) var(--mh-semantic-motion-easing-standard);
 
   &--circle {
     padding: 0;
@@ -162,10 +149,10 @@ $button-types: primary, success, warning, error, info, text;
     }
   }
 
-  @each $size, $properties in $button-size {
+  @each $size in small, medium, large {
     &--#{$size} {
-      padding: map.get($properties, padding);
-      font-size: map.get($properties, font-size);
+      padding: var(--mh-components-button-size-#{$size}-padding-vertical) var(--mh-components-button-size-#{$size}-padding-horizontal);
+      font-size: var(--mh-components-button-size-#{$size}-font-size);
     }
   }
 }

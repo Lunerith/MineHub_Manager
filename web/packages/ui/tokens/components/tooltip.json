@@ -7,7 +7,7 @@
       "background": { "$type": "color", "$value": "{semantic.color.surface.default}" },
       "border": { "$type": "color", "$value": "{semantic.color.border.default}" },
       "text": { "$type": "color", "$value": "{semantic.color.text.primary}" },
-      "shadow": { "$type": "shadow", "$value": "{semantic.shadow.default}" },
+      "shadow": { "$type": "shadow", "$value": "{semantic.shadow.floating}" },
       "fontSize": { "$type": "dimension", "$value": "{semantic.fontSize.body}" },
       "lineHeight": { "$type": "number", "$value": "{semantic.lineHeight.body}" },
       "maxWidth": { "$type": "dimension", "$value": "240px" },

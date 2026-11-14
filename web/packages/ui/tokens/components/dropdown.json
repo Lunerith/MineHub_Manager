@@ -6,7 +6,7 @@
       "radius": { "$type": "dimension", "$value": "{semantic.radius.default}" },
       "background": { "$type": "color", "$value": "{semantic.color.surface.default}" },
       "border": { "$type": "color", "$value": "{semantic.color.border.default}" },
-      "shadow": { "$type": "shadow", "$value": "{semantic.shadow.default}" },
+      "shadow": { "$type": "shadow", "$value": "{semantic.shadow.floating}" },
       "zIndex": { "$type": "number", "$value": "{semantic.zIndex.dropdown}" },
       "trigger": {
         "paddingVertical": { "$type": "dimension", "$value": "{semantic.spacing.compact}" },

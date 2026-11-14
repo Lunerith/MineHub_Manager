@@ -12,7 +12,7 @@
         "lineHeight": { "$type": "number", "$value": "{semantic.lineHeight.body}" }
       },
       "item": {
-        "height": { "$type": "dimension", "$value": "40px" },
+        "height": { "$type": "dimension", "$value": "{semantic.spacing.tall}" },
         "padding": { "$type": "dimension", "$value": "{semantic.spacing.comfortable}" },
         "gap": { "$type": "dimension", "$value": "{semantic.spacing.default}" },
         "radius": { "$type": "dimension", "$value": "{semantic.radius.default}" },
@@ -20,7 +20,7 @@
         "text": {
           "$type": "color",
           "default": { "$value": "{semantic.color.text.secondary}" },
-          "active": { "$value": "{semantic.color.text.primary}" }
+          "active": { "$value": "{semantic.color.brand.foreground}" }
         },
         "icon": {
           "color": {
@@ -31,7 +31,7 @@
         },
         "background": {
           "$type": "color",
-          "hover": { "$value": "{semantic.color.action.text.background.hover}" },
+          "hover": { "$value": "{semantic.color.brand.wash}" },
           "active": { "$value": "{semantic.color.brand.subtle}" }
         }
       },

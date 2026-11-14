@@ -31,5 +31,7 @@ const footerStyle = computed(() => getLayoutSizeStyle('height', props.height))
   align-items: center;
   box-sizing: border-box;
   padding-inline: var(--mh-components-layout-horizontal-padding);
+  border-top: 1px solid var(--mh-components-layout-footer-border-color);
+  background-color: var(--mh-components-layout-footer-background);
 }
 </style>

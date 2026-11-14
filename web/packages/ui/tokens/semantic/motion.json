@@ -3,6 +3,7 @@
     "motion": {
       "duration": {
         "$type": "duration",
+        "fast": { "$value": "{core.duration.100}" },
         "default": { "$value": "{core.duration.300}" },
         "slider": { "$value": "{core.duration.220}" },
         "collapse": { "$value": "{core.duration.240}" },

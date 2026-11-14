@@ -6,7 +6,7 @@
 // 定义全局滚动条样式
 * {
   scrollbar-width: thin;
-  scrollbar-color: var(--mh-semantic-color-border-strong) var(--mh-semantic-color-surface-muted);
+  scrollbar-color: var(--mh-semantic-color-border-strong) transparent;
 }
 
 *::-webkit-scrollbar {
@@ -15,18 +15,38 @@
 }
 
 *::-webkit-scrollbar-track {
-  background: var(--mh-semantic-color-surface-muted);
+  background: transparent;
 }
 
 *::-webkit-scrollbar-thumb {
   background-clip: padding-box;
   border-radius: var(--mh-semantic-radius-pill);
-  background: var(--mh-semantic-color-border-strong);
-  border: 2px solid var(--mh-semantic-color-surface-muted);
+  background-color: var(--mh-semantic-color-border-strong);
+  border: 2px solid transparent;
 }
 
 *::-webkit-scrollbar-thumb:hover {
-  background: var(--mh-semantic-color-icon-secondary);
+  background-color: var(--mh-semantic-color-icon-secondary);
+}
+
+// 全局焦点环: 键盘操作时跟随品牌色, 深浅主题各自适配
+:focus-visible {
+  outline: 2px solid var(--mh-semantic-color-focus);
+  outline-offset: 2px;
+}
+
+// 文本选区使用品牌淡底, 替换浏览器默认蓝
+::selection {
+  background: var(--mh-semantic-color-brand-wash);
+}
+
+// 输入光标与占位符颜色走语义层
+input, textarea {
+  caret-color: var(--mh-semantic-color-brand-foreground);
+}
+
+::placeholder {
+  color: var(--mh-semantic-color-text-placeholder);
 }
 
 // 系统启用减少动画时统一缩短动画和过渡
