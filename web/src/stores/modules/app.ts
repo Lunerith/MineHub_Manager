@@ -1,6 +1,6 @@
 // 引入依赖
-import { defineStore } from 'pinia'
 import { ref } from 'vue'
+import { defineStore } from 'pinia'
 
 // 定义应用状态
 export const useAppStore = defineStore('app', () => {
