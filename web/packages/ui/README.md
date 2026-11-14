@@ -19,17 +19,21 @@ src/
 
 ## Design Token
 
-`tokens/core/` 使用项目内部的简洁 JSON 格式: `$type` 定义类型, `$value` 使用 CSS 值或数字, 与 DTCG 2025.10 的值结构并不完全一致。Core 只维护基础值, 主题角色在 `src/styles/_theme.scss` 中映射, 组件消费对应的组件变量
+Token 使用项目内部的简洁 JSON 格式: `$type` 定义类型, `$value` 使用 CSS 值、数字或 Token 引用, 与 DTCG 2025.10 的值结构并不完全一致。`tokens/core/` 提供基础值, `tokens/semantic/` 定义浅色语义, `tokens/themes/dark.json` 覆盖深色语义
 
-在 `web/` 执行 `pnpm --filter @minehub/ui build:tokens` 可校验 Core 数据并生成 `src/styles/_token.scss`。`pnpm dev` 和 `pnpm build-only` 也会先执行该步骤。生成文件不会提交, 修改 Token 后需要重新生成或重启开发服务器。包的样式入口需要由应用导入一次:
+在 `web/` 执行 `pnpm --filter @minehub/ui build:tokens` 可校验 Token 和引用, 并生成 `src/styles/modules/_token.scss`。Core 仅参与值解析, 不输出 Core CSS 变量; 非 Core 层输出浅色与深色 CSS 变量。后续在 `tokens/component/` 中添加组件 Token 时也会参与转换。`pnpm dev` 和 `pnpm build-only` 会先执行该步骤。生成文件不会提交, 修改 Token 后需要重新生成或重启开发服务器。导入 `@minehub/ui` 时会自动加载包的全局样式
 
-```ts
-import '@minehub/ui/styles'
+默认使用浅色主题, 在根元素或局部容器上设置 `data-theme="dark"` 可切换深色主题, `data-theme="light"` 可在深色范围内恢复浅色主题。当前按钮变量保留在 `src/styles/modules/_theme.scss` 中作为组件层过渡映射, 表面阴影暂时使用通用默认阴影
+
+可以使用 `MConfigProvider` 为其后代指定主题, `theme` 支持 `light` 和 `dark`。未设置时继承最近的父级配置, 没有父级时默认为 `light`; 主题选择和保存由应用负责。配置组件会渲染一个带 `data-theme` 的容器, 暂不提供浮层挂载点
+
+```vue
+<MConfigProvider theme="dark">
+  <AppContent />
+</MConfigProvider>
 ```
 
-默认使用浅色主题, 在根元素或局部容器上设置 `data-theme="dark"` 可切换深色主题。深色表面通过 `--mh-surface`、`--mh-surface-border` 和 `--mh-surface-shadow` 配合使用
-
-间距编号以 2px 为单位, 例如 `spacing.4` 对应 8px。断点采用移动优先的最小宽度, 因 CSS 变量不能直接用于媒体查询条件, 目前需要在构建时另行转换, 暂不能将生成的断点变量直接放入 `@media`
+间距编号以 2px 为单位, 例如 `spacing.4` 对应 8px。断点定义各布局的起始宽度, 页面采用桌面优先布局。转换脚本也为断点生成 Sass 变量, 例如在包内通过 `@use './token' as token` 引用 `token.$mh-semantic-breakpoint-desktop`, 用于 `@media` 条件
 
 字号、字重和透明度是候选值而非默认使用值; 当前应用字体只提供 400、500、600 字重。`opacity` 作用于整个元素及其子元素, 仅需背景半透明时应使用带透明度的颜色
 

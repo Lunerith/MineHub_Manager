@@ -1,3 +1,41 @@
 // 导入基础变量和主题
-@use './token';
-@use './theme';
+@use 'modules/token';
+@use 'modules/theme';
+
+// 定义全局滚动条样式
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--mh-semantic-color-border-strong) var(--mh-semantic-color-surface-muted);
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-track {
+  background: var(--mh-semantic-color-surface-muted);
+}
+
+*::-webkit-scrollbar-thumb {
+  background-clip: padding-box;
+  border-radius: var(--mh-semantic-radius-pill);
+  background: var(--mh-semantic-color-border-strong);
+  border: 2px solid var(--mh-semantic-color-surface-muted);
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--mh-semantic-color-icon-secondary);
+}
+
+// 系统启用减少动画时统一缩短动画和过渡
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-delay: 0ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

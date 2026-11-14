@@ -3,7 +3,6 @@ import App from './App.vue'
 import { createApp } from 'vue'
 import { setupRouter } from './router'
 import { MineHubUi } from '@minehub/ui'
-import '@minehub/ui/styles'
 
 // 准备并挂载应用
 export async function startMineHub() {

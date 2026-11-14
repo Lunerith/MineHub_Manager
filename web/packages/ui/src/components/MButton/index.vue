@@ -98,7 +98,6 @@ const isDisabled = computed(() => props.disabled || props.loading)
     border: 2px solid currentColor;
     border-right-color: transparent;
     border-radius: 50%;
-    animation: mh-spin 700ms linear infinite;
   }
 }
 

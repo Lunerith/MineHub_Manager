@@ -13,7 +13,7 @@ web/*.tsbuildinfo
 web/fonts/source/
 web/.stylelintcache
 web/packages/*/node_modules/
-web/packages/ui/src/styles/_token.scss
+web/packages/ui/src/styles/modules/_token.scss
 
 # IntelliJ IDEA 配置
 .idea/
