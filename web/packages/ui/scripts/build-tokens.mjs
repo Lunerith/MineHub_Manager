@@ -44,7 +44,7 @@ function resolve(key, registry, chain = []) {
   const token = registry.get(key)
   if (!token) throw new Error(`Token 引用不存在: ${[...chain, key].join(' -> ')}`)
   if (chain.includes(key)) throw new Error(`Token 循环引用: ${[...chain, key].join(' -> ')}`)
-  const reference = typeof token.value === 'string' && token.value.match(/^\{([a-zA-Z0-9.-]+)\}$/)
+  const reference = typeof token.value === 'string' && token.value.match(/^\{([a-zA-Z0-9.-]+)}$/)
   if (reference) {
     const target = registry.get(reference[1])
     if (!target) throw new Error(`Token 引用不存在: ${key} -> ${reference[1]}`)
@@ -75,7 +75,7 @@ function variableName(key) {
 function declarations(registry, keys) {
   return keys.map((key) => {
     const token = registry.get(key)
-    const reference = typeof token.value === 'string' && token.value.match(/^\{([a-zA-Z0-9.-]+)\}$/)
+    const reference = typeof token.value === 'string' && token.value.match(/^\{([a-zA-Z0-9.-]+)}$/)
     const value = resolve(key, registry)
     const output = reference && !reference[1].startsWith('core.') ? `var(${variableName(reference[1])})` : value
     return `  ${variableName(key)}: ${output};`
