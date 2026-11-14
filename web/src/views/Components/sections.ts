@@ -92,6 +92,34 @@ export const sections: GuideSection[] = [
     ]
   },
   {
+    id: 'empty',
+    title: '空状态',
+    name: 'MEmpty',
+    description: '在内容为空时展示提示和可选操作。',
+    exampleLabel: '默认与紧凑尺寸',
+    code: `<MEmpty />\n<MEmpty size="small" title="暂无服务器实例" description="创建实例后，可在这里管理服务器" :icon="Server">\n  <template #actions><MButton @click="openCreateDialog">创建实例</MButton></template>\n</MEmpty>`,
+    api: [
+      {
+        title: '属性',
+        rows: [
+          ['title', 'string', "'暂无数据'", '主提示文字'],
+          ['description', 'string', "''", '补充说明'],
+          ['icon', 'IconNode', 'Inbox', '默认图标'],
+          ['size', "'small' | 'medium'", "'medium'", '组件尺寸']
+        ]
+      },
+      {
+        title: '插槽',
+        rows: [
+          ['icon', 'slot', '—', '自定义图标，覆盖 icon 属性'],
+          ['title', 'slot', '—', '自定义主提示，覆盖 title 属性'],
+          ['description', 'slot', '—', '自定义说明，覆盖 description 属性'],
+          ['actions', 'slot', '—', '自定义操作内容']
+        ]
+      }
+    ]
+  },
+  {
     id: 'breadcrumb',
     title: '面包屑',
     name: 'MBreadcrumb',

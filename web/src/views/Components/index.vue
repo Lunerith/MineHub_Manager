@@ -4,7 +4,7 @@ import { ref } from 'vue'
 import { ChevronDown, ChevronsRight, CircleHelp, LayoutTemplate, LogOut, MessageSquareText, MousePointerClick, PanelLeft, Server, Settings, Shapes, SlidersHorizontal, UserRound } from 'lucide'
 import type { IconNode } from 'lucide'
 import {
-  MBreadcrumb, MButton, MCard, MConfigProvider, MContent, MDropdown, MFooter,
+  MBreadcrumb, MButton, MCard, MConfigProvider, MContent, MDropdown, MEmpty, MFooter,
   MHeader, MIcon, MLayout, MSidebar, MSidebarNav, MTooltip, useMessage
 } from '@minehub/ui'
 import type { MBreadcrumbItem, MDropdownItem, MSidebarNavItem } from '@minehub/ui'
@@ -15,6 +15,7 @@ import { sections } from './sections'
 const sectionIcons: Record<string, IconNode> = {
   button: MousePointerClick,
   icon: Shapes,
+  empty: Server,
   breadcrumb: ChevronsRight,
   dropdown: ChevronDown,
   tooltip: MessageSquareText,
@@ -100,6 +101,13 @@ function selectNav(item: MSidebarNavItem, event: MouseEvent) {
                 <MIcon :icon="Server" :size="24" />
                 <MIcon :icon="Settings" :size="32" color="var(--mh-semantic-color-brand-foreground)" />
                 <span class="demo-note">尺寸与颜色可配置</span>
+              </div>
+
+              <div v-else-if="section.id === 'empty'" class="empty-demos">
+                <MEmpty />
+                <MEmpty size="small" title="暂无服务器实例" description="创建实例后，可在这里管理服务器" :icon="Server">
+                  <template #actions><MButton @click="message.info('创建实例')">创建实例</MButton></template>
+                </MEmpty>
               </div>
 
               <MBreadcrumb v-else-if="section.id === 'breadcrumb'" :items="breadcrumbItems" />
@@ -260,6 +268,12 @@ function selectNav(item: MSidebarNavItem, event: MouseEvent) {
 .demo-note {
   color: var(--mh-semantic-color-text-secondary);
   font-size: var(--mh-semantic-font-size-caption);
+}
+
+.empty-demos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  align-items: center;
 }
 
 .icon-demo {

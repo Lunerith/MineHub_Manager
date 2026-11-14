@@ -115,3 +115,13 @@ const { reference, floating, floatingStyles, placement, isPositioned, update } =
 鼠标或触控笔进入触发区域后默认延迟 300ms 显示, 离开后延迟 100ms 隐藏, 可通过 `showDelay` 和 `hideDelay` 调整, 单位为毫秒。指针移入浮层会取消隐藏。`placement` 默认为 `top`, 空间不足时自动翻转; `disabled` 禁止悬停触发并请求关闭。
 
 可使用 `v-model:open` 控制显示状态, 未传入时由组件内部管理; 受控时调用方需响应 `update:open`。触屏不会模拟悬停, 因此重要信息应同时通过其他方式提供。触发区域由 `inline-flex` 元素包裹, 原生禁用控件可通过此包装元素触发提示; 插槽内容应为简短说明, 不包含交互控件。
+
+## 空状态
+
+`MEmpty` 用于展示空数据提示, 通过 `title`、`description` 和 `icon` 设置内容, `size` 支持 `small` 和 `medium`。`icon`、`title`、`description` 插槽分别覆盖对应属性, `actions` 插槽提供操作内容。显示时机和操作由使用方管理。
+
+```vue
+<MEmpty title="暂无服务器实例" description="创建实例后，可在这里管理服务器" :icon="Server">
+  <template #actions><MButton @click="openCreateDialog">创建实例</MButton></template>
+</MEmpty>
+```

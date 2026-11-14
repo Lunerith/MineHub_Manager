@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // 引入依赖
 import { MIcon } from '../MIcon'
+import { MEmpty } from '../MEmpty'
 import { ChevronDown } from 'lucide'
 import { computed, inject, ref, watch } from 'vue'
 import { uiConfigKey } from '../MConfigProvider/context'
@@ -75,7 +76,7 @@ watch(() => props.disabled, (disabled) => {
     <Transition name="motion-pop">
       <div v-if="isOpen" ref="floating" class="m-dropdown__floating" :class="`motion-pop--${placement}`" :style="[floatingStyles, { visibility: isPositioned ? 'visible' : 'hidden' }]">
         <div class="m-dropdown motion-pop__content">
-          <div v-if="!props.items.length" class="m-dropdown__empty">暂无菜单项</div>
+          <MEmpty v-if="!props.items.length" size="small" title="暂无菜单项" />
           <button
             v-for="item in props.items"
             :key="item.key"
@@ -121,7 +122,7 @@ watch(() => props.disabled, (disabled) => {
     &:active:not(.is-disabled) { background-color: var(--mh-components-dropdown-trigger-background-active); }
   }
 
-  &__item, &__empty {
+  &__item {
     white-space: nowrap;
     box-sizing: border-box;
     font-size: var(--mh-components-dropdown-item-font-size);
@@ -153,7 +154,6 @@ watch(() => props.disabled, (disabled) => {
 
   &__icon { flex-shrink: 0; }
   &__arrow { display: inline-flex; }
-  &__empty { color: var(--mh-components-dropdown-empty-text); }
   &__floating { z-index: var(--mh-components-dropdown-z-index); }
 }
 </style>

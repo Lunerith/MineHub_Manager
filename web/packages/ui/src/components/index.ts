@@ -2,6 +2,7 @@
 import type { Component } from 'vue'
 
 export * from './MCard'
+export * from './MEmpty'
 export * from './MIcon'
 export * from './MButton'
 export * from './MLayout'
