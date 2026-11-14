@@ -11,10 +11,10 @@ defineOptions({
 })
 
 // 定义组件属性
-const props = defineProps<MHeaderProps>()
+const props = withDefaults(defineProps<MHeaderProps>(), { height: 48 })
 
 // 计算头部高度样式
-const headerStyle = computed(() => getLayoutSizeStyle('height', props.height, 'var(--mh-components-layout-header-height)'))
+const headerStyle = computed(() => getLayoutSizeStyle('height', props.height))
 </script>
 
 <template>

@@ -6,17 +6,15 @@ import type { LayoutSizeValue } from '../../types'
 type LayoutDimension = 'height' | 'width'
 
 // 将数字尺寸转换为 CSS 尺寸字符串
-export function resolveLayoutSize(value: LayoutSizeValue | undefined, fallback: string): string {
-  if (value === undefined || value === '') return fallback
+export function resolveLayoutSize(value: LayoutSizeValue): string {
   return typeof value === 'number' ? `${value}px` : value
 }
 
 // 生成布局组件使用的尺寸样式
 export function getLayoutSizeStyle(
   dimension: LayoutDimension,
-  value: LayoutSizeValue | undefined,
-  fallback: string
+  value: LayoutSizeValue
 ): CSSProperties {
-  const size = resolveLayoutSize(value, fallback)
+  const size = resolveLayoutSize(value)
   return dimension === 'height' ? { height: size } : { width: size }
 }

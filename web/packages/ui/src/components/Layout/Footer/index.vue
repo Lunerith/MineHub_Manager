@@ -10,10 +10,10 @@ defineOptions({
 })
 
 // 定义组件属性
-const props = defineProps<MFooterProps>()
+const props = withDefaults(defineProps<MFooterProps>(), { height: 36 })
 
 // 计算底部高度样式
-const footerStyle = computed(() => getLayoutSizeStyle('height', props.height, 'var(--mh-components-layout-footer-height)'))
+const footerStyle = computed(() => getLayoutSizeStyle('height', props.height))
 </script>
 
 <template>
