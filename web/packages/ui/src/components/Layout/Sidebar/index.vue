@@ -13,7 +13,7 @@ defineOptions({
 const props = defineProps<MSidebarProps>()
 
 // 计算侧边栏宽度样式
-const sidebarStyle = computed(() => getLayoutSizeStyle('width', props.width, 'var(--mh-layout-sidebar-width)'))
+const sidebarStyle = computed(() => getLayoutSizeStyle('width', props.width, 'var(--mh-components-layout-sidebar-width)'))
 </script>
 
 <template>

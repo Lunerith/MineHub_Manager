@@ -5,13 +5,13 @@ import { MContent, MFooter, MHeader, MLayout, MSidebar } from '@minehub/ui'
 
 <template>
   <MLayout>
-    <MSidebar :width="240">1</MSidebar>
+    <MSidebar>1</MSidebar>
     <MLayout>
-      <MHeader :height="48">2</MHeader>
+      <MHeader>2</MHeader>
       <MContent>
         <RouterView />
       </MContent>
-      <MFooter :height="36">3</MFooter>
+      <MFooter>3</MFooter>
     </MLayout>
   </MLayout>
 </template>

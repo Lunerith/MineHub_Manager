@@ -1,9 +1,9 @@
 // 引入依赖
 import type { App, Plugin } from 'vue'
-import { MButton, MConfigProvider, MContent, MFooter, MHeader, MLayout, MSidebar } from './components'
+import { MConfigProvider, MContent, MFooter, MHeader, MLayout, MSidebar } from './components'
 
 // 定义全局组件
-const components = [MButton, MConfigProvider, MContent, MFooter, MHeader, MLayout, MSidebar]
+const components = [MConfigProvider, MContent, MFooter, MHeader, MLayout, MSidebar]
 
 // 注册 MineHub UI 组件
 function install(app: App) {

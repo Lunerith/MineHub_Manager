@@ -13,7 +13,7 @@ defineOptions({
 const props = defineProps<MFooterProps>()
 
 // 计算底部高度样式
-const footerStyle = computed(() => getLayoutSizeStyle('height', props.height, 'var(--mh-layout-footer-height)'))
+const footerStyle = computed(() => getLayoutSizeStyle('height', props.height, 'var(--mh-components-layout-footer-height)'))
 </script>
 
 <template>

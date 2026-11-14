@@ -1,0 +1,10 @@
+{
+  "components": {
+    "layout": {
+      "$type": "dimension",
+      "headerHeight": { "$value": "48px" },
+      "footerHeight": { "$value": "36px" },
+      "sidebarWidth": { "$value": "240px" }
+    }
+  }
+}

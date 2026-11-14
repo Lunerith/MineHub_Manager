@@ -14,7 +14,7 @@ defineOptions({
 const props = defineProps<MHeaderProps>()
 
 // 计算头部高度样式
-const headerStyle = computed(() => getLayoutSizeStyle('height', props.height, 'var(--mh-layout-header-height)'))
+const headerStyle = computed(() => getLayoutSizeStyle('height', props.height, 'var(--mh-components-layout-header-height)'))
 </script>
 
 <template>
