@@ -1,7 +1,7 @@
 // 引入依赖
+import type { App } from 'vue'
 import { createPinia } from 'pinia'
 import piniaPluginPersistedstate from 'pinia-plugin-persistedstate'
-import type { App } from 'vue'
 
 // 状态模块入口
 export * from './modules/useAppStore'

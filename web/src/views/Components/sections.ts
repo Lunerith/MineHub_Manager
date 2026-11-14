@@ -4,6 +4,12 @@ interface GuideSection { id: string; title: string; name: string; description: s
 
 export const sections: GuideSection[] = [
   {
+    id: 'message', title: '消息提示', name: 'useMessage', description: '在页面顶部反馈操作结果，多条消息堆叠并可悬浮展开。', exampleLabel: '点击按钮发送消息',
+    code: `const message = useMessage()\n\nmessage.success('保存成功')\nmessage.warning({ content: '连接不稳定', duration: 0, closable: true })`,
+    api: [{ title: '方法', rows: [['open', '(options: MessageOptions) => MessageHandle', '—', '显示消息'], ['success / info / warning / error', '(input: string | MessageInput) => MessageHandle', '—', '显示对应类型的消息'], ['close', '() => void', '—', '关闭返回句柄对应的消息']] },
+      { title: 'MessageOptions', rows: [['content', 'string', '必填', '消息文字'], ['type', "'success' | 'info' | 'warning' | 'error'", "'info'", '图标语义类型'], ['duration', 'number', '3000', '显示时长，单位毫秒，0 表示不自动关闭'], ['closable', 'boolean', 'false', '显示关闭按钮']] }]
+  },
+  {
     id: 'button', title: '按钮', name: 'MButton', description: '触发操作，支持不同语义、尺寸和加载状态。', exampleLabel: '类型、状态与尺寸',
     code: `<MButton type="primary" :icon="Settings">设置</MButton>\n<MButton size="small" loading>加载中</MButton>\n<MButton circle :icon="Settings" />`,
     api: [{ title: '属性', rows: [

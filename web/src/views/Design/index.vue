@@ -1,16 +1,8 @@
 <script setup lang="ts">
 // 引入依赖
+import { MCard } from '@minehub/ui'
 import { onMounted, ref } from 'vue'
-import { storeToRefs } from 'pinia'
-import { Moon, Sun } from 'lucide'
-import { MButton } from '@minehub/ui'
-import { useAppStore } from '@/stores'
-import { useThemeTransition } from '@/composables'
-
-// 定义主题切换
-const appStore = useAppStore()
-const { theme } = storeToRefs(appStore)
-const { toggleTheme } = useThemeTransition({ theme })
+import PageLayout from '@/layouts/modules/PageLayout.vue'
 
 // 定义核心色板清单与阶梯
 const PALETTES = [
@@ -21,6 +13,7 @@ const PALETTES = [
   { name: 'green', label: '成功绿' },
   { name: 'blue', label: '信息蓝' }
 ] as const
+
 const STEPS = ['50', '100', '200', '300', '400', '500', '600', '700', '800', '900', '950'] as const
 
 // 定义语义色分组
@@ -30,17 +23,21 @@ const SEMANTIC_GROUPS = [
     items: [
       { key: 'background-page', label: '页面底色' },
       { key: 'surface-default', label: '默认表面' },
-      { key: 'surface-muted', label: '次级表面' }
+      { key: 'surface-muted', label: '次级表面' },
+      { key: 'border-default', label: '默认边框' },
+      { key: 'border-strong', label: '强调边框' },
+      { key: 'focus', label: '焦点环' }
     ]
   },
   {
-    label: '边框与文字',
+    label: '文字与图标',
     items: [
-      { key: 'border-default', label: '默认边框' },
-      { key: 'border-strong', label: '强调边框' },
       { key: 'text-primary', label: '主文字' },
       { key: 'text-secondary', label: '次文字' },
-      { key: 'text-placeholder', label: '占位符' }
+      { key: 'text-placeholder', label: '占位符' },
+      { key: 'icon-primary', label: '主图标' },
+      { key: 'icon-secondary', label: '次图标' },
+      { key: 'icon-disabled', label: '禁用图标' }
     ]
   },
   {
@@ -56,16 +53,45 @@ const SEMANTIC_GROUPS = [
   }
 ] as const
 
-// 定义按钮类型与反馈类型
-const BUTTON_ROWS = [
-  { type: 'primary', label: 'primary' },
-  { type: 'error', label: 'error' },
-  { type: 'success', label: 'success' },
-  { type: 'info', label: 'info' },
-  { type: 'warning', label: 'warning' },
-  { type: 'text', label: 'text' }
+// 定义 CSS 变量分组（变量名省略 --mh-semantic-color- 前缀）
+const VARIABLE_GROUPS = [
+  {
+    label: '动作 · 主按钮',
+    vars: [
+      'action-primary-background-default',
+      'action-primary-background-hover',
+      'action-primary-background-active',
+      'action-primary-text-default',
+      'action-primary-border-default'
+    ]
+  },
+  {
+    label: '动作 · 状态按钮',
+    vars: [
+      'action-error-background-default',
+      'action-error-background-hover',
+      'action-error-background-active',
+      'action-success-background-default',
+      'action-info-background-default',
+      'action-warning-background-default'
+    ]
+  },
+  {
+    label: '反馈条',
+    vars: [
+      'feedback-error-background',
+      'feedback-error-text',
+      'feedback-error-icon',
+      'feedback-error-border',
+      'feedback-success-background',
+      'feedback-success-text',
+      'feedback-warning-background',
+      'feedback-warning-text',
+      'feedback-info-background',
+      'feedback-info-text'
+    ]
+  }
 ] as const
-const FEEDBACKS = ['error', 'success', 'info', 'warning'] as const
 
 // 色值信息结构
 interface SwatchInfo {
@@ -73,7 +99,7 @@ interface SwatchInfo {
   text: string
 }
 
-// 读取根元素上生成的 CSS 变量, 解析为实际色值
+// 读取根元素上生成的 CSS 变量
 function readVariable(name: string): string {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim()
 }
@@ -95,6 +121,7 @@ function readableOn(hex: string): string {
 
 const paletteSwatches = ref<Record<string, SwatchInfo[]>>({})
 const semanticSwatches = ref<Record<string, SwatchInfo>>({})
+const variableValues = ref<Record<string, string>>({})
 
 onMounted(() => {
   const palettes: Record<string, SwatchInfo[]> = {}
@@ -114,130 +141,83 @@ onMounted(() => {
     }
   }
   semanticSwatches.value = semantics
+
+  const variables: Record<string, string> = {}
+  for (const group of VARIABLE_GROUPS) {
+    for (const name of group.vars) {
+      variables[name] = readVariable(`--mh-semantic-color-${name}`)
+    }
+  }
+  variableValues.value = variables
 })
 </script>
 
 <template>
-  <div class="design-preview">
-    <header class="design-head">
-      <div>
-        <h1 class="design-title">Design Token 预览</h1>
-        <p class="design-sub">核心色板 · 语义色 · 按钮状态 · 反馈条，跟随当前主题实时渲染</p>
-      </div>
-      <MButton type="text" :icon="theme === 'dark' ? Sun : Moon" @click="toggleTheme">
-        {{ theme === 'dark' ? '浅色主题' : '深色主题' }}
-      </MButton>
-    </header>
-
-    <section class="design-card">
-      <h2 class="section-title">核心色板</h2>
-      <div v-for="palette in PALETTES" :key="palette.name" class="palette-row">
-        <span class="palette-label">{{ palette.label }}</span>
-        <div class="palette-swatches">
-          <div v-for="(swatch, index) in paletteSwatches[palette.name]" :key="STEPS[index]" class="swatch" :style="{ backgroundColor: swatch.hex }">
-            <span class="swatch-step" :style="{ color: swatch.text }">{{ STEPS[index] }}</span>
-            <span class="swatch-hex" :style="{ color: swatch.text }">{{ swatch.hex }}</span>
+  <PageLayout>
+    <div class="design-page">
+      <MCard title="核心色板" class="design-card">
+        <div v-for="palette in PALETTES" :key="palette.name" class="palette-row">
+          <span class="palette-label">{{ palette.label }}</span>
+          <div class="palette-swatches">
+            <div v-for="(swatch, index) in paletteSwatches[palette.name]" :key="STEPS[index]" class="swatch" :style="{ backgroundColor: swatch.hex }">
+              <span class="swatch-step" :style="{ color: swatch.text }">{{ STEPS[index] }}</span>
+              <span class="swatch-hex" :style="{ color: swatch.text }">{{ swatch.hex }}</span>
+            </div>
           </div>
         </div>
-      </div>
-    </section>
+      </MCard>
 
-    <section class="design-card">
-      <h2 class="section-title">语义色</h2>
-      <div v-for="group in SEMANTIC_GROUPS" :key="group.label" class="semantic-group">
-        <h3 class="group-title">{{ group.label }}</h3>
-        <div class="semantic-grid">
-          <div v-for="item in group.items" :key="item.key" class="semantic-item">
-            <span class="semantic-chip" :style="{ backgroundColor: semanticSwatches[item.key]?.hex }" />
-            <span class="semantic-label">{{ item.label }}</span>
-            <span class="semantic-hex">{{ semanticSwatches[item.key]?.hex }}</span>
+      <MCard title="语义色" class="design-card">
+        <div class="semantic-groups">
+          <div v-for="group in SEMANTIC_GROUPS" :key="group.label" class="semantic-group">
+            <h3 class="group-title">{{ group.label }}</h3>
+            <div class="semantic-grid">
+              <div v-for="item in group.items" :key="item.key" class="semantic-item">
+                <span class="semantic-chip" :style="{ backgroundColor: semanticSwatches[item.key]?.hex }" />
+                <span class="semantic-label">{{ item.label }}</span>
+                <span class="semantic-hex">{{ semanticSwatches[item.key]?.hex }}</span>
+              </div>
+            </div>
           </div>
         </div>
-      </div>
-    </section>
+      </MCard>
 
-    <section class="design-card">
-      <h2 class="section-title">按钮</h2>
-      <div class="button-grid">
-        <div v-for="row in BUTTON_ROWS" :key="row.type" class="button-row">
-          <span class="button-type">{{ row.label }}</span>
-          <div class="button-group">
-            <MButton :type="row.type">默认</MButton>
-            <MButton :type="row.type" disabled>禁用</MButton>
-            <MButton :type="row.type" loading>加载中</MButton>
+      <MCard title="CSS 变量" class="design-card">
+        <div class="variable-groups">
+          <div v-for="group in VARIABLE_GROUPS" :key="group.label" class="variable-group">
+            <h3 class="group-title">{{ group.label }}</h3>
+            <div class="variable-grid">
+              <div v-for="name in group.vars" :key="name" class="variable-row">
+                <span class="variable-chip" :style="{ backgroundColor: variableValues[name] }" />
+                <code class="variable-name">--mh-semantic-color-{{ name }}</code>
+                <code class="variable-value">{{ variableValues[name] }}</code>
+              </div>
+            </div>
           </div>
         </div>
-      </div>
-      <div class="button-row button-row--size">
-        <span class="button-type">尺寸</span>
-        <div class="button-group">
-          <MButton size="small">小</MButton>
-          <MButton size="medium">中</MButton>
-          <MButton size="large">大</MButton>
-          <MButton circle :icon="Moon" />
-        </div>
-      </div>
-    </section>
-
-    <section class="design-card">
-      <h2 class="section-title">反馈条</h2>
-      <div class="feedback-list">
-        <div v-for="type in FEEDBACKS" :key="type" class="feedback" :style="{
-          backgroundColor: `var(--mh-semantic-color-feedback-${type}-background)`,
-          borderColor: `var(--mh-semantic-color-feedback-${type}-border)`,
-          color: `var(--mh-semantic-color-feedback-${type}-text)`
-        }">
-          <span class="feedback-type">feedback.{{ type }}</span>
-          <span>这是一个示例反馈信息</span>
-        </div>
-      </div>
-    </section>
-  </div>
+      </MCard>
+    </div>
+  </PageLayout>
 </template>
 
 <style scoped lang="scss">
-.design-preview {
+.design-page {
   display: flex;
   flex-direction: column;
   gap: var(--mh-semantic-spacing-comfortable);
-  max-width: 1080px;
-}
-
-.design-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--mh-semantic-spacing-default);
-  padding: var(--mh-semantic-spacing-relaxed) 0;
-}
-
-.design-title {
-  font-size: var(--mh-semantic-font-size-title);
-  font-weight: var(--mh-semantic-font-weight-semibold);
-  line-height: var(--mh-semantic-line-height-heading);
-  color: var(--mh-semantic-color-text-primary);
-}
-
-.design-sub {
-  margin-top: var(--mh-semantic-spacing-compact);
-  font-size: var(--mh-semantic-font-size-caption);
-  color: var(--mh-semantic-color-text-secondary);
 }
 
 .design-card {
-  box-sizing: border-box;
-  padding: var(--mh-semantic-spacing-comfortable) var(--mh-semantic-spacing-wide);
-  border-radius: var(--mh-semantic-radius-default);
-  background-color: var(--mh-semantic-color-surface-default);
-  border: 1px solid var(--mh-semantic-color-border-default);
+  // 离屏区块跳过渲染, 降低长页面滚动重绘开销
+  content-visibility: auto;
+  contain-intrinsic-size: auto 560px;
 }
 
-.section-title {
-  margin-bottom: var(--mh-semantic-spacing-comfortable);
-  font-size: var(--mh-semantic-font-size-large);
+.group-title {
+  margin-bottom: var(--mh-semantic-spacing-default);
+  font-size: var(--mh-semantic-font-size-caption);
   font-weight: var(--mh-semantic-font-weight-medium);
-  line-height: var(--mh-semantic-line-height-heading);
-  color: var(--mh-semantic-color-text-primary);
+  color: var(--mh-semantic-color-text-secondary);
 }
 
 // 核心色板
@@ -294,19 +274,10 @@ onMounted(() => {
 }
 
 // 语义色
-.semantic-group {
-  margin-bottom: var(--mh-semantic-spacing-comfortable);
-
-  &:last-child {
-    margin-bottom: 0;
-  }
-}
-
-.group-title {
-  margin-bottom: var(--mh-semantic-spacing-default);
-  font-size: var(--mh-semantic-font-size-caption);
-  font-weight: var(--mh-semantic-font-weight-medium);
-  color: var(--mh-semantic-color-text-secondary);
+.semantic-groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mh-semantic-spacing-comfortable);
 }
 
 .semantic-grid {
@@ -341,60 +312,50 @@ onMounted(() => {
   color: var(--mh-semantic-color-text-placeholder);
 }
 
-// 按钮
-.button-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
-  gap: var(--mh-semantic-spacing-default) var(--mh-semantic-spacing-wide);
-  margin-bottom: var(--mh-semantic-spacing-relaxed);
+// CSS 变量
+.variable-groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mh-semantic-spacing-comfortable);
 }
 
-.button-row {
+.variable-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+  gap: var(--mh-semantic-spacing-compact) var(--mh-semantic-spacing-wide);
+}
+
+.variable-row {
   display: flex;
   align-items: center;
   gap: var(--mh-semantic-spacing-default);
+  min-width: 0;
 }
 
-.button-row--size {
-  padding-top: var(--mh-semantic-spacing-relaxed);
-  border-top: 1px solid var(--mh-semantic-color-border-default);
-}
-
-.button-type {
+.variable-chip {
   flex: none;
-  width: 64px;
-  font-size: var(--mh-semantic-font-size-caption);
+  width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  border-radius: var(--mh-semantic-radius-none);
+  border: 1px solid var(--mh-semantic-color-border-default);
+}
+
+.variable-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-family: var(--mh-semantic-font-family-mono, monospace);
+  font-size: var(--mh-semantic-font-size-caption);
   color: var(--mh-semantic-color-text-secondary);
 }
 
-.button-group {
-  display: flex;
-  align-items: center;
-  gap: var(--mh-semantic-spacing-default);
-  flex-wrap: wrap;
-}
-
-// 反馈条
-.feedback-list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--mh-semantic-spacing-default);
-}
-
-.feedback {
-  display: flex;
-  align-items: baseline;
-  gap: var(--mh-semantic-spacing-default);
-  padding: var(--mh-semantic-spacing-default) var(--mh-semantic-spacing-comfortable);
-  border: 1px solid;
-  border-radius: var(--mh-semantic-radius-default);
-  font-size: var(--mh-semantic-font-size-body);
-}
-
-.feedback-type {
-  font-size: var(--mh-semantic-font-size-caption);
+.variable-value {
+  flex: none;
   font-family: var(--mh-semantic-font-family-mono, monospace);
-  opacity: 0.8;
+  font-size: var(--mh-semantic-font-size-caption);
+  color: var(--mh-semantic-color-text-primary);
 }
 </style>

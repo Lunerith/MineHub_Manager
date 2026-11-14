@@ -4,7 +4,7 @@ import { computed } from 'vue'
 import { storeToRefs } from 'pinia'
 import type { IconNode } from 'lucide'
 import { useAppStore } from '@/stores'
-import { AccessRoutes } from '@/router'
+import { AccessRoutes, DevRoutes } from '@/router'
 import HomeHeader from './components/Header.vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useThemeTransition } from '@/composables'
@@ -22,7 +22,7 @@ const { theme } = storeToRefs(appStore)
 const { toggleTheme } = useThemeTransition({ theme })
 
 // 将首页子路由转换为导航菜单
-const menuRoutes = AccessRoutes().flatMap((item) => {
+const menuRoutes = [...AccessRoutes(), ...DevRoutes()].flatMap((item) => {
   const { title, icon, group } = item.meta ?? {}
   if (!item.name || typeof title !== 'string' || typeof group !== 'string' || !Array.isArray(icon)) return []
   return [{ name: item.name, item: { label: title, icon: icon as IconNode, group, to: router.resolve({ name: item.name }).path } }]

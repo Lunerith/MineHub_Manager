@@ -1,0 +1,372 @@
+<script setup lang="ts">
+// 引入依赖
+import { ref } from 'vue'
+import {
+  ChevronDown, ChevronsRight, CircleHelp, LayoutTemplate, LogOut, MessageSquareText,
+  MousePointerClick, PanelLeft, Server, Settings, Shapes, SlidersHorizontal, UserRound
+} from 'lucide'
+import type { IconNode } from 'lucide'
+import {
+  MBreadcrumb, MButton, MCard, MConfigProvider, MContent, MDropdown, MFooter,
+  MHeader, MIcon, MLayout, MSidebar, MSidebarNav, MTooltip, useMessage
+} from '@minehub/ui'
+import type { MBreadcrumbItem, MDropdownItem, MSidebarNavItem } from '@minehub/ui'
+import PageLayout from '@/layouts/modules/PageLayout.vue'
+import { sections } from './sections'
+
+// 定义每个组件卡片的图标
+const sectionIcons: Record<string, IconNode> = {
+  button: MousePointerClick,
+  icon: Shapes,
+  breadcrumb: ChevronsRight,
+  dropdown: ChevronDown,
+  tooltip: MessageSquareText,
+  message: MessageSquareText,
+  navigation: PanelLeft,
+  layout: LayoutTemplate,
+  provider: SlidersHorizontal
+}
+
+// 定义示例数据和交互状态
+const buttonTypes = ['primary', 'success', 'warning', 'error', 'info', 'text'] as const
+const breadcrumbItems: MBreadcrumbItem[] = [
+  { key: 'home', label: '首页' },
+  { key: 'servers', label: '服务器', icon: Server },
+  { key: 'instances', label: '实例管理' }
+]
+const dropdownItems: MDropdownItem[] = [
+  { key: 'profile', label: '个人资料', icon: UserRound },
+  { key: 'settings', label: '设置', icon: Settings },
+  { key: 'disabled', label: '暂不可用', disabled: true },
+  { key: 'logout', label: '退出登录', icon: LogOut, danger: true }
+]
+const navItems: MSidebarNavItem[] = [
+  { to: '/instances', label: '实例管理', icon: Server, group: '服务器' },
+  { to: '/design', label: '设计预览', icon: CircleHelp, group: '开发' },
+  { to: '/components', label: '组件展示', icon: Settings, group: '开发' }
+]
+const selectedItem = ref('尚未选择')
+const activeNav = ref('/components')
+const navCollapsed = ref(false)
+const message = useMessage()
+
+// 切换示例导航项并阻止页面跳转
+function selectNav(item: MSidebarNavItem, event: MouseEvent) {
+  event.preventDefault()
+  activeNav.value = item.to
+}
+</script>
+
+<template>
+  <PageLayout>
+    <div class="components-page">
+      <MCard
+        v-for="section in sections"
+        :key="section.id"
+        :title="section.title"
+        :icon="sectionIcons[section.id]"
+        class="components-card">
+        <template #actions>
+          <code class="component-name">{{ section.name }}</code>
+        </template>
+
+        <p class="card-desc">{{ section.description }}</p>
+
+        <div class="stage">
+          <div class="stage__label">{{ section.exampleLabel }}</div>
+            <div class="stage__body">
+              <template v-if="section.id === 'button'">
+                <div class="button-demos">
+                  <div v-for="type in buttonTypes" :key="type" class="demo-cell">
+                    <span class="demo-label">{{ type }}</span>
+                    <div class="demo-items">
+                      <MButton :type="type">默认</MButton>
+                      <MButton :type="type" disabled>禁用</MButton>
+                      <MButton :type="type" loading>加载中</MButton>
+                    </div>
+                  </div>
+                  <div class="demo-cell demo-cell--size">
+                    <span class="demo-label">尺寸</span>
+                    <div class="demo-items">
+                      <MButton size="small">小</MButton>
+                      <MButton size="medium">中</MButton>
+                      <MButton size="large">大</MButton>
+                      <MButton :icon="Settings">设置</MButton>
+                      <MButton circle :icon="Settings" />
+                    </div>
+                  </div>
+                </div>
+              </template>
+
+              <div v-else-if="section.id === 'icon'" class="demo-items icon-demo">
+                <MIcon :icon="Server" :size="16" />
+                <MIcon :icon="Server" :size="24" />
+                <MIcon :icon="Settings" :size="32" color="var(--mh-semantic-color-brand-foreground)" />
+                <span class="demo-note">尺寸与颜色可配置</span>
+              </div>
+
+              <MBreadcrumb v-else-if="section.id === 'breadcrumb'" :items="breadcrumbItems" />
+
+              <div v-else-if="section.id === 'dropdown'" class="demo-items">
+                <MDropdown :items="dropdownItems" @select="selectedItem = $event.label">账户菜单</MDropdown>
+                <MDropdown :items="[]">空菜单</MDropdown>
+                <MDropdown :items="dropdownItems" disabled>禁用</MDropdown>
+                <span class="demo-note">已选择：{{ selectedItem }}</span>
+              </div>
+
+              <div v-else-if="section.id === 'tooltip'" class="demo-items">
+                <MTooltip content="查看服务器状态" placement="top">
+                  <MButton type="text">上方提示</MButton>
+                </MTooltip>
+                <MTooltip placement="right">
+                  <MButton type="text">自定义内容</MButton>
+                  <template #content>可使用插槽提供内容</template>
+                </MTooltip>
+                <MTooltip content="不会显示" disabled>
+                  <MButton type="text">禁用提示</MButton>
+                </MTooltip>
+              </div>
+
+              <div v-else-if="section.id === 'message'" class="demo-items">
+                <MButton type="success" @click="message.success('保存成功')">成功提示</MButton>
+                <MButton type="info" @click="message.info('服务器状态已更新')">信息提示</MButton>
+                <MButton type="warning" @click="message.warning({ content: '连接不稳定，请检查网络', duration: 0, closable: true })">持续提示</MButton>
+                <MButton type="error" @click="message.error('操作失败，请重试')">错误提示</MButton>
+              </div>
+
+              <div v-else-if="section.id === 'navigation'" class="nav-example">
+                <div class="nav-example__surface" :style="{ width: navCollapsed ? '64px' : '220px' }">
+                  <MSidebarNav :items="navItems" :active-to="activeNav" :collapsed="navCollapsed" @select="selectNav" />
+                </div>
+                <MButton type="text" @click="navCollapsed = !navCollapsed">
+                  {{ navCollapsed ? '展开导航' : '收起导航' }}
+                </MButton>
+              </div>
+
+              <div v-else-if="section.id === 'layout'" class="layout-example">
+                <MLayout>
+                  <MHeader :height="40">页头 MHeader</MHeader>
+                  <MSidebar :width="110">侧栏 MSidebar</MSidebar>
+                  <MContent>内容 MContent</MContent>
+                  <MFooter :height="32">页脚 MFooter</MFooter>
+                </MLayout>
+              </div>
+
+              <div v-else class="provider-example">
+                <MConfigProvider theme="dark">
+                  <div>
+                    <span>深色主题</span>
+                    <MButton>保存设置</MButton>
+                  </div>
+                </MConfigProvider>
+              </div>
+            </div>
+        </div>
+
+        <template #footer>
+          <div class="api">
+            <h3 class="api-title">API 参考</h3>
+            <div v-for="group in section.api" :key="group.title" class="api-group">
+              <h4>{{ group.title }}</h4>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>名称</th><th>类型 / 参数</th><th>默认值</th><th>说明</th></tr></thead>
+                  <tbody>
+                    <tr v-for="row in group.rows" :key="row[0]">
+                      <td><code>{{ row[0] }}</code></td>
+                      <td><code>{{ row[1] }}</code></td>
+                      <td><code>{{ row[2] }}</code></td>
+                      <td>{{ row[3] }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </template>
+      </MCard>
+    </div>
+  </PageLayout>
+</template>
+
+<style scoped lang="scss">
+.components-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mh-semantic-spacing-comfortable);
+}
+
+.components-card {
+  // 离屏区块跳过渲染, 降低长页面滚动重绘开销
+  content-visibility: auto;
+  contain-intrinsic-size: auto 480px;
+}
+
+.component-name {
+  color: var(--mh-semantic-color-text-secondary);
+  font-size: var(--mh-semantic-font-size-caption);
+}
+
+.card-desc {
+  margin: 0 0 var(--mh-semantic-spacing-default);
+  color: var(--mh-semantic-color-text-secondary);
+  font-size: var(--mh-semantic-font-size-caption);
+}
+
+// 交互示例
+.stage {
+  overflow: hidden;
+  border: 1px solid var(--mh-semantic-color-border-default);
+  border-radius: var(--mh-semantic-radius-default);
+}
+
+.stage__label {
+  padding: var(--mh-semantic-spacing-default) var(--mh-semantic-spacing-comfortable);
+  border-bottom: 1px solid var(--mh-semantic-color-border-default);
+  color: var(--mh-semantic-color-text-secondary);
+  font-size: var(--mh-semantic-font-size-caption);
+}
+
+.stage__body {
+  padding: var(--mh-semantic-spacing-comfortable);
+}
+
+.button-demos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: var(--mh-semantic-spacing-default) var(--mh-semantic-spacing-wide);
+}
+
+.demo-cell {
+  display: flex;
+  align-items: center;
+  gap: var(--mh-semantic-spacing-comfortable);
+}
+
+.demo-cell--size {
+  grid-column: 1 / -1;
+}
+
+.demo-label {
+  flex: 0 0 80px;
+  color: var(--mh-semantic-color-text-secondary);
+  font-size: var(--mh-semantic-font-size-caption);
+}
+
+.demo-items {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--mh-semantic-spacing-default);
+}
+
+.demo-note {
+  color: var(--mh-semantic-color-text-secondary);
+  font-size: var(--mh-semantic-font-size-caption);
+}
+
+.icon-demo {
+  gap: var(--mh-semantic-spacing-wide);
+}
+
+.nav-example {
+  display: flex;
+  align-items: start;
+  gap: var(--mh-semantic-spacing-comfortable);
+}
+
+.nav-example__surface {
+  width: 220px;
+  border: 1px solid var(--mh-semantic-color-border-default);
+  border-radius: var(--mh-semantic-radius-default);
+  transition: width var(--mh-semantic-motion-duration-default) var(--mh-semantic-motion-easing-standard);
+}
+
+.layout-example {
+  height: 200px;
+  overflow: hidden;
+  border: 1px solid var(--mh-semantic-color-border-default);
+  border-radius: var(--mh-semantic-radius-default);
+}
+
+.layout-example :deep(.m-layout) {
+  min-height: 0;
+}
+
+.layout-example :deep(.m-layout-header),
+.layout-example :deep(.m-layout-sidebar),
+.layout-example :deep(.m-layout-content) {
+  padding: var(--mh-semantic-spacing-default);
+  border: 1px solid var(--mh-semantic-color-border-default);
+}
+
+.provider-example {
+  overflow: hidden;
+  border-radius: var(--mh-semantic-radius-default);
+}
+
+.provider-example :deep(.m-config-provider) {
+  min-height: 0;
+}
+
+.provider-example :deep(.m-config-provider > div) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mh-semantic-spacing-default);
+  padding: var(--mh-semantic-spacing-comfortable);
+}
+
+// API 参考
+.api {
+  width: 100%;
+}
+
+.api-title {
+  margin: 0;
+  color: var(--mh-semantic-color-text-secondary);
+  font-size: var(--mh-semantic-font-size-caption);
+  font-weight: var(--mh-semantic-font-weight-medium);
+}
+
+.api-group {
+  margin-top: var(--mh-semantic-spacing-relaxed);
+}
+
+.api-group h4 {
+  margin: 0 0 var(--mh-semantic-spacing-default);
+  color: var(--mh-semantic-color-text-secondary);
+  font-size: var(--mh-semantic-font-size-caption);
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+code {
+  font-family: inherit;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: var(--mh-semantic-font-size-caption);
+}
+
+th, td {
+  padding: var(--mh-semantic-spacing-default);
+  border-bottom: 1px solid var(--mh-semantic-color-border-default);
+  vertical-align: top;
+}
+
+th {
+  color: var(--mh-semantic-color-text-secondary);
+  font-weight: var(--mh-semantic-font-weight-medium);
+  white-space: nowrap;
+}
+
+td code {
+  white-space: nowrap;
+}
+</style>

@@ -1,7 +1,9 @@
 // 引入依赖
 import { House } from 'lucide'
-import type { RouteRecordRaw } from 'vue-router'
+import { DevRoutes } from './dev'
 import { AccessRoutes } from './access'
+import type { RouteRecordRaw } from 'vue-router'
+
 
 // 定义基础页面路由
 export function BaseRoutes(): RouteRecordRaw[] {
@@ -12,7 +14,7 @@ export function BaseRoutes(): RouteRecordRaw[] {
       component: () => import('@/views/Home/index.vue'),
       redirect: { name: 'instances' },
       meta: { title: '首页', icon: House },
-      children: AccessRoutes()
+      children: [...AccessRoutes(), ...DevRoutes()]
     },
     {
       path: '/login',

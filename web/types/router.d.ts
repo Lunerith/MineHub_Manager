@@ -6,5 +6,6 @@ declare module 'vue-router' {
     title?: string
     icon?: IconNode | string
     group?: string
+    description?: string
   }
 }
