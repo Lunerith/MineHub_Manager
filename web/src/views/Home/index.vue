@@ -7,11 +7,11 @@ import { MContent, MFooter, MHeader, MLayout, MSidebar } from '@minehub/ui'
   <MLayout>
     <MSidebar :width="240">1</MSidebar>
     <MLayout>
-      <MHeader :height="64">2</MHeader>
+      <MHeader :height="48">2</MHeader>
       <MContent>
         <RouterView />
       </MContent>
-      <MFooter :height="48">3</MFooter>
+      <MFooter :height="36">3</MFooter>
     </MLayout>
   </MLayout>
 </template>
