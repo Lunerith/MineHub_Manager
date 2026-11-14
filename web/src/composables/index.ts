@@ -1,3 +1,2 @@
-// 状态管理
-// 定义项目组合式函数类型
-export type ProjectComposable = () => void
+// 导出主题切换组合式函数
+export { useThemeTransition } from './modules/useThemeTransition.ts'
