@@ -78,6 +78,7 @@ const handleClick = () => {
 
 <style scoped lang="scss">
 @use 'sass:map';
+@use '../../styles/modules/motion' as motion;
 
 $button-size: (
   small: (
@@ -114,10 +115,12 @@ $button-types: primary, success, warning, error, info, text;
   justify-content: center;
   border: 1px solid transparent;
   background-color: transparent;
+  interpolate-size: allow-keywords;
   gap: var(--mh-semantic-spacing-compact);
   border-radius: var(--mh-semantic-radius-default);
   line-height: var(--mh-semantic-line-height-body);
   box-shadow: var(--mh-components-button-shadow-default);
+  @include motion.transition($property: width);
 
   &__ripple { inset: -1px; }
   &__icon { flex-shrink: 0; }
