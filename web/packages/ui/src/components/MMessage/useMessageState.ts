@@ -4,14 +4,15 @@ import type { MessageEntry, MessageInput, MessageOptions, MessageService, Messag
 
 // 管理独立消息队列, 离场生命周期和剩余计时
 export function useMessageState() {
-  const visible = shallowReactive<MessageEntry[]>([])
+  let nextId = 0
+  let active = false
+  let disposed = false
+
+  const expanded = ref(false)
   const queue: MessageEntry[] = []
   const leaving = new Set<number>()
   const closing = new Set<number>()
-  const expanded = ref(false)
-  let active = false
-  let disposed = false
-  let nextId = 0
+  const visible = shallowReactive<MessageEntry[]>([])
 
   // 启动可见消息的剩余计时
   function start(entry: MessageEntry) {
@@ -71,6 +72,7 @@ export function useMessageState() {
     return open({ ...(typeof input === 'string' ? { content: input } : input), type })
   }
 
+  // 定义消息组件服务类型
   const service: MessageService = {
     open,
     success: (input) => shortcut('success', input),

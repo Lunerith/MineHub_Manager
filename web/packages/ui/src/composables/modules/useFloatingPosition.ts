@@ -46,5 +46,6 @@ export function useFloatingPosition(options: FloatingPositionOptions): FloatingP
     onCleanup(autoUpdate(referenceElement, floatingElement, position.update))
   }, { immediate: true, flush: 'post' })
 
+  // 导出
   return { reference, floating, floatingStyles: position.floatingStyles, placement, isPositioned: position.isPositioned, update: position.update }
 }

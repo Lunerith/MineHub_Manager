@@ -4,27 +4,27 @@ import { MIcon } from '../MIcon'
 import { MEmpty } from '../MEmpty'
 import { ChevronDown } from 'lucide'
 import { computed, inject, ref, watch } from 'vue'
-import { uiConfigKey } from '../MConfigProvider/context'
 import { useFloatingPosition } from '../../composables'
+import { uiConfigKey } from '../MConfigProvider/context'
 import type { MDropdownEmits, MDropdownItem, MDropdownProps } from './types'
 
 // 定义组件名称
-defineOptions({
-  name: 'MDropdown'
-})
+defineOptions({ name: 'MDropdown' })
 
-// 定义组件属性和事件
+// 定义组件属性
 const props = withDefaults(defineProps<MDropdownProps>(), {
   open: undefined,
   disabled: false,
   placement: 'bottom'
 })
+
+// 定义组件事件
 const emit = defineEmits<MDropdownEmits>()
 
 // 定义菜单显示状态和浮层挂载点
 const internalOpen = ref(false)
-const isOpen = computed(() => props.open ?? internalOpen.value)
 const config = inject(uiConfigKey, null)
+const isOpen = computed(() => props.open ?? internalOpen.value)
 const portalTarget = computed(() => config?.providerElement.value ?? null)
 const { reference, floating, floatingStyles, isPositioned, placement } = useFloatingPosition({ open: isOpen, placement: () => props.placement })
 
@@ -60,9 +60,7 @@ watch([isOpen, reference, floating], ([open, triggerElement, floatingElement], _
 }, { immediate: true, flush: 'post' })
 
 // 禁用组件时关闭已打开的菜单
-watch(() => props.disabled, (disabled) => {
-  if (disabled) setOpen(false)
-})
+watch(() => props.disabled, (disabled) => { if (disabled) setOpen(false) })
 </script>
 
 <template>
@@ -74,7 +72,12 @@ watch(() => props.disabled, (disabled) => {
   </div>
   <Teleport v-if="portalTarget" :to="portalTarget">
     <Transition name="motion-pop">
-      <div v-if="isOpen" ref="floating" class="m-dropdown__floating" :class="`motion-pop--${placement}`" :style="[floatingStyles, { visibility: isPositioned ? 'visible' : 'hidden' }]">
+      <div
+        v-if="isOpen"
+        ref="floating"
+        class="m-dropdown__floating"
+        :class="`motion-pop--${placement}`"
+        :style="[floatingStyles, { visibility: isPositioned ? 'visible' : 'hidden' }]">
         <div class="m-dropdown motion-pop__content">
           <MEmpty v-if="!props.items.length" size="small" title="暂无菜单项" />
           <button

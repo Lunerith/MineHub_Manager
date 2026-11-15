@@ -5,9 +5,7 @@ import type { MSidebarProps } from './types'
 import { getLayoutSizeStyle } from '../../../utils'
 
 // 定义组件名称
-defineOptions({
-  name: 'MSidebar'
-})
+defineOptions({ name: 'MSidebar' })
 
 // 定义组件属性
 const props = withDefaults(defineProps<MSidebarProps>(), { width: 240 })

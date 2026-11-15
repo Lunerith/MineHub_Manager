@@ -4,9 +4,7 @@ import MIcon from '../MIcon/index.vue'
 import type { MCardProps } from './types'
 
 // 定义组件名称
-defineOptions({
-  name: 'MCard'
-})
+defineOptions({ name: 'MCard' })
 
 // 定义组件属性
 defineProps<MCardProps>()

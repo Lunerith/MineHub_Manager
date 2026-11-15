@@ -5,9 +5,7 @@ import type { MFooterProps } from './types'
 import { getLayoutSizeStyle } from '../../../utils'
 
 // 定义组件名称
-defineOptions({
-  name: 'MFooter'
-})
+defineOptions({ name: 'MFooter' })
 
 // 定义组件属性
 const props = withDefaults(defineProps<MFooterProps>(), { height: 36 })

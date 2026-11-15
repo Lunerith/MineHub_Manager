@@ -5,9 +5,7 @@ import type { MHeaderProps } from './types'
 import { getLayoutSizeStyle } from '../../../utils'
 
 // 定义组件名称
-defineOptions({
-  name: 'MHeader'
-})
+defineOptions({ name: 'MHeader' })
 
 // 定义组件属性
 const props = withDefaults(defineProps<MHeaderProps>(), { height: 48 })

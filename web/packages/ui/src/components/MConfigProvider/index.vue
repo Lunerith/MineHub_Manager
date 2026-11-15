@@ -7,9 +7,7 @@ import { useMessageState } from '../MMessage/useMessageState'
 import { computed, inject, provide, useTemplateRef } from 'vue'
 
 // 定义名称
-defineOptions({
-  name: 'MConfigProvider'
-})
+defineOptions({ name: 'MConfigProvider' })
 
 // 组件属性
 const props = defineProps<MConfigProviderProps>()

@@ -3,17 +3,17 @@ import type { MessageEntry } from './types'
 import type { ComponentPublicInstance, CSSProperties } from 'vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
-
 // 根据独立的自然尺寸计算堆叠和展开布局
 export function useMessageLayout(props: { items: MessageEntry[]; expanded: boolean }) {
-  const elements = new Map<number, HTMLElement>()
-  const callbacks = new Map<number, (element: Element | ComponentPublicInstance | null) => void>()
-  const sizes = ref<Record<number, { width: number; height: number }>>({})
-  const animations = new Map<number, Animation>()
-  let observer: ResizeObserver | undefined
   let frame = 0
   let revision = 0
   let disposed = false
+  let observer: ResizeObserver | undefined
+
+  const animations = new Map<number, Animation>()
+  const elements = new Map<number, HTMLElement>()
+  const sizes = ref<Record<number, { width: number; height: number }>>({})
+  const callbacks = new Map<number, (element: Element | ComponentPublicInstance | null) => void>()
 
   // 读取不受外层动效尺寸约束的消息内容
   function measure() {

@@ -4,8 +4,10 @@ import { MIcon } from '../MIcon'
 import { ChevronRight } from 'lucide'
 import type { MBreadcrumbProps } from './types'
 
-// 定义组件名称和属性
+// 定义组件名称
 defineOptions({ name: 'MBreadcrumb' })
+
+// 定义组件属性
 const props = defineProps<MBreadcrumbProps>()
 </script>
 

@@ -10,7 +10,6 @@ export type MessageInput = string | Omit<MessageOptions, 'type'>
 // 定义消息内容, 类型和显示选项
 export interface MessageOptions {
   content: string
-  // 显示时长, 单位为毫秒, 0 表示不自动关闭
   duration?: number
   closable?: boolean
   type?: MessageType
@@ -28,7 +27,6 @@ export interface MessageService {
 // 定义消息队列内部使用的完整配置和计时状态
 export interface MessageEntry extends Required<MessageOptions> {
   id: number
-  // 剩余显示时间及当前计时的起始时间, 单位为毫秒
   remaining: number
   startedAt: number
   timer?: ReturnType<typeof setTimeout>

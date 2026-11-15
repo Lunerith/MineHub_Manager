@@ -4,7 +4,7 @@ import type { IconNode } from 'lucide'
 // 定义空状态组件属性
 export interface MEmptyProps {
   title?: string
-  description?: string
   icon?: IconNode
+  description?: string
   size?: 'small' | 'medium'
 }

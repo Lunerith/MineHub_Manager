@@ -5,9 +5,7 @@ import MIcon from '../MIcon/index.vue'
 import type { MEmptyProps } from './types'
 
 // 定义组件名称
-defineOptions({
-  name: 'MEmpty'
-})
+defineOptions({ name: 'MEmpty' })
 
 // 定义组件属性
 const props = withDefaults(defineProps<MEmptyProps>(), {

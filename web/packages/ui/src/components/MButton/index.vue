@@ -6,9 +6,7 @@ import type { MButtonProps } from './types'
 import { computed, nextTick, onBeforeUnmount, ref } from 'vue'
 
 // 定义组件名称
-defineOptions({
-  name: 'MButton'
-})
+defineOptions({ name: 'MButton' })
 
 // 定义组件属性
 const props = withDefaults(defineProps<MButtonProps>(), {
@@ -19,25 +17,21 @@ const props = withDefaults(defineProps<MButtonProps>(), {
   loading: false
 })
 
-// 计算按钮禁用状态
-const isDisabled = computed(() => props.disabled || props.loading)
-
 // 定义波纹动效状态
 let ripplePlayId = 0
 let rippleTimer: number | undefined
 
+// 定义变量
 const isRippleActive = ref(false)
 const rippleElement = ref<HTMLElement | null>(null)
-
+const isDisabled = computed(() => props.disabled || props.loading)
+const buttonIcon = computed(() => props.loading ? LoaderCircle : props.icon)
 
 // 清理波纹动效定时器
 onBeforeUnmount(() => {
   ripplePlayId++
   if (rippleTimer !== undefined) window.clearTimeout(rippleTimer)
 })
-
-// 计算按钮图标
-const buttonIcon = computed(() => props.loading ? LoaderCircle : props.icon)
 
 // 计算按钮样式类名
 const buttonClass = computed(() => [

@@ -6,23 +6,23 @@ import type { UiSize } from '../../types'
 export type MSegmentedValue = string | number
 
 export interface MSegmentedOption {
-  value: MSegmentedValue
   label: string
   icon?: IconNode
   disabled?: boolean
+  value: MSegmentedValue
 }
 
 // 定义分段控制器属性
 export interface MSegmentedProps {
+  size?: UiSize
+  block?: boolean
+  disabled?: boolean
   modelValue?: MSegmentedValue
   options: readonly (MSegmentedValue | MSegmentedOption)[]
-  size?: UiSize
-  disabled?: boolean
-  block?: boolean
 }
 
 // 定义分段控制器事件
 export interface MSegmentedEmits {
-  'update:modelValue': [value: MSegmentedValue]
   change: [value: MSegmentedValue]
+  'update:modelValue': [value: MSegmentedValue]
 }

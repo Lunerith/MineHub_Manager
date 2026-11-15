@@ -18,18 +18,15 @@ export function useThemeTransition(options: ThemeTransitionOptions) {
   async function toggleTheme(event?: MouseEvent) {
     if (isTransitioning.value) return
     const nextTheme: ProjectTheme = options.theme.value === 'light' ? 'dark' : 'light'
-
     const applyTheme = () => {
       if (options.setTheme) options.setTheme(nextTheme)
       else options.theme.value = nextTheme
     }
-
     const transitionDocument = typeof document === 'undefined' ? undefined : document
     if (!transitionDocument || typeof transitionDocument.startViewTransition !== 'function' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       applyTheme()
       return
     }
-
     isTransitioning.value = true
     const x = event?.clientX ?? window.innerWidth / 2
     const y = event?.clientY ?? window.innerHeight / 2
@@ -49,5 +46,6 @@ export function useThemeTransition(options: ThemeTransitionOptions) {
     }
   }
 
+  // 导出
   return { isTransitioning, toggleTheme }
 }

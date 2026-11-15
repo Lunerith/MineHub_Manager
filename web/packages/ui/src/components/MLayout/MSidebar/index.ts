@@ -1,5 +1,3 @@
-// 导出侧边栏组件
-export { default as MSidebar } from './index.vue'
-
-// 导出侧边栏组件属性
+// 导出组件
 export type { MSidebarProps } from './types'
+export { default as MSidebar } from './index.vue'

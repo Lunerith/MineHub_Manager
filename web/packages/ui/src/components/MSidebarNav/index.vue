@@ -12,8 +12,10 @@ defineOptions({
   name: 'MSidebarNav'
 })
 
-// 定义组件属性和事件
+// 定义组件属性
 const props = defineProps<MSidebarNavProps>()
+
+// 定义属性事件
 const emit = defineEmits<{ select: [item: MSidebarNavItem, event: MouseEvent] }>()
 
 // 定义导航容器

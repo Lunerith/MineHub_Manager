@@ -7,12 +7,27 @@ import { useMessageLayout } from './useMessageLayout'
 import { CircleAlert, CircleCheck, CircleX, Info, X } from 'lucide'
 
 // 定义消息属性和生命周期事件
-const props = defineProps<{ items: MessageEntry[]; expanded: boolean }>()
-const emit = defineEmits<{ close: [id: number]; expanded: [value: boolean]; left: [id: number] }>()
-const icons = { success: CircleCheck, info: Info, warning: CircleAlert, error: CircleX }
-const { hostStyle, itemStyle, elementRef, beforeLeave } = useMessageLayout(props)
-const transitions = new Map<Element, () => void>()
+const props = defineProps<{
+  expanded: boolean
+  items: MessageEntry[]
+}>()
+
+// 定义组件事件
+const emit = defineEmits<{
+  left: [id: number]
+  close: [id: number]
+  expanded: [value: boolean]
+}>()
+
+// 定义开关计时器
 let collapseTimer: ReturnType<typeof setTimeout> | undefined
+
+// 定义变量
+const transitions = new Map<Element, () => void>()
+const { hostStyle, itemStyle, elementRef, beforeLeave } = useMessageLayout(props)
+const icons = { success: CircleCheck, info: Info, warning: CircleAlert, error: CircleX }
+
+
 
 // 悬浮进入时立即展开并取消延迟收起
 function expand(event: PointerEvent) {
@@ -51,22 +66,36 @@ function waitForTransition(element: Element, done: () => void) {
 }
 
 // 释放指定消息的离场位置
-function afterLeave(element: Element) {
-  emit('left', Number((element as HTMLElement).dataset.messageId))
-}
+function afterLeave(element: Element) { emit('left', Number((element as HTMLElement).dataset.messageId)) }
 
+// 清理计时器
 onBeforeUnmount(() => { clearTimeout(collapseTimer); transitions.forEach((cleanup) => cleanup()); transitions.clear() })
 </script>
 
 <template>
   <div class="m-message-host" :class="{ 'is-expanded': expanded, 'is-empty': !items.length }" :style="hostStyle" @pointerenter="expand" @pointerleave="collapse">
-    <TransitionGroup name="motion-message" @enter="waitForTransition" @leave="waitForTransition" @enter-cancelled="cancelTransition" @leave-cancelled="cancelTransition" @before-leave="beforeLeave" @after-leave="afterLeave">
-      <div v-for="(item, index) in items" :key="item.id" :data-message-id="item.id" class="m-message motion-message-item" :class="{ 'is-stacked': !expanded && index > 0 }" :style="itemStyle(index)">
+    <TransitionGroup
+      name="motion-message"
+      @after-leave="afterLeave"
+      @enter="waitForTransition"
+      @leave="waitForTransition"
+      @before-leave="beforeLeave"
+      @enter-cancelled="cancelTransition"
+      @leave-cancelled="cancelTransition">
+      <div
+        :key="item.id"
+        :style="itemStyle(index)"
+        :data-message-id="item.id"
+        v-for="(item, index) in items"
+        class="m-message motion-message-item"
+        :class="{ 'is-stacked': !expanded && index > 0 }">
         <div class="m-message__surface">
           <div :ref="elementRef(item.id)" class="m-message__body" :class="`m-message--${item.type}`">
             <span class="m-message__icon"><MIcon :icon="icons[item.type]" :size="18" /></span>
             <span class="m-message__content">{{ item.content }}</span>
-            <button v-if="item.closable" type="button" class="m-message__close" @click="emit('close', item.id)"><MIcon :icon="X" /></button>
+            <button v-if="item.closable" type="button" class="m-message__close" @click="emit('close', item.id)">
+              <MIcon :icon="X" />
+            </button>
           </div>
         </div>
       </div>
@@ -82,6 +111,7 @@ onBeforeUnmount(() => { clearTimeout(collapseTimer); transitions.forEach((cleanu
   box-sizing: border-box;
   color: var(--mh-semantic-color-text-primary);
   font-size: var(--mh-semantic-font-size-body);
+
   &__surface {
     width: 100%;
     height: 100%;
@@ -141,11 +171,11 @@ onBeforeUnmount(() => { clearTimeout(collapseTimer); transitions.forEach((cleanu
   }
 }
 
+.m-message.is-stacked { pointer-events: none; }
 .m-message-host.is-empty { pointer-events: none; }
+.m-message.is-stacked .m-message__body { opacity: 0; }
 .m-message-host.is-expanded { overflow: hidden auto; }
 .m-message__content { min-width: 0; overflow-wrap: anywhere; }
-.m-message.is-stacked .m-message__body { opacity: 0; }
-.m-message.is-stacked { pointer-events: none; }
 .m-message.is-stacked .m-message__surface { box-shadow: none; }
 .m-message--error .m-message__icon { color: var(--mh-semantic-color-feedback-error-icon); }
 .m-message__close:hover { background: var(--mh-semantic-color-action-text-background-hover); }
