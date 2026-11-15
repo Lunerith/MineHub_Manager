@@ -4,12 +4,12 @@
 
 后端业务代码采用领域驱动设计（DDD），围绕领域模型划分职责和依赖边界；具体原则见 [领域驱动设计](../docs/后端模块职责.md#领域驱动设计)。
 
-| 模块 | 运行方式 | 产物 |
-| --- | --- | --- |
-| Common | 跨模块共享代码库，不独立运行 | `minhub-common/target/minhub-common-0.1.0-SNAPSHOT.jar` |
-| Keeper | 独立守护进程，无默认 HTTP 端口 | `minhub-keeper/target/minhub-keeper-0.1.0-SNAPSHOT.jar` |
+| 模块    | 运行方式                              | 产物                                                      |
+|---------|---------------------------------------|-----------------------------------------------------------|
+| Common  | 跨模块共享代码库，不独立运行          | `minhub-common/target/minhub-common-0.1.0-SNAPSHOT.jar`   |
+| Keeper  | 独立守护进程，无默认 HTTP 端口        | `minhub-keeper/target/minhub-keeper-0.1.0-SNAPSHOT.jar`   |
 | Plugins | 由 Paper 服务端从 `plugins/` 目录加载 | `minhub-plugins/target/minhub-plugins-0.1.0-SNAPSHOT.jar` |
-| Admin | Spring Boot Web 服务，默认端口 8083 | `minhub-admin/target/minhub-admin-0.1.0-SNAPSHOT.jar` |
+| Admin   | Spring Boot Web 服务，默认端口 8083   | `minhub-admin/target/minhub-admin-0.1.0-SNAPSHOT.jar`     |
 
 Keeper 和 Admin 使用 Spring Boot 4.1.2。Plugins 使用 Paper 1.21.1 API 的插件入口和 `plugin.yml`，构建产物是普通 JAR，不是 Spring Boot 可执行 JAR。Common 暂无共享代码和额外依赖；管理端专属的 HTTP 和持久化代码仍位于 Admin。需要共享代码时，消费模块可声明 `com.minehub.minecraftmanager:minhub-common:${project.version}` 依赖；Paper 插件使用时还需考虑将该依赖打包进插件或通过其他方式提供运行时类路径。
 
