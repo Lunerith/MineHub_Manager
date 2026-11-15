@@ -5,7 +5,7 @@ import { ChevronDown, ChevronsRight, CircleHelp, LayoutTemplate, LogOut, Message
 import type { IconNode } from 'lucide'
 import {
   MBreadcrumb, MButton, MCard, MConfigProvider, MContent, MDropdown, MEmpty, MFooter,
-  MHeader, MIcon, MInput, MLayout, MSelect, MSegmented, MSidebar, MSidebarNav, MTooltip, useMessage, useModal
+  MHeader, MIcon, MInput, MLayout, MProgress, MSelect, MSegmented, MTag, MSidebar, MSidebarNav, MTooltip, useMessage, useModal
 } from '@minehub/ui'
 import type { MBreadcrumbItem, MDropdownItem, MSelectOption, MSelectValue, MSegmentedOption, MSegmentedValue, MSidebarNavItem } from '@minehub/ui'
 import PageLayout from '@/layouts/modules/PageLayout.vue'
@@ -15,6 +15,8 @@ import ModalExample from './components/ModalExample.vue'
 
 // 定义每个组件卡片的图标
 const sectionIcons: Record<string, IconNode> = {
+  progress: SlidersHorizontal,
+  tag: Shapes,
   statusIndicator: CircleHelp,
   card: LayoutTemplate,
   input: SlidersHorizontal,
@@ -34,6 +36,8 @@ const sectionIcons: Record<string, IconNode> = {
 }
 
 // 定义示例数据和交互状态
+const progressValue = ref(35)
+const tagTypes = ['default', 'primary', 'success', 'warning', 'error', 'info'] as const
 const buttonTypes = ['primary', 'success', 'warning', 'error', 'info', 'text'] as const
 const breadcrumbItems: MBreadcrumbItem[] = [
   { key: 'home', label: '首页' },
@@ -176,6 +180,29 @@ function selectNav(item: MSidebarNavItem, event: MouseEvent) {
                   </div>
                 </div>
               </template>
+
+              <div v-else-if="section.id === 'progress'" class="progress-demos">
+                <MProgress :value="progressValue"><template #title>下载进度</template></MProgress>
+                <div class="demo-items">
+                  <MButton size="small" @click="progressValue = Math.max(0, progressValue - 25)">减少</MButton>
+                  <MButton size="small" @click="progressValue = Math.min(100, progressValue + 25)">增加</MButton>
+                </div>
+                <MProgress :value="3" :max="4" type="success"><template #title>内存占用</template><template #text="{ value, max, percent }">{{ value }} / {{ max }} GB · {{ percent }}%</template></MProgress>
+                <MProgress :value="60" type="warning" size="small"><template #title>警告</template></MProgress>
+                <MProgress :value="120" type="error"><template #title>超出范围</template></MProgress>
+                <MProgress :value="20" :max="0"><template #title>总值不可用</template></MProgress>
+                <MProgress :value="50" :show-text="false" />
+                <MConfigProvider theme="dark"><div class="progress-dark"><MProgress :value="75" type="success"><template #title>深色主题</template></MProgress></div></MConfigProvider>
+              </div>
+
+              <div v-else-if="section.id === 'tag'" class="tag-demos">
+                <div class="demo-items">
+                  <MTag v-for="type in tagTypes" :key="type" :type="type">{{ type }}</MTag>
+                  <MTag type="primary"><template #prefix><MIcon :icon="Server" /></template>服务端</MTag>
+                  <MTag class="tag-demo-long">内容较长时标签会在容器宽度内截断</MTag>
+                </div>
+                <MConfigProvider theme="dark"><div class="tag-dark demo-items"><MTag v-for="type in tagTypes" :key="type" :type="type">{{ type }}</MTag></div></MConfigProvider>
+              </div>
 
               <div v-else-if="section.id === 'statusIndicator'" class="demo-items">
                 <StatusIndicator status="success">运行中</StatusIndicator>
@@ -365,6 +392,15 @@ function selectNav(item: MSidebarNavItem, event: MouseEvent) {
   color: var(--mh-semantic-color-text-secondary);
   font-size: var(--mh-semantic-font-size-caption);
 }
+
+.progress-demos { display: grid; gap: var(--mh-semantic-spacing-comfortable); }
+.progress-demos :deep(.m-config-provider) { height: auto; min-height: 0; }
+.progress-dark { padding: var(--mh-semantic-spacing-comfortable); }
+
+.tag-demos { display: grid; gap: var(--mh-semantic-spacing-default); }
+.tag-demos :deep(.m-config-provider) { height: auto; min-height: 0; }
+.tag-dark { padding: var(--mh-semantic-spacing-comfortable); }
+.tag-demo-long { max-width: 160px; }
 
 .input-demos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); align-items: center; gap: var(--mh-semantic-spacing-default); }
 .input-demos :deep(.m-config-provider) { height: auto; min-height: 0; }

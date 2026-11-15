@@ -15,6 +15,33 @@ interface GuideSection {
 
 export const sections: GuideSection[] = [
   {
+    id: 'progress', title: '进度条', name: 'MProgress',
+    description: '展示确定数值的进度，支持标题、自定义文字和语义颜色。', exampleLabel: '数值、尺寸、状态与主题',
+    code: `<MProgress :value="3" :max="4"><template #title>内存占用</template></MProgress>`,
+    api: [
+      { title: '属性', rows: [
+        ['value', 'number', '0', '当前值，非有限数按 0 计算'],
+        ['max', 'number', '100', '总值，非有限数或不大于 0 时不计算百分比'],
+        ['type', "'primary' | 'success' | 'warning' | 'error'", "'primary'", '进度颜色'],
+        ['size', "'small' | 'medium'", "'medium'", '进度条高度'],
+        ['showText', 'boolean', 'true', '显示右侧文字']
+      ] },
+      { title: '插槽', rows: [
+        ['title', 'slot', '—', '左侧标题'],
+        ['text', '{ value: number; max: number; percent: number | null }', '—', '右侧文字，percent 已限制在 0–100']
+      ] }
+    ]
+  },
+  {
+    id: 'tag', title: '标签', name: 'MTag',
+    description: '展示简短分类或状态文字，支持前置内容。', exampleLabel: '类型、图标、截断与主题',
+    code: `<MTag>Paper</MTag>\n<MTag type="success">已启用</MTag>`,
+    api: [
+      { title: '属性', rows: [['type', "'default' | 'primary' | 'success' | 'warning' | 'error' | 'info'", "'default'", '标签语义类型']] },
+      { title: '插槽', rows: [['default', 'slot', '—', '标签内容'], ['prefix', 'slot', '—', '前置图标或内容']] }
+    ]
+  },
+  {
     id: 'statusIndicator', title: '状态指示灯', name: 'StatusIndicator',
     description: '使用状态颜色和文字展示当前状态。', exampleLabel: '状态颜色与动效',
     code: `<StatusIndicator status="success">运行中</StatusIndicator>`,
