@@ -18,8 +18,9 @@
   <version>0.1.0-SNAPSHOT</version>
   <packaging>pom</packaging>
 
-  <!-- 三个模块分别生成各自的构建产物 -->
+  <!-- 各模块分别生成自己的构建产物 -->
   <modules>
+    <module>minhub-common</module>
     <module>minhub-keeper</module>
     <module>minhub-plugins</module>
     <module>minhub-admin</module>

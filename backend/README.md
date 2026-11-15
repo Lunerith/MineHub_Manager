@@ -1,16 +1,17 @@
 # MineHub 后端
 
-后端工程位于 `backend/`，使用 Java 21 和 Maven。`pom.xml` 是只负责版本管理与模块聚合的父工程，不生成可执行 JAR。三个模块的职责和边界见 [后端模块职责](../docs/后端模块职责.md)。
+后端工程位于 `backend/`，使用 Java 21 和 Maven。`pom.xml` 是只负责版本管理与模块聚合的父工程，不生成可执行 JAR。业务模块的职责和边界见 [后端模块职责](../docs/后端模块职责.md)。
 
 后端业务代码采用领域驱动设计（DDD），围绕领域模型划分职责和依赖边界；具体原则见 [领域驱动设计](../docs/后端模块职责.md#领域驱动设计)。
 
 | 模块 | 运行方式 | 产物 |
 | --- | --- | --- |
+| Common | 跨模块共享代码库，不独立运行 | `minhub-common/target/minhub-common-0.1.0-SNAPSHOT.jar` |
 | Keeper | 独立守护进程，无默认 HTTP 端口 | `minhub-keeper/target/minhub-keeper-0.1.0-SNAPSHOT.jar` |
 | Plugins | 由 Paper 服务端从 `plugins/` 目录加载 | `minhub-plugins/target/minhub-plugins-0.1.0-SNAPSHOT.jar` |
 | Admin | Spring Boot Web 服务，默认端口 8083 | `minhub-admin/target/minhub-admin-0.1.0-SNAPSHOT.jar` |
 
-Keeper 和 Admin 使用 Spring Boot 4.1.2。Plugins 使用 Paper 1.21.1 API 的插件入口和 `plugin.yml`，构建产物是普通 JAR，不是 Spring Boot 可执行 JAR。三个模块目前都只有入口骨架，尚无业务功能。
+Keeper 和 Admin 使用 Spring Boot 4.1.2。Plugins 使用 Paper 1.21.1 API 的插件入口和 `plugin.yml`，构建产物是普通 JAR，不是 Spring Boot 可执行 JAR。Common 暂无共享代码和额外依赖；管理端专属的 HTTP 和持久化代码仍位于 Admin。需要共享代码时，消费模块可声明 `com.minehub.minecraftmanager:minhub-common:${project.version}` 依赖；Paper 插件使用时还需考虑将该依赖打包进插件或通过其他方式提供运行时类路径。
 
 父 POM 将 Logback 统一覆盖为 1.6.6，以替代 Spring Boot 4.1.2 默认管理的 1.5.38，并让 Keeper 与 Admin 使用相同的修复版本。
 
@@ -52,4 +53,4 @@ java -jar <Admin-JAR路径> --spring.profiles.active=prod
 
 两个 `java -jar` 命令需要在不同终端分别运行。将 Plugins 的 JAR 放入目标 Paper 服务端的 `plugins/` 目录，由 Paper 启动时加载。仅构建一个模块可执行 `mvn -pl minhub-keeper package`，将 `minhub-keeper` 换成 `minhub-plugins` 或 `minhub-admin` 即可。也可以直接进入对应模块目录执行 `mvn package`。
 
-在 IntelliJ IDEA 中打开 `backend/pom.xml` 并作为 Maven 项目导入，即可看到三个模块。Keeper 和 Admin 可以通过各自的 `Application` 类运行；Plugins 应在 Paper 服务端中验证。
+在 IntelliJ IDEA 中打开 `backend/pom.xml` 并作为 Maven 项目导入，即可看到四个模块。Keeper 和 Admin 可以通过各自的 `Application` 类运行；Plugins 应在 Paper 服务端中验证。
