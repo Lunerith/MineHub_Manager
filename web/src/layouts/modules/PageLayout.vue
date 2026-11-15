@@ -37,11 +37,12 @@ const icon = computed<IconNode | undefined>(() => (Array.isArray(route.meta.icon
   min-height: 0;
   display: flex;
   flex-direction: column;
+  padding-inline: var(--mh-semantic-spacing-comfortable);
 
   &__header {
     flex: none;
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-between;
     gap: var(--mh-semantic-spacing-default);
     padding: var(--mh-semantic-spacing-default) 0 var(--mh-semantic-spacing-relaxed);
@@ -80,7 +81,6 @@ const icon = computed<IconNode | undefined>(() => (Array.isArray(route.meta.icon
     display: flex;
     align-items: center;
     gap: var(--mh-semantic-spacing-default);
-    padding-inline: var(--mh-semantic-spacing-default);
   }
 
   &__toolbar {
@@ -89,8 +89,6 @@ const icon = computed<IconNode | undefined>(() => (Array.isArray(route.meta.icon
     align-items: center;
     gap: var(--mh-semantic-spacing-default);
     padding: var(--mh-semantic-spacing-default) 0;
-    border-top: 1px solid var(--mh-semantic-color-border-default);
-    border-bottom: 1px solid var(--mh-semantic-color-border-default);
   }
 
   &__content {

@@ -70,6 +70,7 @@ watch(options, syncElements, { flush: 'post', deep: true })
 <style scoped lang="scss">
 .m-segmented {
   min-width: 0;
+  flex-shrink: 0;
   max-width: 100%;
   overflow-x: auto;
   position: relative;
@@ -121,7 +122,7 @@ watch(options, syncElements, { flush: 'post', deep: true })
   }
 
   &.is-block &__option { flex: 1 1 0; }
-  &.is-block { display: flex; width: 100%; }
+  &.is-block { display: flex; width: 100%; flex-shrink: 1; }
   &__icon { display: inline-flex; flex: none; }
   &__label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 

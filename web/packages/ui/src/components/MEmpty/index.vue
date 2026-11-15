@@ -30,11 +30,13 @@ const props = withDefaults(defineProps<MEmptyProps>(), {
 <style scoped lang="scss">
 .m-empty {
   display: flex;
+  min-height: 100%;
   text-align: center;
   align-items: center;
   box-sizing: border-box;
   flex-direction: column;
   overflow-wrap: anywhere;
+  justify-content: center;
   padding: var(--mh-semantic-spacing-tall) var(--mh-semantic-spacing-comfortable);
 
   &__icon {
