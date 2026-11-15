@@ -3,7 +3,7 @@
 
 // 定义编排入场关键帧
 @include motion.keyframes(motion-stagger-enter) {
-  from { opacity: 0; transform: translateY(var(--motion-stagger-offset, 12px)); }
+  from { opacity: 0; transform: translateY(var(--motion-stagger-offset, var(--mh-semantic-spacing-relaxed))); }
   to { opacity: 1; transform: translateY(0); }
 }
 
@@ -11,8 +11,9 @@
 .motion-stagger-enter {
   @include motion.animation(
     $name: motion-stagger-enter,
+    $fill-mode: backwards,
     $duration: var(--motion-stagger-duration, var(--mh-semantic-motion-duration-default)),
     $easing: var(--mh-semantic-motion-easing-enter)
   );
-  animation-delay: calc(var(--motion-stagger-index, 0) * var(--motion-stagger-interval, 60ms));
+  animation-delay: calc(var(--motion-stagger-index, 0) * var(--motion-stagger-interval, var(--mh-semantic-motion-duration-fast)));
 }

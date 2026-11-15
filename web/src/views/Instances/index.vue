@@ -1,16 +1,18 @@
 <script setup lang="ts">
 // 引入依赖
 import { ref } from 'vue'
-import { Plus, RefreshCw, Settings, Upload } from 'lucide'
+import InstanceCard from './components/InstanceCard.vue'
 import PageLayout from '@/layouts/modules/PageLayout.vue'
+import { Plus, RefreshCw, Settings, Upload } from 'lucide'
+import InstanceLayout from './components/InstanceLayout.vue'
 import InstanceActions from './components/InstanceActions.vue'
 import InstanceToolbar from './components/InstanceToolbar.vue'
-import InstanceLayout from './components/InstanceLayout.vue'
-import InstanceCard from './components/InstanceCard.vue'
 import type { InstanceAction, InstanceLayoutMode } from './types'
 
-// 定义页面展示模式和操作项
+// 定义页面展示模式和
 const layout = ref<InstanceLayoutMode>('grid')
+
+// 定义页面操作项
 const actions: InstanceAction[] = [
   { key: 'settings', label: '实例配置', icon: Settings, type: 'text' },
   { key: 'refresh', label: '刷新列表', icon: RefreshCw, type: 'text' },
@@ -22,9 +24,7 @@ const actions: InstanceAction[] = [
 <template>
   <PageLayout>
     <template #actions>
-      <InstanceActions
-        :actions="actions"
-      />
+      <InstanceActions :actions="actions"/>
     </template>
 
     <template #toolbar>
@@ -32,8 +32,11 @@ const actions: InstanceAction[] = [
     </template>
 
     <InstanceLayout v-if="layout === 'grid'" :mode="layout">
-      <InstanceCard v-for="index in 6" :key="index" :title="`实例卡片 ${index}`" />
+      <div v-for="index in 6" :key="index" class="motion-stagger-enter" :style="{ '--motion-stagger-index': index - 1 }">
+        <InstanceCard :title="`实例卡片 ${index}`" />
+      </div>
     </InstanceLayout>
+
     <InstanceLayout v-else :mode="layout" />
   </PageLayout>
 </template>
