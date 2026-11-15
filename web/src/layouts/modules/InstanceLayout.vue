@@ -2,7 +2,7 @@
 // 引入依赖
 import { Server } from 'lucide'
 import { MEmpty } from '@minehub/ui'
-import type { InstanceLayoutMode } from '../types'
+import type { InstanceLayoutMode } from '../../views/Instances/types.ts'
 
 // 定义布局模式
 defineProps<{ mode: InstanceLayoutMode }>()

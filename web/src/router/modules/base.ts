@@ -12,7 +12,7 @@ export function BaseRoutes(): RouteRecordRaw[] {
       path: '/',
       name: 'home',
       component: () => import('@/views/Home/index.vue'),
-      redirect: { name: 'instances' },
+      redirect: { name: 'instanceList' },
       meta: { title: '首页', icon: House },
       children: [...AccessRoutes(), ...DevRoutes()]
     },
