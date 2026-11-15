@@ -12,4 +12,13 @@
 
   <!-- 跨模块共享代码使用普通 JAR, 不依赖具体运行环境 -->
   <artifactId>minhub-common</artifactId>
+
+  <dependencies>
+    <!-- 固定消息信封的 JSON 字段顺序 -->
+    <dependency>
+      <groupId>com.fasterxml.jackson.core</groupId>
+      <artifactId>jackson-annotations</artifactId>
+      <version>2.22</version>
+    </dependency>
+  </dependencies>
 </project>
