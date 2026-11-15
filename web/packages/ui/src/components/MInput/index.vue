@@ -65,7 +65,7 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
       v-if="type === 'password'"
       :title="passwordVisible ? '隐藏密码' : '显示密码'"
       @mousedown.prevent @click="passwordVisible = !passwordVisible">
-      <MIcon :icon="passwordVisible ? EyeOff : Eye" :size="18" />
+      <MIcon :icon="passwordVisible ? EyeOff : Eye" />
     </button>
   </div>
 </template>
