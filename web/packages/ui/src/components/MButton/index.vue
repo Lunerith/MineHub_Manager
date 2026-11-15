@@ -118,6 +118,7 @@ $button-types: primary, success, warning, error, info, text;
   }
 
   &__ripple { inset: -1px; }
+  &--circle &__ripple { border-radius: 50%; }
   &__icon { flex-shrink: 0; }
   &--text { box-shadow: none; }
   &__label { white-space: nowrap; }
@@ -152,7 +153,7 @@ $button-types: primary, success, warning, error, info, text;
   @each $size in small, medium, large {
     &--#{$size} {
       font-size: var(--mh-components-button-size-#{$size}-font-size);
-      padding: var(--mh-components-button-size-#{$size}-padding-vertical) var(--mh-components-button-size-#{$size}-padding-horizontal);
+      &:not(.m-button--circle) { padding: var(--mh-components-button-size-#{$size}-padding-vertical) var(--mh-components-button-size-#{$size}-padding-horizontal); }
 
     }
   }
