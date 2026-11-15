@@ -46,6 +46,18 @@ import { MButton, MineHubUi } from '@minehub/ui'
 app.use(MineHubUi)
 ```
 
+## 分段控制器
+
+`MSegmented` 通过 `v-model` 控制选中值, `options` 支持字符串、数字或包含 `value`、`label`、可选 `icon` 和 `disabled` 的对象, 每个选项的值应唯一。未提供选中值或没有匹配项时隐藏选中底板, 不会自动改写调用方的值; 空选项列表不渲染控件。
+
+```vue
+<MSegmented v-model="status" :options="['全部', '运行中', '已停止']" />
+```
+
+`size` 支持 `small`、`medium` 和 `large`, 默认为 `medium`; `block` 撑满容器并均分选项宽度, `disabled` 禁用整个控件。点击其他可用项时触发 `update:modelValue` 和 `change`, 当前项和禁用项不会重复触发事件。`option` 插槽接收 `{ option, selected }`, 用于自定义选项内容。
+
+选中底板复用 `useMotionSlider` 和共享滑块预设, 自动跟随标签尺寸和容器变化, 颜色与尺寸通过 `tokens/components/segmented.json` 引用语义 Token。
+
 ## 活动滑块
 
 `useMotionSlider` 接收容器和活动目标的响应式元素引用, 返回滑块样式、过渡状态和手动同步函数。容器应是滑块的定位参照, 目标应位于容器内。滑块元素由使用方渲染并设置绝对定位、背景和圆角:

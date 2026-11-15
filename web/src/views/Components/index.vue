@@ -5,9 +5,9 @@ import { ChevronDown, ChevronsRight, CircleHelp, LayoutTemplate, LogOut, Message
 import type { IconNode } from 'lucide'
 import {
   MBreadcrumb, MButton, MCard, MConfigProvider, MContent, MDropdown, MEmpty, MFooter,
-  MHeader, MIcon, MLayout, MSidebar, MSidebarNav, MTooltip, useMessage
+  MHeader, MIcon, MLayout, MSegmented, MSidebar, MSidebarNav, MTooltip, useMessage
 } from '@minehub/ui'
-import type { MBreadcrumbItem, MDropdownItem, MSidebarNavItem } from '@minehub/ui'
+import type { MBreadcrumbItem, MDropdownItem, MSegmentedOption, MSegmentedValue, MSidebarNavItem } from '@minehub/ui'
 import PageLayout from '@/layouts/modules/PageLayout.vue'
 import { sections } from './sections'
 
@@ -20,6 +20,7 @@ const sectionIcons: Record<string, IconNode> = {
   dropdown: ChevronDown,
   tooltip: MessageSquareText,
   message: MessageSquareText,
+  segmented: SlidersHorizontal,
   navigation: PanelLeft,
   layout: LayoutTemplate,
   provider: SlidersHorizontal
@@ -47,6 +48,15 @@ const selectedItem = ref('尚未选择')
 const activeNav = ref('/components')
 const navCollapsed = ref(false)
 const message = useMessage()
+const segmentedValue = ref<MSegmentedValue>('overview')
+const statusValue = ref<MSegmentedValue>('全部')
+const segmentedSizes = ['small', 'medium', 'large'] as const
+const segmentedOptions: MSegmentedOption[] = [
+  { value: 'overview', label: '概览', icon: LayoutTemplate },
+  { value: 'instances', label: '服务器实例', icon: Server },
+  { value: 'settings', label: '设置', icon: Settings, disabled: true }
+]
+const statusOptions = ['全部', '运行中', '已停止']
 
 // 切换示例导航项并阻止页面跳转
 function selectNav(item: MSidebarNavItem, event: MouseEvent) {
@@ -73,7 +83,27 @@ function selectNav(item: MSidebarNavItem, event: MouseEvent) {
         <div class="stage">
           <div class="stage__label">{{ section.exampleLabel }}</div>
             <div class="stage__body">
-              <template v-if="section.id === 'button'">
+              <div v-if="section.id === 'segmented'" class="segmented-demos">
+                <div class="segmented-demo">
+                  <span class="demo-label">图标与禁用项</span>
+                  <MSegmented v-model="segmentedValue" :options="segmentedOptions" />
+                  <span class="demo-note">当前值: {{ segmentedValue }}</span>
+                </div>
+                <div v-for="size in segmentedSizes" :key="size" class="segmented-demo">
+                  <span class="demo-label">{{ size }}</span>
+                  <MSegmented v-model="statusValue" :options="statusOptions" :size="size" />
+                </div>
+                <div class="segmented-demo">
+                  <span class="demo-label">撑满容器</span>
+                  <MSegmented v-model="statusValue" :options="statusOptions" block />
+                </div>
+                <div class="segmented-demo">
+                  <span class="demo-label">整体禁用</span>
+                  <MSegmented v-model="statusValue" :options="statusOptions" disabled />
+                </div>
+              </div>
+
+              <template v-else-if="section.id === 'button'">
                 <div class="button-demos">
                   <div v-for="type in buttonTypes" :key="type" class="demo-cell">
                     <span class="demo-label">{{ type }}</span>
@@ -269,6 +299,22 @@ function selectNav(item: MSidebarNavItem, event: MouseEvent) {
   color: var(--mh-semantic-color-text-secondary);
   font-size: var(--mh-semantic-font-size-caption);
 }
+
+.segmented-demos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mh-semantic-spacing-comfortable);
+}
+
+.segmented-demo {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mh-semantic-spacing-default) var(--mh-semantic-spacing-comfortable);
+}
+
+.segmented-demo > .m-segmented.is-block { flex: 1; }
 
 .empty-demos {
   display: grid;

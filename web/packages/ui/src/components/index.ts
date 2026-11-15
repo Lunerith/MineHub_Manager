@@ -10,6 +10,7 @@ export * from './MTooltip'
 export * from './MMessage'
 export * from './MDropdown'
 export * from './MSidebarNav'
+export * from './MSegmented'
 export * from './MBreadcrumb'
 export * from './MConfigProvider'
 
