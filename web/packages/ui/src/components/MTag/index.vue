@@ -19,22 +19,22 @@ defineSlots<{ default?: () => unknown; prefix?: () => unknown }>()
 .m-tag {
   min-width: 0;
   max-width: 100%;
-  display: inline-flex;
   align-items: center;
+  display: inline-flex;
   box-sizing: border-box;
   gap: var(--mh-components-tag-gap);
   color: var(--mh-components-tag-text);
-  border-radius: var(--mh-components-tag-radius);
   font-size: var(--mh-components-tag-font-size);
+  border-radius: var(--mh-components-tag-radius);
   line-height: var(--mh-components-tag-line-height);
-  padding: var(--mh-components-tag-padding-vertical) var(--mh-components-tag-padding-horizontal);
   background: var(--mh-components-tag-default-background);
   border: 1px solid var(--mh-components-tag-default-border);
+  padding: var(--mh-components-tag-padding-vertical) var(--mh-components-tag-padding-horizontal);
 
   @each $type in primary, success, warning, error, info {
     &--#{$type} {
-      background: var(--mh-components-tag-#{$type}-background);
       border-color: var(--mh-components-tag-#{$type}-border);
+      background: var(--mh-components-tag-#{$type}-background);
     }
   }
 

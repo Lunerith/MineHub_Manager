@@ -39,6 +39,11 @@ const percent = computed(() => {
 <style scoped lang="scss">
 @use '../../styles/modules/motion' as motion;
 
+@include motion.keyframes(m-progress-shimmer) {
+  0% { transform: translateX(-100%); }
+  70%, 100% { transform: translateX(100%); }
+}
+
 .m-progress {
   width: 100%;
   min-width: 0;
@@ -63,10 +68,22 @@ const percent = computed(() => {
   }
   &__fill {
     height: 100%;
+    overflow: hidden;
+    position: relative;
     border-radius: inherit;
     background: var(--mh-components-progress-primary);
     @include motion.transition($property: width, $duration: var(--mh-components-progress-motion-duration), $easing: var(--mh-components-progress-motion-easing));
+
+    &::after {
+      inset: 0;
+      content: '';
+      position: absolute;
+      background: linear-gradient(90deg, transparent 25%, var(--mh-components-progress-motion-shimmer-color) 50%, transparent 75%);
+      @include motion.animation($name: m-progress-shimmer, $duration: var(--mh-components-progress-motion-shimmer-duration), $easing: var(--mh-semantic-motion-easing-linear), $iteration-count: infinite);
+    }
   }
+
+  @media (prefers-reduced-motion: reduce) { &__fill::after { display: none; } }
 
   @each $type in success, warning, error {
     &--#{$type} .m-progress__fill { background: var(--mh-components-progress-#{$type}); }
