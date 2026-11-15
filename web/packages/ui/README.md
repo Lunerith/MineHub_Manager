@@ -46,6 +46,14 @@ import { MButton, MineHubUi } from '@minehub/ui'
 app.use(MineHubUi)
 ```
 
+## 卡片
+
+`MCard` 的 `transparent` 默认为 `false`; 设置为 `true` 时背景透明并移除边框。
+
+```vue
+<MCard title="卡片标题" transparent>卡片内容</MCard>
+```
+
 ## 输入框
 
 `MInput` 的 `width` 默认为 `100%`, 支持 CSS 宽度字符串或数字, 数字按像素处理。调用方传入的 `style` 仍应用于容器, 其中的宽度优先于 `width` 属性。

@@ -5,4 +5,5 @@ import type { IconNode } from 'lucide'
 export interface MCardProps {
   title?: string
   icon?: IconNode
+  transparent?: boolean
 }

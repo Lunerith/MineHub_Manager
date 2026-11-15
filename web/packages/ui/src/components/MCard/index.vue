@@ -11,7 +11,7 @@ defineProps<MCardProps>()
 </script>
 
 <template>
-  <section class="m-card">
+  <section class="m-card" :class="{ 'is-transparent': transparent }">
     <header v-if="title || icon || $slots.actions" class="m-card__header">
       <div v-if="title || icon" class="m-card__heading">
         <MIcon v-if="icon" :icon="icon" class="m-card__icon" />
@@ -74,6 +74,7 @@ defineProps<MCardProps>()
     padding: var(--mh-semantic-spacing-default) var(--mh-semantic-spacing-wide);
   }
 
+  &.is-transparent { background-color: transparent; border: 0; }
   &__body { padding: var(--mh-semantic-spacing-comfortable) var(--mh-semantic-spacing-wide); }
 }
 </style>

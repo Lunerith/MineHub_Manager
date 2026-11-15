@@ -15,6 +15,22 @@ interface GuideSection {
 
 export const sections: GuideSection[] = [
   {
+    id: 'card', title: '卡片', name: 'MCard',
+    description: '组织标题、内容和操作区域，支持透明外观。', exampleLabel: '默认和透明外观',
+    code: `<MCard title="卡片标题" transparent>卡片内容</MCard>`,
+    api: [
+      { title: '属性', rows: [
+        ['title', 'string', '—', '卡片标题'],
+        ['icon', 'IconNode', '—', '标题图标'],
+        ['transparent', 'boolean', 'false', '背景透明并移除边框']
+      ] },
+      { title: '插槽', rows: [
+        ['default', 'slot', '—', '卡片内容'],
+        ['actions / footer', 'slot', '—', '标题操作 / 底部内容']
+      ] }
+    ]
+  },
+  {
     id: 'input',
     title: '输入框',
     name: 'MInput',

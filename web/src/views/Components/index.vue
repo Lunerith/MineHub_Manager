@@ -14,6 +14,7 @@ import ModalExample from './components/ModalExample.vue'
 
 // 定义每个组件卡片的图标
 const sectionIcons: Record<string, IconNode> = {
+  card: LayoutTemplate,
   input: SlidersHorizontal,
   select: ChevronDown,
   button: MousePointerClick,
@@ -107,7 +108,11 @@ function selectNav(item: MSidebarNavItem, event: MouseEvent) {
         <div class="stage">
           <div class="stage__label">{{ section.exampleLabel }}</div>
             <div class="stage__body">
-              <div v-if="section.id === 'input'" class="input-demos">
+              <div v-if="section.id === 'card'" class="input-demos">
+                <MCard title="默认卡片">带背景和边框</MCard>
+                <MCard title="透明卡片" transparent>透明背景, 无边框</MCard>
+              </div>
+              <div v-else-if="section.id === 'input'" class="input-demos">
                 <MInput v-for="size in inputSizes" :key="size" v-model="inputValue" :size="size" placeholder="输入实例名称">
                   <template #prefix><MIcon :icon="Server" /></template>
                   <template #suffix><span>实例</span></template>
