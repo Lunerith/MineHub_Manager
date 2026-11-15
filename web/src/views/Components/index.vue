@@ -5,7 +5,7 @@ import { ChevronDown, ChevronsRight, CircleHelp, LayoutTemplate, LogOut, Message
 import type { IconNode } from 'lucide'
 import {
   MBreadcrumb, MButton, MCard, MConfigProvider, MContent, MDropdown, MEmpty, MFooter,
-  MHeader, MIcon, MLayout, MSegmented, MSidebar, MSidebarNav, MTooltip, useMessage
+  MHeader, MIcon, MInput, MLayout, MSegmented, MSidebar, MSidebarNav, MTooltip, useMessage
 } from '@minehub/ui'
 import type { MBreadcrumbItem, MDropdownItem, MSegmentedOption, MSegmentedValue, MSidebarNavItem } from '@minehub/ui'
 import PageLayout from '@/layouts/modules/PageLayout.vue'
@@ -13,6 +13,7 @@ import { sections } from './sections'
 
 // 定义每个组件卡片的图标
 const sectionIcons: Record<string, IconNode> = {
+  input: SlidersHorizontal,
   button: MousePointerClick,
   icon: Shapes,
   empty: Server,
@@ -57,6 +58,9 @@ const segmentedOptions: MSegmentedOption[] = [
   { value: 'settings', label: '设置', icon: Settings, disabled: true }
 ]
 const statusOptions = ['全部', '运行中', '已停止']
+const inputValue = ref('MineHub')
+const passwordValue = ref('')
+const inputSizes = ['small', 'medium', 'large'] as const
 
 // 切换示例导航项并阻止页面跳转
 function selectNav(item: MSidebarNavItem, event: MouseEvent) {
@@ -83,7 +87,18 @@ function selectNav(item: MSidebarNavItem, event: MouseEvent) {
         <div class="stage">
           <div class="stage__label">{{ section.exampleLabel }}</div>
             <div class="stage__body">
-              <div v-if="section.id === 'segmented'" class="segmented-demos">
+              <div v-if="section.id === 'input'" class="input-demos">
+                <MInput v-for="size in inputSizes" :key="size" v-model="inputValue" :size="size" placeholder="输入实例名称">
+                  <template #prefix><MIcon :icon="Server" /></template>
+                  <template #suffix><span>实例</span></template>
+                </MInput>
+                <MInput model-value="无效的实例名称" status="error" />
+                <MInput model-value="只读内容" readonly />
+                <MInput model-value="禁用内容" disabled />
+                <MInput v-model="passwordValue" type="password" placeholder="输入密码" />
+                <MConfigProvider theme="dark"><div class="input-dark"><MInput model-value="深色主题" /></div></MConfigProvider>
+              </div>
+              <div v-else-if="section.id === 'segmented'" class="segmented-demos">
                 <div class="segmented-demo">
                   <span class="demo-label">图标与禁用项</span>
                   <MSegmented v-model="segmentedValue" :options="segmentedOptions" />
@@ -299,6 +314,10 @@ function selectNav(item: MSidebarNavItem, event: MouseEvent) {
   color: var(--mh-semantic-color-text-secondary);
   font-size: var(--mh-semantic-font-size-caption);
 }
+
+.input-demos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); align-items: center; gap: var(--mh-semantic-spacing-default); }
+.input-demos :deep(.m-config-provider) { height: auto; min-height: 0; }
+.input-dark { padding: var(--mh-semantic-spacing-default); }
 
 .segmented-demos {
   display: flex;

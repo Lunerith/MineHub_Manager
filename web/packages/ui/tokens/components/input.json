@@ -1,0 +1,42 @@
+{
+  "components": {
+    "input": {
+      "background": {
+        "$type": "color",
+        "default": { "$value": "{semantic.color.surface.default}" },
+        "disabled": { "$value": "{semantic.color.action.primary.background.disabled}" }
+      },
+      "border": {
+        "$type": "color",
+        "default": { "$value": "{semantic.color.border.default}" },
+        "hover": { "$value": "{semantic.color.action.secondary.border.hover}" },
+        "error": { "$value": "{semantic.color.action.error.border.default}" }
+      },
+      "text": {
+        "$type": "color",
+        "default": { "$value": "{semantic.color.text.primary}" },
+        "placeholder": { "$value": "{semantic.color.text.placeholder}" },
+        "disabled": { "$value": "{semantic.color.action.primary.text.disabled}" }
+      },
+      "icon": {
+        "$type": "color",
+        "default": { "$value": "{semantic.color.icon.secondary}" },
+        "disabled": { "$value": "{semantic.color.icon.disabled}" },
+        "hover": { "$value": "{semantic.color.icon.primary}" }
+      },
+      "action": {
+        "$type": "color",
+        "hover": { "$value": "{semantic.color.action.text.background.hover}" },
+        "active": { "$value": "{semantic.color.action.text.background.active}" }
+      },
+      "radius": { "$type": "dimension", "$value": "{semantic.radius.default}" },
+      "gap": { "$type": "dimension", "$value": "{semantic.spacing.default}" },
+      "size": {
+        "$type": "dimension",
+        "small": { "height": { "$value": "{core.spacing.16}" }, "paddingHorizontal": { "$value": "{semantic.spacing.default}" }, "fontSize": { "$value": "{semantic.fontSize.caption}" } },
+        "medium": { "height": { "$value": "36px" }, "paddingHorizontal": { "$value": "{semantic.spacing.relaxed}" }, "fontSize": { "$value": "{semantic.fontSize.body}" } },
+        "large": { "height": { "$value": "{core.spacing.20}" }, "paddingHorizontal": { "$value": "{semantic.spacing.comfortable}" }, "fontSize": { "$value": "{semantic.fontSize.large}" } }
+      }
+    }
+  }
+}

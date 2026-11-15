@@ -15,6 +15,34 @@ interface GuideSection {
 
 export const sections: GuideSection[] = [
   {
+    id: 'input',
+    title: '输入框',
+    name: 'MInput',
+    description: '输入单行文本，支持前后缀和错误状态。',
+    exampleLabel: '尺寸、状态与前后缀',
+    code: `<MInput v-model="name" placeholder="输入实例名称" />`,
+    api: [
+      { title: '属性', rows: [
+        ['modelValue / v-model', 'string', "''", '当前输入值'],
+        ['type', "'text' | 'password'", "'text'", '输入类型，密码类型支持切换显示'],
+        ['size', "'small' | 'medium' | 'large'", "'medium'", '输入框尺寸'],
+        ['placeholder', 'string', "''", '占位文字'],
+        ['disabled / readonly', 'boolean', 'false', '禁用或只读'],
+        ['status', "'error'", '—', '错误状态'],
+        ['原生属性', 'input attributes', '—', '透传至内部输入框，class 和 style 应用于容器']
+      ] },
+      { title: '事件', rows: [
+        ['update:modelValue', '(value: string)', '—', '输入时更新值'],
+        ['change', '(value: string)', '—', '原生 change 触发时触发'],
+        ['focus / blur', '(event: FocusEvent)', '—', '输入框获得或失去焦点时触发']
+      ] },
+      { title: '插槽与方法', rows: [
+        ['prefix / suffix', 'slot', '—', '输入区前置 / 后置内容'],
+        ['focus / blur / select', '() => void', '—', '操作内部输入框']
+      ] }
+    ]
+  },
+  {
     id: 'segmented',
     title: '分段控制器',
     name: 'MSegmented',

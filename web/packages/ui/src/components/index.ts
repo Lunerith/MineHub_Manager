@@ -1,16 +1,18 @@
-// 导出组件
+// 引入依赖
 import type { Component } from 'vue'
 
+// 导出组件
 export * from './MCard'
 export * from './MEmpty'
 export * from './MIcon'
 export * from './MButton'
+export * from './MInput'
 export * from './MLayout'
 export * from './MTooltip'
 export * from './MMessage'
 export * from './MDropdown'
-export * from './MSidebarNav'
 export * from './MSegmented'
+export * from './MSidebarNav'
 export * from './MBreadcrumb'
 export * from './MConfigProvider'
 
