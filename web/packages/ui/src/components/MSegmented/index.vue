@@ -27,9 +27,9 @@ defineSlots<{ option?: (props: {
 // 归一化选项并维护用于滑块定位的元素
 const container = ref<HTMLElement>()
 const optionElements = ref<HTMLElement[]>([])
+const options = computed<MSegmentedOption[]>(() => props.options.map((option) => typeof option === 'object' ? option : { value: option, label: String(option) }))
 const target = computed(() => optionElements.value[options.value.findIndex((option) => option.value === props.modelValue)])
 const { sliderStyle, sliderReady } = useMotionSlider({ container, target, observe: optionElements })
-const options = computed<MSegmentedOption[]>(() => props.options.map((option) => typeof option === 'object' ? option : { value: option, label: String(option) }))
 
 // 在选项结构变化后同步元素, 选中切换保留现有观察以连续播放滑块动画
 function syncElements() { optionElements.value = Array.from(container.value?.querySelectorAll<HTMLElement>('.m-segmented__option') ?? []) }
