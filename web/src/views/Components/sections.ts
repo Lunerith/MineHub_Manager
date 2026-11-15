@@ -100,6 +100,25 @@ export const sections: GuideSection[] = [
     ]
   },
   {
+    id: 'modal', title: '模态框', name: 'useModal',
+    description: '通过函数挂载自定义内容，业务组件负责卡片和操作。', exampleLabel: '函数式打开模态框',
+    code: `modal.open({ content: ({ close, success }) => h(ModalContent, { onCancel: close, onSuccess: success }) })`,
+    api: [
+      { title: 'ModalOptions', rows: [
+        ['content', '(context: ModalRenderContext) => VNodeChild', '必填', '渲染模态框内容'],
+        ['trigger', 'HTMLElement', '—', '动效来源和上方定位的参考元素'],
+        ['mask', 'boolean', 'true', '显示遮罩并阻止背景点击'],
+        ['positionAbove', 'boolean', 'false', '相对触发元素上方定位，空间不足时自动翻转'],
+        ['onSuccess', '() => void', '—', '内容调用 success 时触发'],
+        ['onClose', '() => void', '—', '关闭并卸载后触发']
+      ] },
+      { title: '操作', rows: [
+        ['close', '() => void', '—', '关闭当前模态框'],
+        ['success', '() => void', '—', '触发成功回调并关闭，仅内容渲染上下文提供']
+      ] }
+    ]
+  },
+  {
     id: 'message',
     title: '消息提示',
     name: 'useMessage',

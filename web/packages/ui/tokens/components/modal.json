@@ -1,0 +1,7 @@
+{
+  "components": {
+    "modal": {
+      "mask": { "$type": "color", "$value": "{core.color.blackAlpha.a73}" }
+    }
+  }
+}

@@ -1,15 +1,16 @@
 <script setup lang="ts">
 // 引入依赖
-import { ref } from 'vue'
+import { h, ref } from 'vue'
 import { ChevronDown, ChevronsRight, CircleHelp, LayoutTemplate, LogOut, MessageSquareText, MousePointerClick, PanelLeft, Server, Settings, Shapes, SlidersHorizontal, UserRound } from 'lucide'
 import type { IconNode } from 'lucide'
 import {
   MBreadcrumb, MButton, MCard, MConfigProvider, MContent, MDropdown, MEmpty, MFooter,
-  MHeader, MIcon, MInput, MLayout, MSelect, MSegmented, MSidebar, MSidebarNav, MTooltip, useMessage
+  MHeader, MIcon, MInput, MLayout, MSelect, MSegmented, MSidebar, MSidebarNav, MTooltip, useMessage, useModal
 } from '@minehub/ui'
 import type { MBreadcrumbItem, MDropdownItem, MSelectOption, MSelectValue, MSegmentedOption, MSegmentedValue, MSidebarNavItem } from '@minehub/ui'
 import PageLayout from '@/layouts/modules/PageLayout.vue'
 import { sections } from './sections'
+import ModalExample from './components/ModalExample.vue'
 
 // 定义每个组件卡片的图标
 const sectionIcons: Record<string, IconNode> = {
@@ -22,6 +23,7 @@ const sectionIcons: Record<string, IconNode> = {
   dropdown: ChevronDown,
   tooltip: MessageSquareText,
   message: MessageSquareText,
+  modal: LayoutTemplate,
   segmented: SlidersHorizontal,
   navigation: PanelLeft,
   layout: LayoutTemplate,
@@ -50,6 +52,7 @@ const selectedItem = ref('尚未选择')
 const activeNav = ref('/components')
 const navCollapsed = ref(false)
 const message = useMessage()
+const modal = useModal()
 const segmentedValue = ref<MSegmentedValue>('overview')
 const statusValue = ref<MSegmentedValue>('全部')
 const segmentedSizes = ['small', 'medium', 'large'] as const
@@ -68,6 +71,16 @@ const selectOptions: MSelectOption[] = [
 const inputValue = ref('MineHub')
 const passwordValue = ref('')
 const inputSizes = ['small', 'medium', 'large'] as const
+
+// 展示由业务组件组织内容的模态框
+function openModal(event: MouseEvent, positionAbove = false, mask = true) {
+  modal.open({
+    trigger: event.currentTarget as HTMLElement, positionAbove, mask,
+    content: ({ close, success }) => h(ModalExample, { onCancel: close, onSuccess: success }),
+    onSuccess: () => message.success('创建成功'),
+    onClose: () => { selectedItem.value = '模态框已关闭' }
+  })
+}
 
 // 切换示例导航项并阻止页面跳转
 function selectNav(item: MSidebarNavItem, event: MouseEvent) {
@@ -191,6 +204,12 @@ function selectNav(item: MSidebarNavItem, event: MouseEvent) {
                 <MTooltip content="不会显示" disabled>
                   <MButton type="text">禁用提示</MButton>
                 </MTooltip>
+              </div>
+
+              <div v-else-if="section.id === 'modal'" class="demo-items">
+                <MButton @click="openModal($event)">居中打开</MButton>
+                <MButton @click="openModal($event, true, false)">在按钮上方打开</MButton>
+                <span class="demo-note">{{ selectedItem }}</span>
               </div>
 
               <div v-else-if="section.id === 'message'" class="demo-items">

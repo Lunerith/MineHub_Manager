@@ -8,3 +8,6 @@ export type { FloatingPlacement, FloatingStrategy, FloatingPositionOptions, Floa
 
 // 导出消息组合式函数
 export { useMessage } from './modules/useMessage'
+
+// 导出模态框组合式函数
+export { useModal } from './modules/useModal'

@@ -132,6 +132,31 @@ const { reference, floating, floatingStyles, placement, isPositioned, update } =
 
 `open` 表示浮层是否实际可见: 即使使用 `v-show` 保留 DOM, 关闭时也会停止位置监听; 使用离场动画时应在动画结束后将其设为 `false`。使用方可在 `isPositioned` 为 `true` 后展示浮层, 避免首次定位前闪动。需要为浮层添加 `transform` 动效时, 应将动效应用到内部元素, 避免覆盖定位样式。Tooltip 和 Dropdown 通过最近的 `MConfigProvider` 获取挂载点并自行管理 Teleport。
 
+## 模态框
+
+`useModal` 在 `MConfigProvider` 内的组件 setup 中获取模态框服务, 调用 `open` 后将 `content` 返回的 Vue 内容挂载到遮罩内。内容组件自行使用 `MCard` 并管理宽度、标题和插槽; 遮罩点击不会关闭模态框。
+
+```ts
+import { h } from 'vue'
+import { useModal } from '@minehub/ui'
+import CreateInstanceModal from './CreateInstanceModal.vue'
+
+const modal = useModal()
+function openModal(event: MouseEvent) {
+  const handle = modal.open({
+    trigger: event.currentTarget as HTMLElement,
+    content: ({ close, success }) => h(CreateInstanceModal, { onCancel: close, onSuccess: success }),
+    onSuccess: () => refreshInstances(),
+    onClose: () => clearState()
+  })
+  return handle
+}
+```
+
+`trigger` 可指定触发元素, 入场和离场动效会从其位置开始或返回。`positionAbove` 默认为 `false`, 设为 `true` 时优先在触发元素上方显示, 空间不足时自动翻转和避让边界; 缺少有效触发元素时回退居中。`mask` 默认为 `true`, 设为 `false` 时不显示遮罩且允许操作背景。
+
+内容调用 `success()` 时触发 `onSuccess` 并关闭当前实例; 调用 `close()` 或句柄的 `close()` 仅关闭。离场动画完成且内容卸载后触发一次 `onClose`。可同时打开多个模态框, 后打开的位于上层。内容继承最近的 Provider 上下文, 不继承调用组件与 Provider 之间的局部 provide, 需要的数据应通过 props 传入。
+
 ## 下拉菜单
 
 `MDropdown` 使用默认插槽作为触发区域, 接收 `items`、`disabled` 和 `placement`, 并在选择菜单项时触发 `select`。使用时需要位于 `MConfigProvider` 内; 可通过 `v-model:open` 控制显示状态, 未传入时由组件内部管理。菜单项支持 `key`、`label`、`icon`、`disabled` 和 `danger`, 当前仅提供结构与交互逻辑。
