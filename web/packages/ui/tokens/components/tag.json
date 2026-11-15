@@ -1,0 +1,37 @@
+{
+  "components": {
+    "tag": {
+      "gap": { "$type": "dimension", "$value": "{semantic.spacing.compact}" },
+      "paddingVertical": { "$type": "dimension", "$value": "{semantic.spacing.tight}" },
+      "paddingHorizontal": { "$type": "dimension", "$value": "{semantic.spacing.default}" },
+      "radius": { "$type": "dimension", "$value": "{semantic.radius.default}" },
+      "fontSize": { "$type": "dimension", "$value": "{semantic.fontSize.caption}" },
+      "lineHeight": { "$type": "number", "$value": "{semantic.lineHeight.body}" },
+      "text": { "$type": "color", "$value": "{semantic.color.text.primary}" },
+      "default": {
+        "background": { "$type": "color", "$value": "{semantic.color.surface.muted}" },
+        "border": { "$type": "color", "$value": "{semantic.color.border.default}" }
+      },
+      "primary": {
+        "background": { "$type": "color", "$value": "{semantic.color.brand.wash}" },
+        "border": { "$type": "color", "$value": "{semantic.color.brand.subtle}" }
+      },
+      "success": {
+        "background": { "$type": "color", "$value": "{semantic.color.feedback.success.background}" },
+        "border": { "$type": "color", "$value": "{semantic.color.feedback.success.border}" }
+      },
+      "warning": {
+        "background": { "$type": "color", "$value": "{semantic.color.feedback.warning.background}" },
+        "border": { "$type": "color", "$value": "{semantic.color.feedback.warning.border}" }
+      },
+      "error": {
+        "background": { "$type": "color", "$value": "{semantic.color.feedback.error.background}" },
+        "border": { "$type": "color", "$value": "{semantic.color.feedback.error.border}" }
+      },
+      "info": {
+        "background": { "$type": "color", "$value": "{semantic.color.feedback.info.background}" },
+        "border": { "$type": "color", "$value": "{semantic.color.feedback.info.border}" }
+      }
+    }
+  }
+}

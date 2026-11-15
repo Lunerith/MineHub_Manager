@@ -1,0 +1,26 @@
+{
+  "components": {
+    "progress": {
+      "track": { "$type": "color", "$value": "{semantic.color.surface.muted}" },
+      "primary": { "$type": "color", "$value": "{semantic.color.brand.default}" },
+      "success": { "$type": "color", "$value": "{semantic.color.feedback.success.icon}" },
+      "warning": { "$type": "color", "$value": "{semantic.color.feedback.warning.icon}" },
+      "error": { "$type": "color", "$value": "{semantic.color.feedback.error.icon}" },
+      "text": { "$type": "color", "$value": "{semantic.color.text.primary}" },
+      "gap": { "$type": "dimension", "$value": "{semantic.spacing.default}" },
+      "radius": { "$type": "dimension", "$value": "{semantic.radius.pill}" },
+      "fontSize": { "$type": "dimension", "$value": "{semantic.fontSize.caption}" },
+      "lineHeight": { "$type": "number", "$value": "{semantic.lineHeight.body}" },
+      "size": {
+        "small": { "$type": "dimension", "$value": "{semantic.spacing.compact}" },
+        "medium": { "$type": "dimension", "$value": "{semantic.spacing.default}" }
+      },
+      "motion": {
+        "duration": { "$type": "duration", "$value": "{semantic.motion.duration.default}" },
+        "easing": { "$type": "cubicBezier", "$value": "{semantic.motion.easing.standard}" },
+        "shimmerDuration": { "$type": "duration", "$value": "2400ms" },
+        "shimmerColor": { "$type": "color", "$value": "{core.color.whiteAlpha.a40}" }
+      }
+    }
+  }
+}

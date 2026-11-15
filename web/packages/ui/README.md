@@ -54,6 +54,29 @@ app.use(MineHubUi)
 <MCard title="卡片标题" transparent>卡片内容</MCard>
 ```
 
+## 进度条
+
+`MProgress` 通过 `value` 和 `max` 计算进度, 默认总值为 100。数值越界时显示范围限制在 0–100%; `value` 不是有限数字时按 0 计算, `max` 不是有效正数时轨道为空且默认文字显示 `—`。`type` 支持 `primary`、`success`、`warning`、`error`; `size` 支持 `small` 和 `medium`。填充部分带有微光动效, 系统启用减少动态效果时关闭。
+
+```vue
+<MProgress :value="3" :max="4">
+  <template #title>内存占用</template>
+  <template #text="{ value, max, percent }">{{ value }} / {{ max }} GB · {{ percent }}%</template>
+</MProgress>
+```
+
+`title` 插槽设置左侧标题, `text` 插槽接收原始 `value`、`max` 和范围内的 `percent` (总值无效时为 `null`); 默认显示四舍五入后的整数百分比。`showText` 为 `false` 时隐藏右侧文字。
+
+## 标签
+
+`MTag` 用于展示简短的分类或状态文字, `type` 支持 `default`、`primary`、`success`、`warning`、`error` 和 `info`, 默认 `default`。内容通过默认插槽传入, `prefix` 插槽可放置前置图标。标签超过容器宽度时文字会截断。
+
+```vue
+<MTag>Paper</MTag>
+<MTag type="success">已启用</MTag>
+<MTag type="primary"><template #prefix><MIcon :icon="Server" /></template>服务端</MTag>
+```
+
 ## 输入框
 
 `MInput` 的 `width` 默认为 `100%`, 支持 CSS 宽度字符串或数字, 数字按像素处理。调用方传入的 `style` 仍应用于容器, 其中的宽度优先于 `width` 属性。
