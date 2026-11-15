@@ -3,84 +3,84 @@
     "color": {
       "$type": "color",
       "background": {
-        "page": { "$value": "{core.color.neutral.100}" }
+        "page": { "$value": "{core.color.neutral.200}" }
       },
       "surface": {
-        "default": { "$value": "{core.color.white}" },
-        "muted": { "$value": "{core.color.neutral.200}" }
+        "default": { "$value": "{core.color.neutral.50}" },
+        "muted": { "$value": "{core.color.blackAlpha.a0F}" }
       },
       "brand": {
-        "wash": { "$value": "{core.color.brown.200}" },
-        "subtle": { "$value": "{core.color.brown.300}" },
-        "default": { "$value": "{core.color.brown.600}" },
-        "hover": { "$value": "{core.color.brown.500}" },
-        "active": { "$value": "{core.color.brown.700}" },
-        "foreground": { "$value": "{core.color.brown.800}" }
+        "wash": { "$value": "{core.color.brown.50}" },
+        "subtle": { "$value": "{core.color.brown.100}" },
+        "default": { "$value": "{core.color.brown.500}" },
+        "hover": { "$value": "{core.color.brown.400}" },
+        "active": { "$value": "{core.color.brown.600}" },
+        "foreground": { "$value": "{core.color.brown.500}" }
       },
       "text": {
-        "primary": { "$value": "{core.color.neutral.900}" },
-        "secondary": { "$value": "{core.color.neutral.600}" },
-        "placeholder": { "$value": "{core.color.neutral.500}" },
-        "inverse": { "$value": "{core.color.white}" }
+        "primary": { "$value": "{core.color.blackAlpha.aE0}" },
+        "secondary": { "$value": "{core.color.blackAlpha.aA6}" },
+        "placeholder": { "$value": "{core.color.blackAlpha.a40}" },
+        "inverse": { "$value": "{core.color.neutral.50}" }
       },
       "icon": {
-        "primary": { "$value": "{core.color.neutral.900}" },
-        "secondary": { "$value": "{core.color.neutral.600}" },
-        "disabled": { "$value": "{core.color.neutral.400}" },
-        "inverse": { "$value": "{core.color.white}" }
+        "primary": { "$value": "{core.color.blackAlpha.aE0}" },
+        "secondary": { "$value": "{core.color.blackAlpha.a73}" },
+        "disabled": { "$value": "{core.color.blackAlpha.a40}" },
+        "inverse": { "$value": "{core.color.neutral.50}" }
       },
       "border": {
         "default": { "$value": "{core.color.neutral.300}" },
         "strong": { "$value": "{core.color.neutral.400}" }
       },
-      "focus": { "$value": "{core.color.brown.600}" },
+      "focus": { "$value": "{core.color.brown.500}" },
       "action": {
         "primary": {
           "background": {
-            "default": { "$value": "{semantic.color.brand.default}" },
-            "hover": { "$value": "{semantic.color.brand.hover}" },
-            "active": { "$value": "{semantic.color.brand.active}" },
-            "disabled": { "$value": "{core.color.neutral.200}" }
+            "default": { "$value": "{core.color.brown.500}" },
+            "hover": { "$value": "{core.color.brown.400}" },
+            "active": { "$value": "{core.color.brown.600}" },
+            "disabled": { "$value": "{core.color.blackAlpha.a0A}" }
           },
           "text": {
-            "default": { "$value": "{core.color.white}" },
-            "disabled": { "$value": "{core.color.neutral.400}" }
+            "default": { "$value": "{core.color.neutral.50}" },
+            "disabled": { "$value": "{core.color.blackAlpha.a40}" }
           },
           "border": {
-            "default": { "$value": "{semantic.color.brand.default}" },
-            "hover": { "$value": "{semantic.color.brand.hover}" },
-            "active": { "$value": "{semantic.color.brand.active}" },
-            "disabled": { "$value": "{core.color.neutral.200}" }
+            "default": { "$value": "{core.color.brown.500}" },
+            "hover": { "$value": "{core.color.brown.400}" },
+            "active": { "$value": "{core.color.brown.600}" },
+            "disabled": { "$value": "{core.color.blackAlpha.a0A}" }
           }
         },
         "secondary": {
           "background": {
-            "default": { "$value": "{core.color.white}" },
-            "hover": { "$value": "{core.color.neutral.100}" },
-            "active": { "$value": "{core.color.neutral.200}" },
-            "disabled": { "$value": "{core.color.neutral.100}" }
+            "default": { "$value": "{core.color.neutral.50}" },
+            "hover": { "$value": "{core.color.neutral.50}" },
+            "active": { "$value": "{core.color.neutral.50}" },
+            "disabled": { "$value": "{core.color.blackAlpha.a0A}" }
           },
           "text": {
-            "default": { "$value": "{core.color.neutral.900}" },
-            "disabled": { "$value": "{core.color.neutral.400}" }
+            "default": { "$value": "{core.color.blackAlpha.aE0}" },
+            "disabled": { "$value": "{core.color.blackAlpha.a40}" }
           },
           "border": {
-            "default": { "$value": "{core.color.neutral.300}" },
-            "hover": { "$value": "{core.color.neutral.400}" },
-            "active": { "$value": "{core.color.neutral.500}" },
-            "disabled": { "$value": "{core.color.neutral.200}" }
+            "default": { "$value": "{core.color.neutral.400}" },
+            "hover": { "$value": "{core.color.brown.400}" },
+            "active": { "$value": "{core.color.brown.600}" },
+            "disabled": { "$value": "{core.color.neutral.400}" }
           }
         },
         "text": {
           "background": {
             "default": { "$value": "{core.color.transparent}" },
-            "hover": { "$value": "{core.color.neutral.200}" },
-            "active": { "$value": "{core.color.neutral.300}" },
-            "disabled": { "$value": "{core.color.transparent}" }
+            "hover": { "$value": "{core.color.blackAlpha.a0F}" },
+            "active": { "$value": "{core.color.blackAlpha.a26}" },
+            "disabled": { "$value": "{core.color.blackAlpha.a0A}" }
           },
           "text": {
-            "default": { "$value": "{core.color.neutral.900}" },
-            "disabled": { "$value": "{core.color.neutral.400}" }
+            "default": { "$value": "{core.color.blackAlpha.aE0}" },
+            "disabled": { "$value": "{core.color.blackAlpha.a40}" }
           },
           "border": {
             "default": { "$value": "{core.color.transparent}" },
@@ -91,101 +91,101 @@
         },
         "error": {
           "background": {
-            "default": { "$value": "{core.color.red.600}" },
-            "hover": { "$value": "{core.color.red.500}" },
-            "active": { "$value": "{core.color.red.700}" },
-            "disabled": { "$value": "{core.color.neutral.200}" }
+            "default": { "$value": "{core.color.red.500}" },
+            "hover": { "$value": "{core.color.red.400}" },
+            "active": { "$value": "{core.color.red.600}" },
+            "disabled": { "$value": "{core.color.blackAlpha.a0A}" }
           },
           "text": {
-            "default": { "$value": "{core.color.white}" },
-            "disabled": { "$value": "{core.color.neutral.400}" }
+            "default": { "$value": "{core.color.neutral.50}" },
+            "disabled": { "$value": "{core.color.blackAlpha.a40}" }
           },
           "border": {
-            "default": { "$value": "{core.color.red.600}" },
-            "hover": { "$value": "{core.color.red.500}" },
-            "active": { "$value": "{core.color.red.700}" },
-            "disabled": { "$value": "{core.color.neutral.200}" }
+            "default": { "$value": "{core.color.red.500}" },
+            "hover": { "$value": "{core.color.red.400}" },
+            "active": { "$value": "{core.color.red.600}" },
+            "disabled": { "$value": "{core.color.blackAlpha.a0A}" }
           }
         },
         "success": {
           "background": {
-            "default": { "$value": "{core.color.green.600}" },
-            "hover": { "$value": "{core.color.green.500}" },
-            "active": { "$value": "{core.color.green.700}" },
-            "disabled": { "$value": "{core.color.neutral.200}" }
+            "default": { "$value": "{core.color.green.500}" },
+            "hover": { "$value": "{core.color.green.300}" },
+            "active": { "$value": "{core.color.green.600}" },
+            "disabled": { "$value": "{core.color.blackAlpha.a0A}" }
           },
           "text": {
-            "default": { "$value": "{core.color.white}" },
-            "disabled": { "$value": "{core.color.neutral.400}" }
+            "default": { "$value": "{core.color.neutral.50}" },
+            "disabled": { "$value": "{core.color.blackAlpha.a40}" }
           },
           "border": {
-            "default": { "$value": "{core.color.green.600}" },
-            "hover": { "$value": "{core.color.green.500}" },
-            "active": { "$value": "{core.color.green.700}" },
-            "disabled": { "$value": "{core.color.neutral.200}" }
+            "default": { "$value": "{core.color.green.500}" },
+            "hover": { "$value": "{core.color.green.300}" },
+            "active": { "$value": "{core.color.green.600}" },
+            "disabled": { "$value": "{core.color.blackAlpha.a0A}" }
           }
         },
         "info": {
           "background": {
-            "default": { "$value": "{core.color.blue.600}" },
-            "hover": { "$value": "{core.color.blue.500}" },
-            "active": { "$value": "{core.color.blue.700}" },
-            "disabled": { "$value": "{core.color.neutral.200}" }
+            "default": { "$value": "{core.color.blue.500}" },
+            "hover": { "$value": "{core.color.blue.300}" },
+            "active": { "$value": "{core.color.blue.600}" },
+            "disabled": { "$value": "{core.color.blackAlpha.a0A}" }
           },
           "text": {
-            "default": { "$value": "{core.color.white}" },
-            "disabled": { "$value": "{core.color.neutral.400}" }
+            "default": { "$value": "{core.color.neutral.50}" },
+            "disabled": { "$value": "{core.color.blackAlpha.a40}" }
           },
           "border": {
-            "default": { "$value": "{core.color.blue.600}" },
-            "hover": { "$value": "{core.color.blue.500}" },
-            "active": { "$value": "{core.color.blue.700}" },
-            "disabled": { "$value": "{core.color.neutral.200}" }
+            "default": { "$value": "{core.color.blue.500}" },
+            "hover": { "$value": "{core.color.blue.300}" },
+            "active": { "$value": "{core.color.blue.600}" },
+            "disabled": { "$value": "{core.color.blackAlpha.a0A}" }
           }
         },
         "warning": {
           "background": {
-            "default": { "$value": "{core.color.orange.600}" },
-            "hover": { "$value": "{core.color.orange.500}" },
-            "active": { "$value": "{core.color.orange.700}" },
-            "disabled": { "$value": "{core.color.neutral.200}" }
+            "default": { "$value": "{core.color.orange.500}" },
+            "hover": { "$value": "{core.color.orange.300}" },
+            "active": { "$value": "{core.color.orange.600}" },
+            "disabled": { "$value": "{core.color.blackAlpha.a0A}" }
           },
           "text": {
-            "default": { "$value": "{core.color.white}" },
-            "disabled": { "$value": "{core.color.neutral.400}" }
+            "default": { "$value": "{core.color.neutral.50}" },
+            "disabled": { "$value": "{core.color.blackAlpha.a40}" }
           },
           "border": {
-            "default": { "$value": "{core.color.orange.600}" },
-            "hover": { "$value": "{core.color.orange.500}" },
-            "active": { "$value": "{core.color.orange.700}" },
-            "disabled": { "$value": "{core.color.neutral.200}" }
+            "default": { "$value": "{core.color.orange.500}" },
+            "hover": { "$value": "{core.color.orange.300}" },
+            "active": { "$value": "{core.color.orange.600}" },
+            "disabled": { "$value": "{core.color.blackAlpha.a0A}" }
           }
         }
       },
       "feedback": {
         "error": {
           "background": { "$value": "{core.color.red.50}" },
-          "text": { "$value": "{core.color.red.700}" },
-          "icon": { "$value": "{core.color.red.600}" },
-          "border": { "$value": "{core.color.red.300}" }
+          "text": { "$value": "{core.color.red.500}" },
+          "icon": { "$value": "{core.color.red.500}" },
+          "border": { "$value": "{core.color.red.200}" }
         },
         "success": {
           "background": { "$value": "{core.color.green.50}" },
-          "text": { "$value": "{core.color.green.700}" },
-          "icon": { "$value": "{core.color.green.600}" },
-          "border": { "$value": "{core.color.green.300}" }
+          "text": { "$value": "{core.color.green.500}" },
+          "icon": { "$value": "{core.color.green.500}" },
+          "border": { "$value": "{core.color.green.200}" }
         },
         "info": {
           "background": { "$value": "{core.color.blue.50}" },
-          "text": { "$value": "{core.color.blue.700}" },
-          "icon": { "$value": "{core.color.blue.600}" },
-          "border": { "$value": "{core.color.blue.300}" }
+          "text": { "$value": "{core.color.blue.500}" },
+          "icon": { "$value": "{core.color.blue.500}" },
+          "border": { "$value": "{core.color.blue.200}" }
         },
         "warning": {
           "background": { "$value": "{core.color.orange.50}" },
-          "text": { "$value": "{core.color.orange.700}" },
-          "icon": { "$value": "{core.color.orange.600}" },
-          "border": { "$value": "{core.color.orange.300}" }
+          "text": { "$value": "{core.color.orange.500}" },
+          "icon": { "$value": "{core.color.orange.500}" },
+          "border": { "$value": "{core.color.orange.200}" }
         }
       }
     }

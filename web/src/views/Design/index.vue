@@ -1,8 +1,9 @@
 <script setup lang="ts">
 // 引入依赖
 import { MCard } from '@minehub/ui'
-import { onMounted, ref } from 'vue'
+import { onMounted, ref, watch } from 'vue'
 import PageLayout from '@/layouts/modules/PageLayout.vue'
+import { useAppStore } from '@/stores'
 
 // 定义核心色板清单与阶梯
 const PALETTES = [
@@ -14,7 +15,7 @@ const PALETTES = [
   { name: 'blue', label: '信息蓝' }
 ] as const
 
-const STEPS = ['50', '100', '200', '300', '400', '500', '600', '700', '800', '900', '950'] as const
+const STEPS = ['50', '100', '200', '300', '400', '500', '600', '700', '800', '900'] as const
 
 // 定义语义色分组
 const SEMANTIC_GROUPS = [
@@ -25,8 +26,7 @@ const SEMANTIC_GROUPS = [
       { key: 'surface-default', label: '默认表面' },
       { key: 'surface-muted', label: '次级表面' },
       { key: 'border-default', label: '默认边框' },
-      { key: 'border-strong', label: '强调边框' },
-      { key: 'focus', label: '焦点环' }
+      { key: 'border-strong', label: '强调边框' }
     ]
   },
   {
@@ -34,8 +34,6 @@ const SEMANTIC_GROUPS = [
     items: [
       { key: 'text-primary', label: '主文字' },
       { key: 'text-secondary', label: '次文字' },
-      { key: 'text-placeholder', label: '占位符' },
-      { key: 'icon-primary', label: '主图标' },
       { key: 'icon-secondary', label: '次图标' },
       { key: 'icon-disabled', label: '禁用图标' }
     ]
@@ -81,14 +79,7 @@ const VARIABLE_GROUPS = [
     vars: [
       'feedback-error-background',
       'feedback-error-text',
-      'feedback-error-icon',
-      'feedback-error-border',
-      'feedback-success-background',
-      'feedback-success-text',
-      'feedback-warning-background',
-      'feedback-warning-text',
-      'feedback-info-background',
-      'feedback-info-text'
+      'feedback-error-icon'
     ]
   }
 ] as const
@@ -99,16 +90,18 @@ interface SwatchInfo {
   text: string
 }
 
-// 读取根元素上生成的 CSS 变量
+// 读取当前主题下的 CSS 变量
 function readVariable(name: string): string {
-  return getComputedStyle(document.documentElement).getPropertyValue(name).trim()
+  return designPage.value ? getComputedStyle(designPage.value).getPropertyValue(name).trim() : ''
 }
 
 // 计算相对亮度, 用于在色块内自适应前景色
 function luminanceOf(hex: string): number {
-  const value = parseInt(hex.replace('#', ''), 16)
+  const digits = hex.replace('#', '')
+  const value = parseInt(digits.slice(0, 6), 16)
+  const alpha = digits.length === 8 ? parseInt(digits.slice(6), 16) / 255 : 1
   const channel = (shift: number) => {
-    const c = ((value >> shift) & 255) / 255
+    const c = (((value >> shift) & 255) * alpha + 255 * (1 - alpha)) / 255
     return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
   }
   return 0.2126 * channel(16) + 0.7152 * channel(8) + 0.0722 * channel(0)
@@ -119,15 +112,19 @@ function readableOn(hex: string): string {
   return luminanceOf(hex) > 0.179 ? '#1F1F1F' : '#FFFFFF'
 }
 
+const appStore = useAppStore()
+const designPage = ref<HTMLElement | null>(null)
 const paletteSwatches = ref<Record<string, SwatchInfo[]>>({})
 const semanticSwatches = ref<Record<string, SwatchInfo>>({})
 const variableValues = ref<Record<string, string>>({})
 
-onMounted(() => {
+// 根据当前主题更新色板和语义颜色
+function updateColors() {
   const palettes: Record<string, SwatchInfo[]> = {}
   for (const palette of PALETTES) {
     palettes[palette.name] = STEPS.map((step) => {
-      const hex = readVariable(`--mh-core-color-${palette.name}-${step}`)
+      const name = appStore.theme === 'dark' && palette.name !== 'neutral' ? `${palette.name}-dark` : palette.name
+      const hex = readVariable(`--mh-core-color-${name}-${step}`)
       return { hex, text: readableOn(hex) }
     })
   }
@@ -149,12 +146,17 @@ onMounted(() => {
     }
   }
   variableValues.value = variables
+}
+
+onMounted(() => {
+  updateColors()
+  watch(() => appStore.theme, updateColors, { flush: 'post' })
 })
 </script>
 
 <template>
   <PageLayout>
-    <div class="design-page">
+    <div ref="designPage" class="design-page">
       <MCard title="核心色板" class="design-card">
         <div v-for="palette in PALETTES" :key="palette.name" class="palette-row">
           <span class="palette-label">{{ palette.label }}</span>

@@ -15,6 +15,37 @@ interface GuideSection {
 
 export const sections: GuideSection[] = [
   {
+    id: 'segmented',
+    title: '分段控制器',
+    name: 'MSegmented',
+    description: '在互斥选项之间切换，选中底板通过滑块动效平滑跟随。',
+    exampleLabel: '图标、尺寸、禁用与撑满布局',
+    code: `<MSegmented v-model="status" :options="['全部', '运行中', '已停止']" />`,
+    api: [
+      {
+        title: '属性',
+        rows: [
+          ['modelValue / v-model', 'string | number', '—', '当前选中值，无匹配项时不显示选中底板'],
+          ['options', 'readonly (string | number | MSegmentedOption)[]', '必填', '选项列表，value 在列表中保持唯一'],
+          ['size', "'small' | 'medium' | 'large'", "'medium'", '控件尺寸'],
+          ['disabled', 'boolean', 'false', '禁用整个控件'],
+          ['block', 'boolean', 'false', '撑满容器并均分选项宽度']
+        ]
+      },
+      {
+        title: 'MSegmentedOption',
+        rows: [
+          ['value', 'string | number', '必填', '选项值'],
+          ['label', 'string', '必填', '选项文字'],
+          ['icon', 'IconNode', '—', '可选图标'],
+          ['disabled', 'boolean', 'false', '禁用当前选项']
+        ]
+      },
+      { title: '事件', rows: [['change', '(value: string | number) => void', '—', '点击其他可用项时触发，受控值由调用方更新']] },
+      { title: '插槽', rows: [['option', '{ option: MSegmentedOption; selected: boolean }', '—', '自定义选项内容']] }
+    ]
+  },
+  {
     id: 'message',
     title: '消息提示',
     name: 'useMessage',
