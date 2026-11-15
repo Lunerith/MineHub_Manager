@@ -52,7 +52,7 @@ withDefaults(defineProps<StatusIndicatorProps>(), {
   }
 
   &--success, &--warning, &--error {
-    &.m-status-indicator--breath &__dot {
+    &.m-status-indicator--breath .m-status-indicator__dot {
       @include motion.animation(
         $duration: 2000ms,
         $easing: ease-in-out,
@@ -61,7 +61,7 @@ withDefaults(defineProps<StatusIndicatorProps>(), {
       );
     }
 
-    &.m-status-indicator--pulse &__dot::after {
+    &.m-status-indicator--pulse .m-status-indicator__dot::after {
       inset: 0;
       content: '';
       position: absolute;

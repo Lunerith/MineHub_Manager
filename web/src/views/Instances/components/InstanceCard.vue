@@ -1,8 +1,8 @@
 <script setup lang="ts">
 // 引入依赖
-import { Boxes, Cpu, Network, Play, RotateCw, Server, Square, Tag } from 'lucide'
-import { MButton, MCard, MIcon, MProgress, MTag, MTooltip } from '@minehub/ui'
 import { StatusIndicator } from '@/components'
+import { MButton, MCard, MIcon, MProgress, MTag, MTooltip } from '@minehub/ui'
+import { Boxes, Cpu, Network, Play, RotateCw, Server, Square, Tag } from 'lucide'
 
 // 定义卡片属性
 defineProps<{ title: string }>()
@@ -30,7 +30,7 @@ const controls = [
         <span class="instance-card__icon"><MIcon :icon="Server" /></span>
         <h2 class="instance-card__title">{{ title }}</h2>
       </div>
-      <MTag type="success"><template #prefix><StatusIndicator status="success" /></template>运行中</MTag>
+      <MTag type="success"><template #prefix><StatusIndicator status="success" motion="pulse" /></template>运行中</MTag>
     </div>
 
     <div class="instance-card__details">
@@ -92,35 +92,90 @@ const controls = [
   @media (hover: hover) {
     &:hover {
       transform: translateY(-2px);
-      border-color: var(--mh-semantic-color-action-secondary-border-hover);
       box-shadow: var(--mh-semantic-shadow-default);
+      border-color: var(--mh-semantic-color-action-secondary-border-hover);
     }
 
     &:hover::before { opacity: 0.7; }
   }
+
+  &__title {
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--mh-semantic-color-text-primary);
+    font-size: var(--mh-semantic-font-size-body);
+    font-weight: var(--mh-semantic-font-weight-medium);
+    line-height: var(--mh-semantic-line-height-heading);
+  }
+
+  &__identity {
+    min-width: 0;
+    gap: var(--mh-semantic-spacing-default);
+  }
+
+  &__header {
+    justify-content: space-between;
+    gap: var(--mh-semantic-spacing-default);
+  }
+
+  &__icon {
+    flex: none;
+    align-items: center;
+    display: inline-flex;
+    color: var(--mh-semantic-color-icon-secondary);
+  }
+
+  &__details {
+    display: grid;
+    gap: var(--mh-semantic-spacing-default);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-top: var(--mh-semantic-spacing-comfortable);
+  }
+
+  &__detail {
+    min-width: 0;
+    display: flex;
+    text-align: center;
+    align-items: center;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--mh-semantic-spacing-compact);
+    color: var(--mh-semantic-color-brand-hover);
+    border-radius: var(--mh-semantic-radius-default);
+    padding: var(--mh-semantic-spacing-default) var(--mh-semantic-spacing-tight);
+    background: color-mix(in srgb, var(--mh-semantic-color-surface-muted) 35%, transparent);
+    border: 1px solid color-mix(in srgb, var(--mh-semantic-color-border-default) 65%, transparent);
+
+  }
+
+  &__detail-value {
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--mh-semantic-color-text-secondary);
+    font-size: var(--mh-semantic-font-size-caption);
+  }
+
+  &__metrics {
+    display: grid;
+    gap: var(--mh-semantic-spacing-relaxed);
+    margin-top: var(--mh-semantic-spacing-comfortable);
+  }
+
+  &__actions {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--mh-semantic-spacing-default);
+  }
+
 }
 
-.instance-card__header, .instance-card__identity, .instance-card__actions,
-.instance-card__action-group { display: flex; align-items: center; }
-.instance-card__header { justify-content: space-between; gap: var(--mh-semantic-spacing-default); }
-.instance-card__identity { min-width: 0; gap: var(--mh-semantic-spacing-default); }
-.instance-card__icon { flex: none; display: inline-flex; align-items: center; color: var(--mh-semantic-color-icon-secondary); }
-.instance-card__title {
-  min-width: 0;
-  margin: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  color: var(--mh-semantic-color-text-primary);
-  font-size: var(--mh-semantic-font-size-body);
-  font-weight: var(--mh-semantic-font-weight-medium);
-  line-height: var(--mh-semantic-line-height-heading);
-}
-.instance-card__details { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--mh-semantic-spacing-default); margin-top: var(--mh-semantic-spacing-comfortable); }
-.instance-card__detail { min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--mh-semantic-spacing-compact); padding: var(--mh-semantic-spacing-default) var(--mh-semantic-spacing-tight); text-align: center; color: var(--mh-semantic-color-brand-hover); border: 1px solid color-mix(in srgb, var(--mh-semantic-color-border-default) 65%, transparent); border-radius: var(--mh-semantic-radius-default); background: color-mix(in srgb, var(--mh-semantic-color-surface-muted) 35%, transparent); }
-.instance-card__detail-value { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--mh-semantic-color-text-secondary); font-size: var(--mh-semantic-font-size-caption); }
-.instance-card__metrics { display: grid; gap: var(--mh-semantic-spacing-relaxed); margin-top: var(--mh-semantic-spacing-comfortable); }
-.instance-card__actions { width: 100%; flex-wrap: wrap; justify-content: space-between; gap: var(--mh-semantic-spacing-default); }
 .instance-card__action-group { gap: var(--mh-semantic-spacing-compact); }
-.instance-card .instance-card__control { aspect-ratio: 1; padding: var(--mh-components-button-size-small-padding-vertical); }
+.instance-card .instance-card__control { aspect-ratio: 1;padding: var(--mh-components-button-size-small-padding-vertical); }
+.instance-card__header, .instance-card__identity, .instance-card__actions, .instance-card__action-group { display: flex;align-items: center; }
 </style>
