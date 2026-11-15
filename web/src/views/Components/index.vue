@@ -5,15 +5,16 @@ import { ChevronDown, ChevronsRight, CircleHelp, LayoutTemplate, LogOut, Message
 import type { IconNode } from 'lucide'
 import {
   MBreadcrumb, MButton, MCard, MConfigProvider, MContent, MDropdown, MEmpty, MFooter,
-  MHeader, MIcon, MInput, MLayout, MSegmented, MSidebar, MSidebarNav, MTooltip, useMessage
+  MHeader, MIcon, MInput, MLayout, MSelect, MSegmented, MSidebar, MSidebarNav, MTooltip, useMessage
 } from '@minehub/ui'
-import type { MBreadcrumbItem, MDropdownItem, MSegmentedOption, MSegmentedValue, MSidebarNavItem } from '@minehub/ui'
+import type { MBreadcrumbItem, MDropdownItem, MSelectOption, MSelectValue, MSegmentedOption, MSegmentedValue, MSidebarNavItem } from '@minehub/ui'
 import PageLayout from '@/layouts/modules/PageLayout.vue'
 import { sections } from './sections'
 
 // 定义每个组件卡片的图标
 const sectionIcons: Record<string, IconNode> = {
   input: SlidersHorizontal,
+  select: ChevronDown,
   button: MousePointerClick,
   icon: Shapes,
   empty: Server,
@@ -58,6 +59,12 @@ const segmentedOptions: MSegmentedOption[] = [
   { value: 'settings', label: '设置', icon: Settings, disabled: true }
 ]
 const statusOptions = ['全部', '运行中', '已停止']
+const selectValue = ref<MSelectValue | null>(null)
+const selectOptions: MSelectOption[] = [
+  { value: 'paper', label: 'Paper' },
+  { value: 'vanilla', label: 'Vanilla' },
+  { value: 'fabric', label: 'Fabric', disabled: true }
+]
 const inputValue = ref('MineHub')
 const passwordValue = ref('')
 const inputSizes = ['small', 'medium', 'large'] as const
@@ -93,10 +100,19 @@ function selectNav(item: MSidebarNavItem, event: MouseEvent) {
                   <template #suffix><span>实例</span></template>
                 </MInput>
                 <MInput model-value="无效的实例名称" status="error" />
-                <MInput model-value="只读内容" readonly />
+                <MInput model-value="只读内容" :width="240" readonly />
                 <MInput model-value="禁用内容" disabled />
                 <MInput v-model="passwordValue" type="password" placeholder="输入密码" />
                 <MConfigProvider theme="dark"><div class="input-dark"><MInput model-value="深色主题" /></div></MConfigProvider>
+              </div>
+              <div v-else-if="section.id === 'select'" class="input-demos">
+                <MSelect v-for="size in inputSizes" :key="size" v-model="selectValue" :size="size" :options="selectOptions">
+                  <template #prefix><MIcon :icon="Server" /></template>
+                </MSelect>
+                <MSelect :options="selectOptions" status="error" :width="240" />
+                <MSelect :options="selectOptions" disabled />
+                <MSelect :options="[]" placeholder="空选项" />
+                <MConfigProvider theme="dark"><div class="input-dark"><MSelect v-model="selectValue" :options="selectOptions" /></div></MConfigProvider>
               </div>
               <div v-else-if="section.id === 'segmented'" class="segmented-demos">
                 <div class="segmented-demo">

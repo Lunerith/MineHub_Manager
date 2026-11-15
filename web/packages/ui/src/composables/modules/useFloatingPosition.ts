@@ -1,7 +1,7 @@
 // 引入依赖
 import { computed, ref, toValue, watch } from 'vue'
 import type { CSSProperties, MaybeRefOrGetter, Ref } from 'vue'
-import { autoUpdate, flip, offset, shift, useFloating } from '@floating-ui/vue'
+import { autoUpdate, flip, offset, shift, size, useFloating } from '@floating-ui/vue'
 
 // 定义浮层方向和定位策略
 export type FloatingStrategy = 'absolute' | 'fixed'
@@ -11,6 +11,7 @@ export type FloatingPlacement = 'top' | 'bottom' | 'left' | 'right'
 export interface FloatingPositionOptions {
   open: Readonly<Ref<boolean>>
   offset?: MaybeRefOrGetter<number>
+  matchReferenceWidth?: boolean
   padding?: MaybeRefOrGetter<number>
   strategy?: MaybeRefOrGetter<FloatingStrategy>
   placement?: MaybeRefOrGetter<FloatingPlacement>
@@ -36,7 +37,11 @@ export function useFloatingPosition(options: FloatingPositionOptions): FloatingP
   const middleware = computed(() => {
     const gap = toValue(options.offset ?? 8)
     const padding = toValue(options.padding ?? 8)
-    return [offset(gap), flip({ padding }), shift({ padding })]
+    const steps = [offset(gap), flip({ padding }), shift({ padding })]
+    if (options.matchReferenceWidth) steps.push(size({ padding, apply({ rects, availableHeight, elements }) {
+      Object.assign(elements.floating.style, { width: `${rects.reference.width}px`, maxHeight: `${Math.max(0, Math.min(availableHeight, 240))}px` })
+    } }))
+    return steps
   })
   const position = useFloating(reference, floating, { open: options.open, placement: preferredPlacement, strategy, middleware })
 

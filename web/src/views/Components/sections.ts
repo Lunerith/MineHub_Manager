@@ -26,6 +26,7 @@ export const sections: GuideSection[] = [
         ['modelValue / v-model', 'string', "''", '当前输入值'],
         ['type', "'text' | 'password'", "'text'", '输入类型，密码类型支持切换显示'],
         ['size', "'small' | 'medium' | 'large'", "'medium'", '输入框尺寸'],
+        ['width', 'number | string', "'100%'", '输入框宽度，数字按像素处理'],
         ['placeholder', 'string', "''", '占位文字'],
         ['disabled / readonly', 'boolean', 'false', '禁用或只读'],
         ['status', "'error'", '—', '错误状态'],
@@ -39,6 +40,31 @@ export const sections: GuideSection[] = [
       { title: '插槽与方法', rows: [
         ['prefix / suffix', 'slot', '—', '输入区前置 / 后置内容'],
         ['focus / blur / select', '() => void', '—', '操作内部输入框']
+      ] }
+    ]
+  },
+  {
+    id: 'select', title: '选择器', name: 'MSelect',
+    description: '从下拉选项中选择一个值，支持自定义前缀。', exampleLabel: '尺寸、状态、前缀与空选项',
+    code: `<MSelect v-model="serverType" :options="options" :width="240" />`,
+    api: [
+      { title: '属性', rows: [
+        ['modelValue / v-model', 'string | number | null', 'null', '当前值，无匹配项时显示占位文字'],
+        ['options', 'readonly MSelectOption[]', '必填', '选项列表，value 必须唯一'],
+        ['placeholder', 'string', "'请选择'", '未选择时的提示'],
+        ['size', "'small' | 'medium' | 'large'", "'medium'", '控件尺寸'],
+        ['width', 'number | string', "'100%'", '控件宽度，数字按像素处理'],
+        ['disabled', 'boolean', 'false', '禁用整个控件'], ['status', "'error'", '—', '错误状态'],
+        ['open / v-model:open', 'boolean', '—', '受控展开状态']
+      ] },
+      { title: 'MSelectOption', rows: [
+        ['value', 'string | number', '必填', '唯一选项值'], ['label', 'string', '必填', '显示文字'],
+        ['disabled', 'boolean', 'false', '禁用当前选项']
+      ] },
+      { title: '事件与插槽', rows: [
+        ['change / update:modelValue', '(value: string | number)', '—', '选择不同可用项时触发'],
+        ['update:open', '(open: boolean)', '—', '请求改变展开状态'], ['prefix', 'slot', '—', '自定义前缀内容'],
+        ['option', '{ option: MSelectOption; selected: boolean }', '—', '自定义选项内容']
       ] }
     ]
   },

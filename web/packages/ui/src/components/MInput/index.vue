@@ -27,6 +27,7 @@ const emit = defineEmits<MInputEmits>()
 const attrs = useAttrs()
 const passwordVisible = ref(false)
 const input = ref<HTMLInputElement>()
+const width = computed(() => typeof props.width === 'number' ? `${props.width}px` : props.width)
 const value = computed({ get: () => props.modelValue, set: (nextValue: string) => emit('update:modelValue', nextValue) })
 
 // 输入类型改变时恢复密码隐藏状态
@@ -42,8 +43,8 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
 <template>
   <div
     class="m-input"
-    :style="attrs.style"
     @click.self="input?.focus()"
+    :style="[{ width }, attrs.style]"
     :class="[`m-input--${size}`, { 'is-disabled': disabled, 'is-error': status === 'error' }, attrs.class]">
     <span v-if="$slots.prefix" class="m-input__affix"><slot name="prefix" /></span>
     <input

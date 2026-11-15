@@ -46,6 +46,28 @@ import { MButton, MineHubUi } from '@minehub/ui'
 app.use(MineHubUi)
 ```
 
+## 输入框
+
+`MInput` 的 `width` 默认为 `100%`, 支持 CSS 宽度字符串或数字, 数字按像素处理。调用方传入的 `style` 仍应用于容器, 其中的宽度优先于 `width` 属性。
+
+```vue
+<MInput v-model="name" :width="240" placeholder="输入实例名称" />
+```
+
+## 选择器
+
+`MSelect` 使用 `v-model` 控制单选值, `options` 接收包含唯一 `value`、`label` 和可选 `disabled` 的对象。值为 `null` 或没有匹配项时显示占位文字, 不自动修改调用方的值。选择不同的可用选项时触发 `update:modelValue` 和 `change`。
+
+```vue
+<MSelect v-model="serverType" :options="options" :width="240">
+  <template #prefix><MIcon :icon="Server" /></template>
+</MSelect>
+```
+
+`size` 支持 `small`、`medium` 和 `large`, 默认 `medium`; `width` 默认为 `100%`, 数字按像素处理。浮层宽度跟随控件实际宽度, 选项过多时滚动。`disabled` 禁用整个控件, `status="error"` 显示错误状态。`option` 插槽接收 `{ option, selected }`, 可自定义选项内容。
+
+组件需要位于 `MConfigProvider` 内。`v-model:open` 可控制展开状态, 未传入时由组件管理; 受控时调用方需响应 `update:open`。
+
 ## 分段控制器
 
 `MSegmented` 通过 `v-model` 控制选中值, `options` 支持字符串、数字或包含 `value`、`label`、可选 `icon` 和 `disabled` 的对象, 每个选项的值应唯一。未提供选中值或没有匹配项时隐藏选中底板, 不会自动改写调用方的值; 空选项列表不渲染控件。
@@ -106,7 +128,7 @@ const { reference, floating, floatingStyles, placement, isPositioned, update } =
 </template>
 ```
 
-`placement` 支持 `top`、`bottom`、`left`、`right`, 默认 `bottom`; 空间不足时可能自动翻转, 返回的 `placement` 为实际方向。`offset` 是触发元素与浮层的间距, `padding` 是边界避让距离, 默认均为 `8`; `strategy` 支持 `absolute` 和 `fixed`, 默认 `absolute`。这些选项可以传入响应式引用或 getter。
+`placement` 支持 `top`、`bottom`、`left`、`right`, 默认 `bottom`; 空间不足时可能自动翻转, 返回的 `placement` 为实际方向。`offset` 是触发元素与浮层的间距, `padding` 是边界避让距离, 默认均为 `8`; `strategy` 支持 `absolute` 和 `fixed`, 默认 `absolute`。`matchReferenceWidth` 可让浮层跟随触发元素宽度并限制高度, 默认关闭。这些选项可以传入响应式引用或 getter。
 
 `open` 表示浮层是否实际可见: 即使使用 `v-show` 保留 DOM, 关闭时也会停止位置监听; 使用离场动画时应在动画结束后将其设为 `false`。使用方可在 `isPositioned` 为 `true` 后展示浮层, 避免首次定位前闪动。需要为浮层添加 `transform` 动效时, 应将动效应用到内部元素, 避免覆盖定位样式。Tooltip 和 Dropdown 通过最近的 `MConfigProvider` 获取挂载点并自行管理 Teleport。
 
