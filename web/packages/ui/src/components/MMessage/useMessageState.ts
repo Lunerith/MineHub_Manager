@@ -23,7 +23,7 @@ export function useMessageState() {
   // 按空余位置补充消息, 将最新消息放在最前方
   function fill() {
     if (disposed) return
-    while (visible.length + leaving.size < 3 && queue.length) {
+    while (visible.length < 3 && queue.length) {
       const entry = queue.shift()
       if (!entry) break
       visible.unshift(entry)
@@ -47,6 +47,7 @@ export function useMessageState() {
       if (index === -1) return
       leaving.add(id)
       visible.splice(index, 1)
+      fill()
       if (!visible.length) expanded.value = false
     })
   }

@@ -1,21 +1,30 @@
-// 定义消息外壳的位置和尺寸过渡, 自然内容尺寸不参与缩放测量
+// 布局位移由可中断的 FLIP 动画处理, 出入场使用独立变换通道
 .motion-message-item {
   transform-origin: center top;
   transform: translateX(-50%) translateY(var(--message-y)) scale(var(--message-scale));
+}
+
+.motion-message-item > .m-message__surface {
+  transform-origin: center top;
   transition:
-    opacity var(--mh-semantic-motion-duration-fast) var(--mh-semantic-motion-easing-standard),
-    width var(--mh-semantic-motion-duration-default) var(--mh-semantic-motion-easing-standard),
-    height var(--mh-semantic-motion-duration-default) var(--mh-semantic-motion-easing-standard),
-    translate var(--mh-semantic-motion-duration-fast) var(--mh-semantic-motion-easing-standard),
-    transform var(--mh-semantic-motion-duration-default) var(--mh-semantic-motion-easing-standard);
+    opacity var(--mh-semantic-motion-duration-default) var(--mh-semantic-motion-easing-standard),
+    translate var(--mh-semantic-motion-duration-default) var(--mh-semantic-motion-easing-standard),
+    scale var(--mh-semantic-motion-duration-default) var(--mh-semantic-motion-easing-standard);
 }
 
 // 出入场使用独立位移, 避免覆盖堆叠和展开的位置
-.motion-message-enter-from, .motion-message-leave-to { opacity: 0; translate: 0 -8px; }
-.motion-message-leave-active {
-  pointer-events: none;
+.motion-message-enter-from > .m-message__surface { opacity: 0; translate: 0 -16px; scale: 0.96; }
+.motion-message-leave-from > .m-message__surface {
+  opacity: var(--message-leave-opacity, 1);
+  translate: var(--message-leave-translate, 0 0);
+  scale: var(--message-leave-scale, 1);
+}
+.motion-message-leave-to > .m-message__surface { opacity: 0; translate: 0 -12px; scale: 0.96; }
+.motion-message-leave-active { pointer-events: none; }
+.motion-message-leave-active > .m-message__surface {
   transition:
-    opacity var(--mh-semantic-motion-duration-fast) var(--mh-semantic-motion-easing-standard),
-    translate var(--mh-semantic-motion-duration-fast) var(--mh-semantic-motion-easing-standard);
+    opacity var(--mh-semantic-motion-duration-exit) var(--mh-semantic-motion-easing-standard),
+    translate var(--mh-semantic-motion-duration-exit) var(--mh-semantic-motion-easing-standard),
+    scale var(--mh-semantic-motion-duration-exit) var(--mh-semantic-motion-easing-standard);
 }
 
