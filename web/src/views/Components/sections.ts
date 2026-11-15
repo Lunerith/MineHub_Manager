@@ -15,6 +15,18 @@ interface GuideSection {
 
 export const sections: GuideSection[] = [
   {
+    id: 'statusIndicator', title: '状态指示灯', name: 'StatusIndicator',
+    description: '使用状态颜色和文字展示当前状态。', exampleLabel: '状态颜色与动效',
+    code: `<StatusIndicator status="success">运行中</StatusIndicator>`,
+    api: [
+      { title: '属性', rows: [
+        ['status', "'success' | 'warning' | 'error' | 'gray'", "'gray'", '指示灯颜色'],
+        ['motion', "'none' | 'breath' | 'pulse'", "'none'", '指示灯动效']
+      ] },
+      { title: '插槽', rows: [['default', 'slot', '—', '状态文字']] }
+    ]
+  },
+  {
     id: 'card', title: '卡片', name: 'MCard',
     description: '组织标题、内容和操作区域，支持透明外观。', exampleLabel: '默认和透明外观',
     code: `<MCard title="卡片标题" transparent>卡片内容</MCard>`,

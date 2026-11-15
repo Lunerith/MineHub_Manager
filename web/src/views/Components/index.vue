@@ -9,11 +9,13 @@ import {
 } from '@minehub/ui'
 import type { MBreadcrumbItem, MDropdownItem, MSelectOption, MSelectValue, MSegmentedOption, MSegmentedValue, MSidebarNavItem } from '@minehub/ui'
 import PageLayout from '@/layouts/modules/PageLayout.vue'
+import { StatusIndicator } from '@/components'
 import { sections } from './sections'
 import ModalExample from './components/ModalExample.vue'
 
 // 定义每个组件卡片的图标
 const sectionIcons: Record<string, IconNode> = {
+  statusIndicator: CircleHelp,
   card: LayoutTemplate,
   input: SlidersHorizontal,
   select: ChevronDown,
@@ -174,6 +176,15 @@ function selectNav(item: MSidebarNavItem, event: MouseEvent) {
                   </div>
                 </div>
               </template>
+
+              <div v-else-if="section.id === 'statusIndicator'" class="demo-items">
+                <StatusIndicator status="success">运行中</StatusIndicator>
+                <StatusIndicator status="warning">启动中</StatusIndicator>
+                <StatusIndicator status="error">异常</StatusIndicator>
+                <StatusIndicator>已停止</StatusIndicator>
+                <StatusIndicator status="success" motion="breath">呼吸</StatusIndicator>
+                <StatusIndicator status="warning" motion="pulse">脉搏</StatusIndicator>
+              </div>
 
               <div v-else-if="section.id === 'icon'" class="demo-items icon-demo">
                 <MIcon :icon="Server" :size="16" />
