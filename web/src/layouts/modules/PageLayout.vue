@@ -17,7 +17,7 @@ const icon = computed<IconNode | undefined>(() => (Array.isArray(route.meta.icon
     <header class="page-layout__header">
       <div class="page-layout__heading">
         <div class="page-layout__title-row">
-          <MIcon v-if="icon" :icon="icon" class="page-layout__icon" />
+          <MIcon v-if="icon" :icon="icon" color="var(--mh-semantic-color-brand-foreground)" class="page-layout__icon" />
           <h1 class="page-layout__title">{{ title }}</h1>
         </div>
         <p v-if="description" class="page-layout__description">{{ description }}</p>
@@ -56,7 +56,6 @@ const icon = computed<IconNode | undefined>(() => (Array.isArray(route.meta.icon
   &__icon {
     flex: none;
     font-size: var(--mh-semantic-font-size-heading);
-    color: var(--mh-semantic-color-icon-secondary);
   }
 
   &__title {
