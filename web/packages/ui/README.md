@@ -56,7 +56,7 @@ app.use(MineHubUi)
 
 ## 进度条
 
-`MProgress` 通过 `value` 和 `max` 计算进度, 默认总值为 100。数值越界时显示范围限制在 0–100%; `value` 不是有限数字时按 0 计算, `max` 不是有效正数时轨道为空且默认文字显示 `—`。`type` 支持 `primary`、`success`、`warning`、`error`; `size` 支持 `small` 和 `medium`。填充部分带有微光动效, 系统启用减少动态效果时关闭。
+`MProgress` 通过 `value` 和 `max` 计算进度, 默认总值为 100。数值越界时显示范围限制在 0–100%; `value` 不是有限数字时按 0 计算, `max` 不是有效正数时轨道为空且默认文字显示 `—`。`type` 支持 `primary`、`success`、`warning`、`error`; `size` 支持 `small` 和 `medium`。填充部分带有同色光晕和微光动效, 系统启用减少动态效果时关闭微光动效。
 
 ```vue
 <MProgress :value="3" :max="4">

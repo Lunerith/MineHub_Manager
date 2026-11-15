@@ -9,6 +9,7 @@
       "text": { "$type": "color", "$value": "{semantic.color.text.primary}" },
       "gap": { "$type": "dimension", "$value": "{semantic.spacing.default}" },
       "radius": { "$type": "dimension", "$value": "{semantic.radius.pill}" },
+      "glowBlur": { "$type": "dimension", "$value": "{semantic.spacing.relaxed}" },
       "fontSize": { "$type": "dimension", "$value": "{semantic.fontSize.caption}" },
       "lineHeight": { "$type": "number", "$value": "{semantic.lineHeight.body}" },
       "size": {

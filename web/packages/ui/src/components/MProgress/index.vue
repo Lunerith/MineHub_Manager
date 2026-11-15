@@ -3,8 +3,10 @@
 import { computed } from 'vue'
 import type { MProgressProps } from './types'
 
-// 定义组件名称, 属性和插槽
+// 定义组件名称
 defineOptions({ name: 'MProgress' })
+
+// 定义组件属性
 const props = withDefaults(defineProps<MProgressProps>(), {
   value: 0,
   max: 100,
@@ -12,6 +14,8 @@ const props = withDefaults(defineProps<MProgressProps>(), {
   size: 'medium',
   showText: true
 })
+
+// 定义组件插槽
 defineSlots<{ title?: () => unknown; text?: (props: { value: number; max: number; percent: number | null }) => unknown }>()
 
 // 计算可显示的百分比并保留原始输入供插槽使用
@@ -31,7 +35,7 @@ const percent = computed(() => {
       </span>
     </div>
     <div class="m-progress__track">
-      <div class="m-progress__fill" :style="{ width: `${percent ?? 0}%` }" />
+      <div class="m-progress__fill" :class="{ 'has-progress': percent !== null && percent > 0 }" :style="{ width: `${percent ?? 0}%` }" />
     </div>
   </div>
 </template>
@@ -59,20 +63,24 @@ const percent = computed(() => {
     margin-bottom: var(--mh-components-progress-gap);
   }
 
-  &__title { min-width: 0; }
-  &__text { margin-left: auto; flex: none; }
   &__track {
-    overflow: hidden;
-    border-radius: var(--mh-components-progress-radius);
     background: var(--mh-components-progress-track);
+    border-radius: var(--mh-components-progress-radius);
+
   }
   &__fill {
     height: 100%;
     overflow: hidden;
     position: relative;
     border-radius: inherit;
-    background: var(--mh-components-progress-primary);
-    @include motion.transition($property: width, $duration: var(--mh-components-progress-motion-duration), $easing: var(--mh-components-progress-motion-easing));
+    background: var(--progress-color);
+    --progress-color: var(--mh-components-progress-primary);
+    @include motion.transition(
+      $property: width,
+      $easing: var(--mh-components-progress-motion-easing),
+      $duration: var(--mh-components-progress-motion-duration));
+
+    &.has-progress { box-shadow: 0 0 var(--mh-components-progress-glow-blur) color-mix(in srgb, var(--progress-color) 65%, transparent); }
 
     &::after {
       inset: 0;
@@ -83,13 +91,10 @@ const percent = computed(() => {
     }
   }
 
-  @media (prefers-reduced-motion: reduce) { &__fill::after { display: none; } }
+  &__title { min-width: 0; }
+  &__text { margin-left: auto; flex: none; }
 
-  @each $type in success, warning, error {
-    &--#{$type} .m-progress__fill { background: var(--mh-components-progress-#{$type}); }
-  }
-  @each $size in small, medium {
-    &--#{$size} .m-progress__track { height: var(--mh-components-progress-size-#{$size}); }
-  }
+  @each $size in small, medium { &--#{$size} .m-progress__track { height: var(--mh-components-progress-size-#{$size}); } }
+  @each $type in success, warning, error { &--#{$type} .m-progress__fill { --progress-color: var(--mh-components-progress-#{$type}); } }
 }
 </style>
