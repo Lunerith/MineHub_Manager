@@ -79,7 +79,8 @@ const icon = computed<IconNode | undefined>(() => (Array.isArray(route.meta.icon
     flex: none;
     display: flex;
     align-items: center;
-    gap: var(--mh-semantic-spacing-compact);
+    gap: var(--mh-semantic-spacing-default);
+    padding-inline: var(--mh-semantic-spacing-default);
   }
 
   &__toolbar {

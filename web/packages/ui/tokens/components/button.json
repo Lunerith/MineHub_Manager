@@ -6,6 +6,7 @@
         "$type": "shadow",
         "default": { "$value": "{semantic.shadow.default}" }
       },
+      "gap": { "$type": "dimension", "$value": "{semantic.spacing.default}" },
       "size": {
         "$type": "dimension",
         "small": {

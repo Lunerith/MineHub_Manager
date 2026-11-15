@@ -92,7 +92,7 @@ $button-types: primary, success, warning, error, info, text;
   border: 1px solid transparent;
   background-color: transparent;
   interpolate-size: allow-keywords;
-  gap: var(--mh-semantic-spacing-compact);
+  gap: var(--mh-components-button-gap);
   border-radius: var(--mh-semantic-radius-default);
   line-height: var(--mh-semantic-line-height-body);
   box-shadow: var(--mh-components-button-shadow-default);
