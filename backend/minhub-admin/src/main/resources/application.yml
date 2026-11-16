@@ -27,7 +27,7 @@ minehub:
 logging:
   level:
     # 避免 MyBatis 调试日志记录凭证参数
-    com.minehub.minecraftmanager.admin.infrastructure.keeper.mapper.KeeperMapper: info
+    com.minehub.minecraftmanager.admin.keeper.infrastructure.mapper.KeeperMapper: info
   pattern:
     dateformat: "yyyy-MM-dd'T'HH:mm:ss.SSSXXX,${APP_TIME_ZONE:Asia/Shanghai}"
 
