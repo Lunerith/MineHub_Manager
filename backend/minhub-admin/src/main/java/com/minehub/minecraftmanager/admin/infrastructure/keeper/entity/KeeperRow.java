@@ -1,4 +1,4 @@
-package com.minehub.minecraftmanager.admin.infrastructure.keeper;
+package com.minehub.minecraftmanager.admin.infrastructure.keeper.entity;
 
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;

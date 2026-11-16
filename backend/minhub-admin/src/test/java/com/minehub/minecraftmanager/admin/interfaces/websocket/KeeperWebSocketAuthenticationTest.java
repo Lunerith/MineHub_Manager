@@ -4,6 +4,7 @@ import com.minehub.minecraftmanager.admin.application.keeper.KeeperAuthenticatio
 import com.minehub.minecraftmanager.admin.application.keeper.KeeperAuthenticationService.AuthenticatedKeeper;
 import com.minehub.minecraftmanager.admin.application.keeper.KeeperService;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpHeaders;
@@ -11,6 +12,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.server.ServerHttpRequest;
 import org.springframework.http.server.ServerHttpResponse;
 import org.springframework.web.socket.CloseStatus;
+import org.springframework.web.socket.WebSocketMessage;
+import tools.jackson.databind.json.JsonMapper;
 import org.springframework.web.socket.WebSocketHandler;
 import org.springframework.web.socket.WebSocketSession;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -40,6 +43,9 @@ class KeeperWebSocketAuthenticationTest {
 
     @Autowired
     private KeeperSessions sessions;
+
+    @Autowired
+    private KeeperWebSocketHandler handler;
 
     @Autowired
     private TransactionTemplate transactions;
@@ -77,24 +83,25 @@ class KeeperWebSocketAuthenticationTest {
         WebSocketSession second = mock(WebSocketSession.class);
         when(first.isOpen()).thenReturn(true);
         when(second.isOpen()).thenReturn(true);
-        assertTrue(sessions.register(oldIdentity, first));
-        assertTrue(sessions.register(oldIdentity, second));
+        assertTrue(sessions.register(oldIdentity, first, "first"));
+        assertTrue(sessions.register(oldIdentity, second, "second"));
+        assertFalse(sessions.confirmStatus(oldIdentity, first, "second"));
         verify(first).close(CloseStatus.POLICY_VIOLATION);
         sessions.remove(oldIdentity, first);
 
         var rotated = keeperService.rotate(issued.keeper().getId());
         verify(second).close(CloseStatus.POLICY_VIOLATION);
         assertTrue(authenticationService.authenticate(issued.key()).isEmpty());
-        assertFalse(sessions.register(oldIdentity, mock(WebSocketSession.class)));
+        assertFalse(sessions.register(oldIdentity, mock(WebSocketSession.class), "stale"));
 
         AuthenticatedKeeper newIdentity = authenticationService.authenticate(rotated.key()).orElseThrow();
         WebSocketSession current = mock(WebSocketSession.class);
         when(current.isOpen()).thenReturn(true);
-        assertTrue(sessions.register(newIdentity, current));
+        assertTrue(sessions.register(newIdentity, current, "current"));
         keeperService.revoke(issued.keeper().getId());
         verify(current).close(CloseStatus.POLICY_VIOLATION);
         assertTrue(authenticationService.authenticate(rotated.key()).isEmpty());
-        assertFalse(sessions.register(newIdentity, mock(WebSocketSession.class)));
+        assertFalse(sessions.register(newIdentity, mock(WebSocketSession.class), "revoked"));
     }
 
     /** 验证事务回滚不会关闭原有连接 */
@@ -104,7 +111,7 @@ class KeeperWebSocketAuthenticationTest {
         AuthenticatedKeeper identity = authenticationService.authenticate(issued.key()).orElseThrow();
         WebSocketSession session = mock(WebSocketSession.class);
         when(session.isOpen()).thenReturn(true);
-        assertTrue(sessions.register(identity, session));
+        assertTrue(sessions.register(identity, session, "rollback"));
 
         transactions.executeWithoutResult(status -> {
             keeperService.revoke(issued.keeper().getId());
@@ -113,5 +120,27 @@ class KeeperWebSocketAuthenticationTest {
         verify(session, never()).close(any(CloseStatus.class));
         assertTrue(authenticationService.authenticate(issued.key()).isPresent());
         sessions.remove(identity, session);
+    }
+
+    /** 验证在线状态和连接时发送状态请求 */
+    @Test
+    void registersOnlineAndSendsStatusRequest() throws Exception {
+        var issued = keeperService.create("状态测试");
+        AuthenticatedKeeper identity = authenticationService.authenticate(issued.key()).orElseThrow();
+        WebSocketSession session = mock(WebSocketSession.class);
+        when(session.getAttributes()).thenReturn(Map.of(KeeperHandshakeInterceptor.IDENTITY, identity));
+        when(session.isOpen()).thenReturn(true);
+        handler.afterConnectionEstablished(session);
+        assertTrue(sessions.isOnline(identity.keeperId()));
+        ArgumentCaptor<WebSocketMessage<?>> sent = ArgumentCaptor.captor();
+        verify(session).sendMessage(sent.capture());
+        var request = JsonMapper.builder().build().readTree(sent.getValue().getPayload().toString());
+        assertEquals("status", request.get("action").asText());
+        String requestId = request.get("requestId").asText();
+        assertFalse(sessions.confirmStatus(identity, session, "unexpected"));
+        assertTrue(sessions.confirmStatus(identity, session, requestId));
+        assertFalse(sessions.confirmStatus(identity, session, requestId));
+        handler.afterConnectionClosed(session, CloseStatus.NORMAL);
+        assertFalse(sessions.isOnline(identity.keeperId()));
     }
 }

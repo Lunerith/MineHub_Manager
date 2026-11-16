@@ -17,14 +17,17 @@ import org.springframework.web.socket.config.annotation.WebSocketHandlerRegistry
 public class KeeperWebSocketConfig implements WebSocketConfigurer {
 
     private final KeeperWebSocketHandler handler;
+    private final KeeperHandshakeInterceptor interceptor;
 
     /**
      * 注入 Keeper WebSocket 处理器
      *
      * @param handler Keeper 连接处理器
+     * @param interceptor Keeper 握手认证拦截器
      */
-    public KeeperWebSocketConfig(KeeperWebSocketHandler handler) {
+    public KeeperWebSocketConfig(KeeperWebSocketHandler handler, KeeperHandshakeInterceptor interceptor) {
         this.handler = handler;
+        this.interceptor = interceptor;
     }
 
     /**
@@ -34,6 +37,6 @@ public class KeeperWebSocketConfig implements WebSocketConfigurer {
      */
     @Override
     public void registerWebSocketHandlers(WebSocketHandlerRegistry registry) {
-        registry.addHandler(handler, "/ws/keeper");
+        registry.addHandler(handler, "/ws/keeper").addInterceptors(interceptor);
     }
 }

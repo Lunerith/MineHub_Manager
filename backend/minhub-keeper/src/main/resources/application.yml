@@ -4,3 +4,10 @@ spring:
   main:
     web-application-type: none
     keep-alive: true
+
+# Admin 的 WebSocket 连接地址
+minehub:
+  admin:
+    websocket-url: ${MINEHUB_ADMIN_WEBSOCKET_URL:ws://localhost:8083/ws/keeper}
+    # Keeper 连接密钥由部署环境提供
+    keeper-key: ${MINEHUB_KEEPER_KEY:}

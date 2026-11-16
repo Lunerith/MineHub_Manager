@@ -2,6 +2,7 @@ package com.minehub.minecraftmanager.admin.interfaces.websocket;
 
 import com.minehub.minecraftmanager.admin.application.keeper.KeeperAuthenticationService;
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.NonNull;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.server.ServerHttpRequest;
@@ -23,9 +24,8 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class KeeperHandshakeInterceptor implements HandshakeInterceptor {
 
-    public static final String IDENTITY = KeeperHandshakeInterceptor.class.getName() + ".identity";
-
     private final KeeperAuthenticationService authenticationService;
+    public static final String IDENTITY = KeeperHandshakeInterceptor.class.getName() + ".identity";
 
     /**
      * 验证请求头中的连接密钥
@@ -36,8 +36,11 @@ public class KeeperHandshakeInterceptor implements HandshakeInterceptor {
      * @param attributes 会话属性
      */
     @Override
-    public boolean beforeHandshake(ServerHttpRequest request, ServerHttpResponse response,
-                                   WebSocketHandler wsHandler, Map<String, Object> attributes) {
+    public boolean beforeHandshake(ServerHttpRequest request,
+                                   @NonNull ServerHttpResponse response,
+                                   @NonNull WebSocketHandler wsHandler,
+                                   @NonNull Map<String, Object> attributes
+    ) {
         List<String> values = request.getHeaders().get(HttpHeaders.AUTHORIZATION);
         if (values == null || values.size() != 1 || !values.getFirst().startsWith("Bearer ")) {
             response.setStatusCode(HttpStatus.UNAUTHORIZED);
@@ -61,7 +64,8 @@ public class KeeperHandshakeInterceptor implements HandshakeInterceptor {
      * @param exception 握手异常
      */
     @Override
-    public void afterHandshake(ServerHttpRequest request, ServerHttpResponse response,
-                               WebSocketHandler wsHandler, Exception exception) {
-    }
+    public void afterHandshake(@NonNull ServerHttpRequest request,
+                               @NonNull ServerHttpResponse response,
+                               @NonNull WebSocketHandler wsHandler, Exception exception
+    ) {}
 }

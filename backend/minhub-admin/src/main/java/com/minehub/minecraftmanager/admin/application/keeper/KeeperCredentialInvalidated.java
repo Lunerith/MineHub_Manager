@@ -10,5 +10,4 @@ package com.minehub.minecraftmanager.admin.application.keeper;
  * @since 1.0.0
  */
 
-public record KeeperCredentialInvalidated(Long keeperId, String credentialId) {
-}
+public record KeeperCredentialInvalidated(Long keeperId, String credentialId) {}

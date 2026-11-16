@@ -21,10 +21,10 @@ class KeeperTest {
         byte[] hash = new byte[32];
         KeeperCredential credential = new KeeperCredential("credential", hash);
         hash[0] = 1;
-        byte[] returned = credential.getHash();
+        byte[] returned = credential.hash();
         returned[1] = 1;
 
-        assertArrayEquals(new byte[32], credential.getHash());
+        assertArrayEquals(new byte[32], credential.hash());
         assertThrows(IllegalArgumentException.class, () -> new KeeperCredential("credential", new byte[31]));
     }
 

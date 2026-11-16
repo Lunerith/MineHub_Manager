@@ -9,6 +9,7 @@ import java.net.http.HttpResponse;
 import java.net.http.WebSocket;
 import java.net.http.WebSocketHandshakeException;
 import java.nio.ByteBuffer;
+import java.time.Duration;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
@@ -100,17 +101,17 @@ class AdminWebSocketClientTest {
     @Test
     void doesNotRetryUnauthorizedHandshake() {
         HttpClient http = mock(HttpClient.class);
-        WebSocket.Builder builder = mock(WebSocket.Builder.class);
+        WebSocket.Builder builder = mock(WebSocket.Builder.class, RETURNS_SELF);
         HttpResponse<?> response = mock(HttpResponse.class);
         ScheduledExecutorService scheduler = mock(ScheduledExecutorService.class);
         when(response.statusCode()).thenReturn(401);
         when(http.newWebSocketBuilder()).thenReturn(builder);
-        when(builder.header(anyString(), anyString())).thenReturn(builder);
         when(builder.buildAsync(any(URI.class), any(WebSocket.Listener.class)))
             .thenReturn(CompletableFuture.failedFuture(new WebSocketHandshakeException(response)));
         AdminWebSocketClient client = new AdminWebSocketClient(URI.create("ws://localhost/ws/keeper"),
             "key", JsonMapper.builder().build(), http, scheduler);
         client.connect();
+        verify(builder).connectTimeout(Duration.ofSeconds(10));
         verify(scheduler, never()).schedule(any(Runnable.class), anyLong(), any());
         client.close();
     }

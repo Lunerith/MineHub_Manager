@@ -1,5 +1,6 @@
 package com.minehub.minecraftmanager.keeper;
 
+import org.springframework.boot.Banner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
@@ -19,6 +20,8 @@ public class KeeperApplication {
      * @param args 启动参数
      */
     public static void main(String[] args) {
-        SpringApplication.run(KeeperApplication.class, args);
+        SpringApplication application = new SpringApplication(KeeperApplication.class);
+        application.setBannerMode(Banner.Mode.OFF);
+        application.run(args);
     }
 }

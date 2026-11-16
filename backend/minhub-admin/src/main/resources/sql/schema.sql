@@ -1,5 +1,5 @@
 -- Keeper 节点及其当前连接凭据
-CREATE TABLE IF NOT EXISTS keeper (
+CREATE TABLE IF NOT EXISTS SYS_KEEPER (
     id BIGINT PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
     credential_id VARCHAR(64) UNIQUE,

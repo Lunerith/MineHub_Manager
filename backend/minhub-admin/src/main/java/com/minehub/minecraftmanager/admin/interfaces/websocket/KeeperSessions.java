@@ -33,12 +33,13 @@ public class KeeperSessions {
      *
      * @param identity 已认证的 Keeper 身份
      * @param session  WebSocket 会话
+     * @param statusRequestId 待确认的状态请求标识
      */
-    public synchronized boolean register(AuthenticatedKeeper identity, WebSocketSession session) {
+    public synchronized boolean register(AuthenticatedKeeper identity, WebSocketSession session, String statusRequestId) {
         boolean valid = repository.findByCredentialId(identity.credentialId())
             .map(keeper -> keeper.getId().equals(identity.keeperId())).orElse(false);
         if (!valid) return false;
-        Connection old = connections.put(identity.keeperId(), new Connection(identity.credentialId(), session));
+        Connection old = connections.put(identity.keeperId(), new Connection(identity.credentialId(), session, statusRequestId));
         if (old != null && old.session() != session) close(old.session());
         return true;
     }
@@ -52,6 +53,33 @@ public class KeeperSessions {
     public synchronized void remove(AuthenticatedKeeper identity, WebSocketSession session) {
         Connection current = connections.get(identity.keeperId());
         if (current != null && current.session() == session) connections.remove(identity.keeperId());
+    }
+
+    /**
+     * 查询 Keeper 当前连接状态
+     *
+     * @param keeperId Keeper 标识
+     */
+    public synchronized boolean isOnline(Long keeperId) {
+        Connection current = connections.get(keeperId);
+        return current != null && current.session().isOpen();
+    }
+
+    /**
+     * 确认当前会话的状态响应并清除待确认请求
+     *
+     * @param identity Keeper 连接身份
+     * @param session 待检查的会话
+     * @param requestId 响应中的请求标识
+     */
+    public synchronized boolean confirmStatus(AuthenticatedKeeper identity, WebSocketSession session, String requestId) {
+        Connection current = connections.get(identity.keeperId());
+        if (current == null || current.session() != session
+            || requestId == null || !requestId.equals(current.statusRequestId())) {
+            return false;
+        }
+        connections.put(identity.keeperId(), new Connection(current.credentialId(), session, null));
+        return true;
     }
 
     /**
@@ -86,7 +114,8 @@ public class KeeperSessions {
      *
      * @param credentialId 凭证标识
      * @param session      WebSocket 会话
+     * @param statusRequestId 待确认的状态请求标识
      */
-    private record Connection(String credentialId, WebSocketSession session) {
+    private record Connection(String credentialId, WebSocketSession session, String statusRequestId) {
     }
 }

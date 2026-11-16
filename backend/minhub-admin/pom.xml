@@ -33,10 +33,22 @@
 
   <!-- 管理端基础依赖 -->
   <dependencies>
+    <!-- 提供 Admin 和 Keeper 共享的消息信封 -->
+    <dependency>
+      <groupId>com.minehub.minecraftmanager</groupId>
+      <artifactId>minhub-common</artifactId>
+      <version>${project.version}</version>
+    </dependency>
     <!-- 提供 Spring MVC 和 HTTP 服务 -->
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-webmvc</artifactId>
+    </dependency>
+
+    <!-- 提供 Keeper 连接使用的 WebSocket 服务 -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-websocket</artifactId>
     </dependency>
 
     <!-- 校验接口请求和方法参数 -->

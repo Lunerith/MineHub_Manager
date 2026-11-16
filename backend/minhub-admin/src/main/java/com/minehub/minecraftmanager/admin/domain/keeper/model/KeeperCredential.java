@@ -9,11 +9,7 @@ import java.util.Objects;
  * @since 1.0.0
  */
 
-public final class KeeperCredential {
-
-    private final String id;
-
-    private final byte[] hash;
+public record KeeperCredential(String id, byte[] hash) {
 
     /**
      * 创建凭证状态
@@ -33,13 +29,19 @@ public final class KeeperCredential {
         this.hash = hash.clone();
     }
 
-    /** 获取凭证标识 */
-    public String getId() {
+    /**
+     * 获取凭证标识
+     */
+    @Override
+    public String id() {
         return id;
     }
 
-    /** 获取凭证摘要的副本 */
-    public byte[] getHash() {
+    /**
+     * 获取凭证摘要的副本
+     */
+    @Override
+    public byte[] hash() {
         return hash.clone();
     }
 }

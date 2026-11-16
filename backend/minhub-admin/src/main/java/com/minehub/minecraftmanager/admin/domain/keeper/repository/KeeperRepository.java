@@ -22,6 +22,13 @@ public interface KeeperRepository {
     Optional<Keeper> findById(Long id);
 
     /**
+     * 锁定并查询 Keeper, 用于事务中的凭证变更
+     *
+     * @param id Keeper 标识
+     */
+    Optional<Keeper> findByIdForUpdate(Long id);
+
+    /**
      * 根据当前凭证标识查询
      *
      * @param credentialId 凭证标识
@@ -32,9 +39,16 @@ public interface KeeperRepository {
     List<Keeper> findAll();
 
     /**
-     * 保存 Keeper 的完整状态, 包括清除已吊销的凭证
+     * 新增 Keeper
      *
      * @param keeper 待保存的 Keeper
      */
-    void save(Keeper keeper);
+    void insert(Keeper keeper);
+
+    /**
+     * 更新 Keeper 的完整状态, 包括清除已吊销的凭证
+     *
+     * @param keeper 待更新的 Keeper
+     */
+    void update(Keeper keeper);
 }

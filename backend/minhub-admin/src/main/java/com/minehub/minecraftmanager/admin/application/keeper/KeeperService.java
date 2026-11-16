@@ -4,8 +4,11 @@ import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.minehub.minecraftmanager.admin.domain.keeper.model.Keeper;
 import com.minehub.minecraftmanager.admin.domain.keeper.model.KeeperCredential;
 import com.minehub.minecraftmanager.admin.domain.keeper.repository.KeeperRepository;
+import com.minehub.minecraftmanager.admin.infrastructure.keeper.exception.KeeperNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.NonNull;
 import org.springframework.stereotype.Service;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.transaction.annotation.Transactional;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -27,6 +30,7 @@ import java.util.List;
 public class KeeperService {
 
     private final KeeperRepository repository;
+    private final ApplicationEventPublisher eventPublisher;
     private final SecureRandom random = new SecureRandom();
 
     /**
@@ -58,10 +62,12 @@ public class KeeperService {
     @Transactional
     public IssuedKey rotate(Long id) {
         Keeper keeper = repository.findByIdForUpdate(id).orElseThrow(KeeperNotFoundException::new);
+        KeeperCredential previous = keeper.getCredential();
         String credentialId = randomValue(16);
         String secret = randomValue(32);
         keeper.replaceCredential(new KeeperCredential(credentialId, hash(secret)), Instant.now());
         repository.update(keeper);
+        if (previous != null) eventPublisher.publishEvent(new KeeperCredentialInvalidated(id, previous.id()));
         return new IssuedKey(keeper, "mhk_" + credentialId + "." + secret);
     }
 
@@ -74,8 +80,10 @@ public class KeeperService {
     public void revoke(Long id) {
         Keeper keeper = repository.findByIdForUpdate(id).orElseThrow(KeeperNotFoundException::new);
         if (keeper.getCredential() != null) {
+            String credentialId = keeper.getCredential().id();
             keeper.revokeCredential(Instant.now());
             repository.update(keeper);
+            eventPublisher.publishEvent(new KeeperCredentialInvalidated(id, credentialId));
         }
     }
 
@@ -111,7 +119,7 @@ public class KeeperService {
      */
     public record IssuedKey(Keeper keeper, String key) {
         @Override
-        public String toString() {
+        public @NonNull String toString() {
             return "IssuedKey[keeperId=" + keeper.getId() + "]";
         }
     }

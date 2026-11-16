@@ -23,9 +23,8 @@ import java.util.regex.Pattern;
 @RequiredArgsConstructor
 public class KeeperAuthenticationService {
 
-    private static final Pattern KEY_PATTERN = Pattern.compile("mhk_([A-Za-z0-9_-]{22})\\.([A-Za-z0-9_-]{43})");
-
     private final KeeperRepository repository;
+    private static final Pattern KEY_PATTERN = Pattern.compile("mhk_([A-Za-z0-9_-]{22})\\.([A-Za-z0-9_-]{43})");
 
     /**
      * 验证连接密钥并返回 Keeper 和凭证标识
@@ -41,8 +40,7 @@ public class KeeperAuthenticationService {
         Optional<Keeper> keeper = repository.findByCredentialId(matcher.group(1));
         if (keeper.isEmpty() || keeper.get().getCredential() == null) return Optional.empty();
         try {
-            byte[] hash = MessageDigest.getInstance("SHA-256")
-                .digest(matcher.group(2).getBytes(StandardCharsets.UTF_8));
+            byte[] hash = MessageDigest.getInstance("SHA-256").digest(matcher.group(2).getBytes(StandardCharsets.UTF_8));
             if (!MessageDigest.isEqual(hash, keeper.get().getCredential().hash())) return Optional.empty();
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException("SHA-256 不可用", e);
@@ -56,6 +54,5 @@ public class KeeperAuthenticationService {
      * @param keeperId     Keeper 标识
      * @param credentialId 凭证标识
      */
-    public record AuthenticatedKeeper(Long keeperId, String credentialId) {
-    }
+    public record AuthenticatedKeeper(Long keeperId, String credentialId) {}
 }

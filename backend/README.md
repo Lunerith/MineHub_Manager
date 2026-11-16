@@ -33,6 +33,10 @@ Admin 接口层通过 `common.interfaces.http.response.ApiResponse<T>` 按顺序
 
 Admin 的公共配置包含 H2 驱动、MyBatis-Plus 驼峰映射和 Sa-Token 名称。Spring Boot 横幅由启动类关闭；MyBatis-Plus 和 Sa-Token 横幅通过 `application.yml` 关闭。认证策略将在实际业务需求确定后配置。
 
+Keeper 启动后主动连接 Admin 的 `/ws/keeper` WebSocket 端点。默认地址为 `ws://localhost:8083/ws/keeper`，可通过 `MINEHUB_ADMIN_WEBSOCKET_URL` 配置；通过 `MINEHUB_KEEPER_KEY` 提供 Admin 签发的连接密钥。Admin 在握手时验证密钥，同一 Keeper 的新连接替换旧连接，凭证轮换或吊销后关闭使用旧凭证的连接。Keeper 每 20 秒发送 Ping，60 秒未收到 Pong 时断开并退避重连；认证失败或策略关闭时停止重试，需检查密钥和重复连接。连接建立后双方使用 Common 的消息信封交换一次状态请求和响应，Keeper 列表包含当前在线状态。会话状态只存在于单个 Admin 进程内。跨机器部署应使用 `wss://` 和受信任的证书，不要通过未加密的公网连接传输密钥。
+
+Admin 提供 `POST /api/keepers`、`GET /api/keepers`、`POST /api/keepers/{id}/key` 和 `DELETE /api/keepers/{id}/key` 管理 Keeper 和连接密钥。创建与轮换时仅返回一次密钥明文；列表不返回凭证。当前管理接口没有用户鉴权，应限制网络访问。启动时执行 `sql/schema.sql` 初始化不存在的表；该脚本不会升级已有表，后续结构变更需要迁移机制。
+
 Admin 的 Jackson 日期格式化和日志时间默认使用 `Asia/Shanghai`，可通过环境变量 `APP_TIME_ZONE` 指定其他时区；该设置不会修改 JVM 默认时区，也不会为 `LocalDateTime` 等无时区类型附加时区。开发环境将 Admin 应用日志设为 DEBUG；生产环境以 INFO 输出到控制台和数据目录的 `logs/admin.log`，归档单文件上限 10 MB、保留最多 30 天且总大小上限 1 GB。部署时需避免在日志中记录敏感信息。
 
 ## 构建与运行

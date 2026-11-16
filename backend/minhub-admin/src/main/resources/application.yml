@@ -7,6 +7,10 @@ spring:
   datasource:
     # 开发和生产环境共用 H2 驱动
     driver-class-name: org.h2.Driver
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:sql/schema.sql
   jackson:
     # Jackson 日期格式化使用的时区
     time-zone: ${APP_TIME_ZONE:Asia/Shanghai}
@@ -21,6 +25,9 @@ minehub:
 
 # 日志时间使用与 Jackson 相同的时区
 logging:
+  level:
+    # 避免 MyBatis 调试日志记录凭证参数
+    com.minehub.minecraftmanager.admin.infrastructure.keeper.mapper.KeeperMapper: info
   pattern:
     dateformat: "yyyy-MM-dd'T'HH:mm:ss.SSSXXX,${APP_TIME_ZONE:Asia/Shanghai}"
 

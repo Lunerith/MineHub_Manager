@@ -1,4 +1,4 @@
-package com.minehub.minecraftmanager.admin.application.keeper;
+package com.minehub.minecraftmanager.admin.infrastructure.keeper.exception;
 
 /**
  * Keeper 不存在异常

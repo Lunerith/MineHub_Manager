@@ -1,6 +1,7 @@
-package com.minehub.minecraftmanager.admin.infrastructure.keeper;
+package com.minehub.minecraftmanager.admin.infrastructure.keeper.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.minehub.minecraftmanager.admin.infrastructure.keeper.entity.KeeperRow;
 import org.apache.ibatis.annotations.Mapper;
 
 /**

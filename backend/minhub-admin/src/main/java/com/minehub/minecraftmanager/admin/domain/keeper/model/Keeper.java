@@ -16,13 +16,9 @@ import java.util.Objects;
 public class Keeper {
 
     private final Long id;
-
     private final String name;
-
     private KeeperCredential credential;
-
     private final Instant createTime;
-
     private Instant updateTime;
 
     /**
