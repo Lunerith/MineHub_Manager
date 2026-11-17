@@ -15,13 +15,15 @@ Keeper 和 Admin 使用 Spring Boot 4.1.2。Plugins 使用 Paper 1.21.1 API 的�
 
 父 POM 将 Logback 统一覆盖为 1.6.6，以替代 Spring Boot 4.1.2 默认管理的 1.5.38，并让 Keeper 与 Admin 使用相同的修复版本。
 
-Admin 模块将 Jackson BOM 覆盖为 3.2.4，并将 `jackson-annotations` 与其要求的 2.22 对齐，修复其 Web 依赖引入的 `jackson-databind` 漏洞，并将测试依赖引入的 `json-smart` 覆盖为 2.6.1，修复 CVE-2026-113602；Keeper 和 Plugins 不受这些模块级覆盖影响。
+Admin 和 Keeper 将 Jackson BOM 覆盖为 3.2.4，并将 `jackson-annotations` 与其要求的 2.22 对齐，修复 `jackson-databind` 漏洞；两个模块将测试依赖引入的 `json-smart` 覆盖为 2.6.1，修复 CVE-2026-113602，同时将其传递引入的 ASM 更新为 9.11.1。
+
+Admin 将 H2 覆盖为 2.5.252，修复连接 URL 注入和反序列化过滤问题。升级已有文件数据库前应先备份，并在副本上验证兼容性。
 
 Admin 的基础依赖包括 Lombok、MyBatis-Plus 3.5.18、H2、Validation、Sa-Token 1.46.0 和 WebMVC 测试组件。H2 Console 未启用。Sa-Token 尚未配置登录接口和鉴权规则，默认内存登录状态在重启后丢失。数据库结构迁移方案将在数据模型确定后配置。
 
-Admin 测试依赖排除存在 CVE-2026-110974 的 `android-json`，使用 `org.json:json` 20260814 作为 JSONAssert 的替代实现。
+Admin 和 Keeper 的测试依赖排除存在 CVE-2026-110974 的 `android-json`，使用 `org.json:json` 20260814 作为 JSONAssert 的替代实现。
 
-Plugins 模块将 Paper API 间接引入的 `plexus-utils` 覆盖为 4.0.3，并将 ASM、ASM Commons 和 ASM Tree 统一覆盖为 9.11.1。这些依赖属于 `provided` 编译依赖，不会打入 MineHub 插件 JAR；Paper 服务端自身提供的库需要由服务端发行方维护。
+Plugins 模块将 Paper API 间接引入的 Guava 覆盖为 33.8.0-jre，以修复 CVE-2026-118042；将 `plexus-utils` 覆盖为 4.0.3，并将 ASM、ASM Commons 和 ASM Tree 统一覆盖为 9.11.1。这些依赖属于 `provided` 编译依赖，不会打入 MineHub 插件 JAR；Paper 服务端自身提供的库需要由服务端发行方维护。
 
 Keeper 和 Admin 分别通过各自的 `src/main/resources/application.yml` 配置应用。Keeper 关闭 Web 服务并保持进程运行；Admin 默认监听 8083 端口。
 

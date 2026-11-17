@@ -1,8 +1,8 @@
-package com.minehub.minecraftmanager.admin.common.interfaces.handler;
+package com.minehub.minecraftmanager.admin.common.Infrastructure.handler;
 
-import com.minehub.minecraftmanager.admin.common.interfaces.exception.BusinessException;
-import com.minehub.minecraftmanager.admin.common.interfaces.results.Result;
-import com.minehub.minecraftmanager.admin.common.interfaces.results.ResultCode;
+import com.minehub.minecraftmanager.admin.common.Infrastructure.exception.BusinessException;
+import com.minehub.minecraftmanager.admin.common.Infrastructure.results.Result;
+import com.minehub.minecraftmanager.admin.common.Infrastructure.results.ResultCode;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;

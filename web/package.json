@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@minehub/ui": "workspace:*",
+    "@stomp/stompjs": "^7.5.0",
     "lucide": "1.67.0",
     "pinia": "^4.1.0",
     "pinia-plugin-persistedstate": "^4.7.1",

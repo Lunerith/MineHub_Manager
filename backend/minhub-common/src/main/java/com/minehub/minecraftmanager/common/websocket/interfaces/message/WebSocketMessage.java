@@ -9,6 +9,7 @@ import com.minehub.minecraftmanager.common.websocket.interfaces.enums.WebSocketT
  * @author 超超热爱生活
  * @since 1.0.0
  *
+ * @param version       协议版本
  * @param requestId     请求 ID
  * @param type          消息类型
  * @param module        业务模块
@@ -17,8 +18,9 @@ import com.minehub.minecraftmanager.common.websocket.interfaces.enums.WebSocketT
  * @param timestamp     时间戳
  */
 
-@JsonPropertyOrder({"requestId", "type", "module", "action", "payload", "timestamp"})
+@JsonPropertyOrder({"version", "requestId", "type", "module", "action", "payload", "timestamp"})
 public record WebSocketMessage<T>(
+    int version,
     String requestId,
     WebSocketTypeEnum type,
     String module,
@@ -26,6 +28,8 @@ public record WebSocketMessage<T>(
     T payload,
     long timestamp
 ) {
+
+    public static final int CURRENT_VERSION = 1;
 
     /**
      * 创建带当前时间戳的消息
@@ -37,7 +41,7 @@ public record WebSocketMessage<T>(
      * @param payload   数据载体
      */
     private WebSocketMessage(String requestId, WebSocketTypeEnum type, String module, String action, T payload) {
-        this(requestId, type, module, action, payload, System.currentTimeMillis());
+        this(CURRENT_VERSION, requestId, type, module, action, payload, System.currentTimeMillis());
     }
 
     /**

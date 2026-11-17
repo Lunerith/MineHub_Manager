@@ -23,6 +23,13 @@
   <!-- 覆盖 Paper API 传递引入的漏洞依赖 -->
   <dependencyManagement>
     <dependencies>
+      <!-- 修复 Guava 集合的哈希洪泛漏洞 -->
+      <dependency>
+        <groupId>com.google.guava</groupId>
+        <artifactId>guava</artifactId>
+        <version>33.8.0-jre</version>
+      </dependency>
+
       <!-- 覆盖存在安全问题的 Plexus 工具库 -->
       <dependency>
         <groupId>org.codehaus.plexus</groupId>

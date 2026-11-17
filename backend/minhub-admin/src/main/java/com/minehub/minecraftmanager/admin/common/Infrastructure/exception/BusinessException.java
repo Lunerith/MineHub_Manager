@@ -1,6 +1,6 @@
-package com.minehub.minecraftmanager.admin.common.interfaces.exception;
+package com.minehub.minecraftmanager.admin.common.Infrastructure.exception;
 
-import com.minehub.minecraftmanager.admin.common.interfaces.results.ResultCode;
+import com.minehub.minecraftmanager.admin.common.Infrastructure.results.ResultCode;
 import lombok.Getter;
 
 /**

@@ -1,4 +1,4 @@
-package com.minehub.minecraftmanager.admin.common.interfaces.handler;
+package com.minehub.minecraftmanager.admin.common.Infrastructure.handler;
 
 import com.baomidou.mybatisplus.core.handlers.MetaObjectHandler;
 import org.apache.ibatis.reflection.MetaObject;

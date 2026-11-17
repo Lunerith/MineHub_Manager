@@ -8,7 +8,7 @@ export default defineConfig({
   plugins: [vue()],
   server: {
     proxy: {
-      '/ws/client': { target: 'http://localhost:8083', ws: true }
+      '/ws/web': { target: 'http://localhost:8083', ws: true }
     }
   },
   resolve: {
