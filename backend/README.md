@@ -27,6 +27,8 @@ Plugins 模块将 Paper API 间接引入的 Guava 覆盖为 33.8.0-jre，以修�
 
 Keeper 和 Admin 分别通过各自的 `src/main/resources/application.yml` 配置应用。Keeper 关闭 Web 服务并保持进程运行；Admin 默认监听 8083 端口。
 
+Keeper 和 Admin 都通过 `MINEHUB_DATA_DIR` 配置数据目录，默认是启动工作目录下的 `data`。开发环境从仓库根目录启动两个进程时，它们共同使用仓库根目录的 `data`，测试服务端位于 `data/server`。Keeper 校验实例工作目录必须存在且位于数据目录内；部署时应为两个进程配置同一个绝对路径。
+
 Admin 默认使用 `dev` 配置，H2 数据库保存在内存中，进程结束后数据丢失。生产环境使用 `prod` 配置，数据库保存在数据目录的 `minehub.mv.db`，目录不存在时由 H2 创建。`minehub.data-dir` 默认是启动工作目录下的 `data/`，可通过环境变量 `MINEHUB_DATA_DIR` 指定其他目录，建议部署时使用绝对路径并确保可写。默认配置下请从部署根目录启动；只有仓库根目录的 `data/` 被 Git 忽略，自定义目录需自行确保不被提交。
 
 Admin 持久化对象可继承 `common.infrastructure.persistence.BaseEntity`，使用雪花算法生成 `Long` 主键，创建和更新时间使用 `Instant` 并由 MyBatis-Plus 自动填充。对应数据库列使用 `BIGINT` 和 `TIMESTAMP WITH TIME ZONE`；面向前端的接口应将 ID 转为字符串，避免 JavaScript 整数精度丢失；可在接口 DTO 映射时显式使用 `common.interfaces.utils.IdConverter` 转换，工具不会自动处理响应。更新填充需要传入继承该基类的实体，纯条件更新不自动填充审计时间。多节点部署时需确保 ID 生成节点标识不冲突并考虑时钟回拨。
@@ -47,12 +49,12 @@ Admin 的 Jackson 日期格式化和日志时间默认使用 `Asia/Shanghai`，�
 
 ## 构建与运行
 
-在 `backend/` 目录执行：
+在仓库根目录执行，确保两个进程的默认数据目录一致：
 
 ```powershell
-mvn package
-java -jar minhub-keeper/target/minhub-keeper-0.1.0-SNAPSHOT.jar
-java -jar minhub-admin/target/minhub-admin-0.1.0-SNAPSHOT.jar
+mvn -f backend/pom.xml package
+java -jar backend/minhub-keeper/target/minhub-keeper-0.1.0-SNAPSHOT.jar
+java -jar backend/minhub-admin/target/minhub-admin-0.1.0-SNAPSHOT.jar
 ```
 
 生产环境在部署根目录启动 Admin，并在启动进程前通过部署环境或服务管理器设置 `DB_USERNAME` 和 `DB_PASSWORD`。这两个变量分别提供 H2 用户名和密码，不应提交到仓库或写入日志。生产配置会在数据源初始化前校验最终生效的用户名和密码，缺失、空白或未解析时拒绝启动。首次创建数据库时使用这组凭据；已有数据库需先备份并修改库内账号凭据，再更新环境变量，单独改环境变量不会修改已有账号密码。随后显式选择生产配置：
@@ -63,4 +65,6 @@ java -jar <Admin-JAR路径> --spring.profiles.active=prod
 
 两个 `java -jar` 命令需要在不同终端分别运行。将 Plugins 的 JAR 放入目标 Paper 服务端的 `plugins/` 目录，由 Paper 启动时加载。仅构建一个模块可执行 `mvn -pl minhub-keeper package`，将 `minhub-keeper` 换成 `minhub-plugins` 或 `minhub-admin` 即可。也可以直接进入对应模块目录执行 `mvn package`。
 
-在 IntelliJ IDEA 中打开 `backend/pom.xml` 并作为 Maven 项目导入，即可看到四个模块。Keeper 和 Admin 可以通过各自的 `Application` 类运行；Plugins 应在 Paper 服务端中验证。
+Plugins 的 Paper API 从 `papermc` 官方仓库获取。如果 Maven 的镜像将所有仓库重定向到不包含 Paper API 的仓库，可在 Maven `settings.xml` 中将该镜像的 `mirrorOf` 改为 `*,!papermc`，保留其他镜像设置，再使用 `mvn -U package` 重试。
+
+在 IntelliJ IDEA 中打开 `backend/pom.xml` 并作为 Maven 项目导入，即可看到四个模块。Keeper 和 Admin 可以通过各自的 `Application` 类运行，运行配置的工作目录都应设为仓库根目录；Plugins 应在 Paper 服务端中验证。
