@@ -1,9 +1,16 @@
 package com.minehub.minecraftmanager.admin.common.Infrastructure.config;
 
+import com.minehub.minecraftmanager.common.websocket.KeeperDestinations;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.messaging.simp.config.MessageBrokerRegistry;
+import org.springframework.messaging.Message;
+import org.springframework.messaging.MessageChannel;
+import org.springframework.messaging.simp.SimpMessageHeaderAccessor;
+import org.springframework.messaging.simp.SimpMessageType;
+import org.springframework.messaging.simp.config.ChannelRegistration;
+import org.springframework.messaging.support.ChannelInterceptor;
 import org.springframework.scheduling.TaskScheduler;
 import org.springframework.web.socket.config.annotation.EnableWebSocketMessageBroker;
 import org.springframework.web.socket.config.annotation.StompEndpointRegistry;
@@ -50,9 +57,35 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
     @Override
     public void configureMessageBroker(MessageBrokerRegistry registry) {
         registry.setApplicationDestinationPrefixes("/app");
+        registry.setPreservePublishOrder(true);
         registry.enableSimpleBroker("/topic", "/queue")
             .setTaskScheduler(messageBrokerTaskScheduler)
             .setHeartbeatValue(new long[] {10000, 10000});
     }
 
+    /**
+     * 保留 Keeper 操作主题供 Admin 服务端发布
+     *
+     * @param registration 客户端消息通道
+     */
+    @Override
+    public void configureClientInboundChannel(ChannelRegistration registration) {
+        registration.interceptors(new ChannelInterceptor() {
+            /**
+             * 拒绝客户端直接发布 Keeper 操作
+             *
+             * @param message 客户端消息
+             * @param channel 客户端消息通道
+             */
+            @Override
+            public Message<?> preSend(Message<?> message, MessageChannel channel) {
+                var headers = message.getHeaders();
+                if (SimpMessageHeaderAccessor.getMessageType(headers) == SimpMessageType.MESSAGE
+                    && KeeperDestinations.COMMANDS.equals(SimpMessageHeaderAccessor.getDestination(headers))) {
+                    return null;
+                }
+                return message;
+            }
+        });
+    }
 }
