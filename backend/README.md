@@ -37,13 +37,15 @@ Admin 接口层通过 `common.interfaces.http.response.ApiResponse<T>` 按顺序
 
 Admin 的公共配置包含 H2 驱动、MyBatis-Plus 驼峰映射和 Sa-Token 名称。Spring Boot 横幅由启动类关闭；MyBatis-Plus 和 Sa-Token 横幅通过 `application.yml` 关闭。认证策略将在实际业务需求确定后配置。
 
-Keeper 启动后主动连接 Admin 的 `/ws/keeper` WebSocket 端点。默认地址为 `ws://localhost:8083/ws/keeper`，可通过 `MINEHUB_ADMIN_WEBSOCKET_URL` 配置；通过 `MINEHUB_KEEPER_KEY` 提供 Admin 签发的连接密钥。Admin 在握手时验证密钥，同一 Keeper 的新连接替换旧连接，凭证轮换或吊销后关闭使用旧凭证的连接。Keeper 每 20 秒发送 Ping，60 秒未收到 Pong 时断开并退避重连；认证失败或策略关闭时停止重试，需检查密钥和重复连接。连接建立后双方使用 Common 的消息信封交换一次状态请求和响应，Keeper 列表包含当前在线状态。会话状态只存在于单个 Admin 进程内。跨机器部署应使用 `wss://` 和受信任的证书，不要通过未加密的公网连接传输密钥。
+Keeper 启动后主动连接 Admin 的 STOMP 端点 `/ws/keeper`，默认地址为 `ws://localhost:8083/ws/keeper`，可通过 `MINEHUB_ADMIN_WEBSOCKET_URL` 配置。双方配置了 10 秒心跳，Keeper 在连接失败后等待 5 秒重试。前端 STOMP 端点为 `/ws/web`，现有连通性测试使用 `/app/ping` 和 `/topic/pong`。
 
-前端通过同源 `/ws/client` 连接 Admin, 开发服务器将该路径代理到本机 8083 端口。连接使用与 Keeper 相同的消息信封; 目前支持 `REQUEST` 的 `system:ping` 操作, 返回包含 `status: "ok"` 的 `RESPONSE`; 未支持的操作返回 `UNSUPPORTED_ACTION`。非法请求会关闭连接。此端点目前没有用户鉴权, 应与现有管理接口一样限制网络访问; 生产部署需将 `/ws/client` 的 WebSocket 升级请求反向代理到 Admin。
+当前部署模型为同机单 Admin、单 Keeper。Keeper 订阅 `/topic/keeper`，该主题仅允许 Admin 服务端发布，STOMP 客户端不能直接向它发送消息。Keeper 接受当前版本的 `instance` 请求，`start` 需要实例 ID 和启动配置，`stop` 和 `restart` 只读取实例 ID。三个操作由独立队列按提交顺序执行，重启复用运行中进程的启动配置，结果目前记录在 Keeper 日志中。
 
-前端也可以发送 `keeper:status` 请求, `payload` 使用字符串 `keeperId` 指定目标。Admin 校验目标后通过 Keeper 连接查询, 响应的 `payload.status` 是 Keeper 返回的进程状态; 当前 Keeper 固定返回 `running`, 不代表 Minecraft 实例状态。失败时响应 `payload` 包含 `code` 和 `message`, 错误码包括 `INVALID_KEEPER_ID`、`KEEPER_NOT_FOUND`、`KEEPER_UNAVAILABLE` 和 `KEEPER_TIMEOUT`。Admin 等待 Keeper 最长 8 秒, 不会透传任意操作。
+Keeper 默认使用自身的 Java 运行时，可通过 `MINEHUB_INSTANCE_JAVA_PATH` 指定允许的 Java 可执行文件。启动请求可以省略 `javaPath`，提供时必须与 Keeper 允许的真实路径一致。`jvmArguments` 传空数组或仅指定一种允许的垃圾回收器（G1、Serial、Parallel、ZGC）。Keeper 在启动前检查真实工作目录和 JAR，重启在关服前预检配置，在重新启动前再校验一次。
 
-Admin 提供 `POST /api/keepers`、`GET /api/keepers`、`POST /api/keepers/{id}/key` 和 `DELETE /api/keepers/{id}/key` 管理 Keeper 和连接密钥。创建与轮换时仅返回一次密钥明文；列表不返回凭证。当前管理接口没有用户鉴权，应限制网络访问。启动时执行 `sql/schema.sql` 初始化不存在的表；该脚本不会升级已有表，后续结构变更需要迁移机制。
+发送关服命令和等待退出共享 60 秒时限。超时后保留仍运行的进程记录，不强制关服，也不继续重启。Keeper 在实例目录创建 `.minehub-instance-in-use`，确认子进程退出后移除。Keeper 正常关闭时取消尚未开始的操作，并在同一关服时限内尝试安全停止已启动的进程。异常退出可能留下占用标记，重新启动 Keeper 后须先确认该目录对应的旧 Minecraft 进程已经退出，再手动清理标记。
+
+Admin 当前尚无实例配置持久化、实例操作入口或结果回传接口。STOMP 端点尚无认证，应限制在本机使用。启动时执行 `sql/schema.sql` 初始化不存在的表，该脚本不会升级已有表。
 
 Admin 的 Jackson 日期格式化和日志时间默认使用 `Asia/Shanghai`，可通过环境变量 `APP_TIME_ZONE` 指定其他时区；该设置不会修改 JVM 默认时区，也不会为 `LocalDateTime` 等无时区类型附加时区。开发环境将 Admin 应用日志设为 DEBUG；生产环境以 INFO 输出到控制台和数据目录的 `logs/admin.log`，归档单文件上限 10 MB、保留最多 30 天且总大小上限 1 GB。部署时需避免在日志中记录敏感信息。
 
