@@ -1,6 +1,7 @@
-package com.minehub.minecraftmanager.keeper.instance.infrastructure.converter;
+package com.minehub.minecraftmanager.keeper.instance.infrastructure.adapter;
 
 import com.minehub.minecraftmanager.common.process.ProcessSpec;
+import com.minehub.minecraftmanager.keeper.instance.infrastructure.dto.InstanceRequestDTO;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -10,8 +11,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
-
-import com.minehub.minecraftmanager.keeper.instance.infrastructure.dto.InstanceStartDTO;
+import java.util.Set;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -23,17 +24,40 @@ import org.springframework.stereotype.Component;
  */
 
 @Component
-public class InstanceStartDTOConverter {
+public class InstanceRequestAdapter {
+
+    private static final Set<String> ALLOWED_JVM_ARGUMENTS = Set.of(
+        "-XX:+UseG1GC",
+        "-XX:+UseSerialGC",
+        "-XX:+UseParallelGC",
+        "-XX:+UseZGC"
+    );
 
     private final Path dataDirectory;
+    private final Path javaExecutable;
 
     /**
-     * 创建实例启动参数转换器
+     * 使用当前 Java 运行时创建实例请求适配器
      *
-     * @param dataDirectory 后端数据目录
+     * @param dataDirectory Keeper 允许访问的实例数据目录
      */
-    public InstanceStartDTOConverter(@Value("${minehub.data-dir}") String dataDirectory) {
+    public InstanceRequestAdapter(String dataDirectory) {
+        this(dataDirectory, "");
+    }
+
+    /**
+     * 创建实例请求适配器并指定 Keeper 允许使用的 Java
+     *
+     * @param dataDirectory Keeper 允许访问的实例数据目录
+     * @param javaExecutable Keeper 配置的 Java 可执行文件路径
+     */
+    @Autowired
+    public InstanceRequestAdapter(
+        @Value("${minehub.data-dir}") String dataDirectory,
+        @Value("${minehub.instance.java-path:}") String javaExecutable
+    ) {
         this.dataDirectory = Path.of(dataDirectory).toAbsolutePath().normalize();
+        this.javaExecutable = javaExecutable.isBlank() ? currentJavaExecutable() : Path.of(javaExecutable).toAbsolutePath().normalize();
     }
 
     /**
@@ -43,20 +67,20 @@ public class InstanceStartDTOConverter {
      * @return 通用进程启动配置
      * @throws IOException 路径不存在或无法访问
      */
-    public ProcessSpec convert(InstanceStartDTO dto) throws IOException {
+    public ProcessSpec convert(InstanceRequestDTO dto) throws IOException {
         Objects.requireNonNull(dto, "dto");
+        validateMemory(dto.minMemoryMb(), dto.maxMemoryMb());
+        List<String> jvmArguments = validateJvmArguments(dto.jvmArguments());
         Path javaPath = resolveJavaPath(dto.javaPath());
         Path workingDirectory = resolveWorkingDirectory(dto.workingDirectory());
-        String serverJar = validateServerJar(workingDirectory, dto.serverJar());
-        List<String> jvmArguments = validateJvmArguments(dto.jvmArguments());
-        validateMemory(dto.minMemoryMb(), dto.maxMemoryMb());
+        Path serverJar = resolveServerJar(workingDirectory, dto.serverJar());
         List<String> command = new ArrayList<>();
         command.add(javaPath.toString());
         command.add("-Xms" + dto.minMemoryMb() + "M");
         command.add("-Xmx" + dto.maxMemoryMb() + "M");
         command.addAll(jvmArguments);
         command.add("-jar");
-        command.add(serverJar);
+        command.add(serverJar.toString());
         return new ProcessSpec(
             command,
             workingDirectory,
@@ -66,18 +90,27 @@ public class InstanceStartDTOConverter {
     }
 
     /**
-     * 校验 Java 可执行文件路径
+     * 解析 Keeper 允许使用的 Java 并校验请求中的可选路径
      *
-     * @param value Java 可执行文件路径
+     * @param value 请求指定的 Java 可执行文件路径
      * @return 规范化后的 Java 可执行文件路径
      * @throws IOException 路径不存在或无法访问
      */
     private Path resolveJavaPath(String value) throws IOException {
-        if (value == null || value.isBlank()) throw new IllegalArgumentException("Java 路径不能为空");
-        Path javaPath = Path.of(value).toRealPath();
-        if (!Files.isRegularFile(javaPath)) throw new IllegalArgumentException("Java 路径必须指向文件");
-        if (!Files.isExecutable(javaPath)) throw new IllegalArgumentException("Java 文件不可执行");
+        Path javaPath = javaExecutable.toRealPath();
+        if (!Files.isRegularFile(javaPath) || !Files.isExecutable(javaPath)) {
+            throw new IOException("Keeper 配置的 Java 路径不可执行");
+        }
+        if (value != null && !value.isBlank() && !javaPath.equals(Path.of(value).toRealPath())) {
+            throw new IllegalArgumentException("请求指定的 Java 与 Keeper 配置不一致");
+        }
         return javaPath;
+    }
+
+    /** 获取 Keeper 当前 Java 的可执行文件路径 */
+    private static Path currentJavaExecutable() {
+        boolean windows = System.getProperty("os.name").startsWith("Windows");
+        return Path.of(System.getProperty("java.home"), "bin", windows ? "java.exe" : "java");
     }
 
     /**
@@ -102,23 +135,23 @@ public class InstanceStartDTOConverter {
      *
      * @param workingDirectory 实例工作目录
      * @param value 服务端核心文件名称
-     * @return 已校验的核心文件名称
+     * @return 已校验的核心文件真实路径
      * @throws IOException 路径不存在或无法访问
      */
-    private String validateServerJar(Path workingDirectory, String value) throws IOException {
+    private Path resolveServerJar(Path workingDirectory, String value) throws IOException {
         if (value == null || value.isBlank()) throw new IllegalArgumentException("服务端核心文件名称不能为空");
         Path name = Path.of(value);
         if (name.isAbsolute()
             || name.getNameCount() != 1
             || !name.getFileName().toString().equals(value)
-            || value.equals(".")
-            || value.equals("..")) {
+            || ".".equals(value)
+            || "..".equals(value)) {
             throw new IllegalArgumentException("服务端核心必须是工作目录下的文件名");
         }
         if (!value.toLowerCase(Locale.ROOT).endsWith(".jar")) throw new IllegalArgumentException("服务端核心文件必须是 JAR 文件");
         Path serverJar = workingDirectory.resolve(name).toRealPath();
         if (!serverJar.startsWith(workingDirectory) || !Files.isRegularFile(serverJar)) throw new IllegalArgumentException("服务端核心文件不在实例工作目录内");
-        return value;
+        return serverJar;
     }
 
     /**
@@ -129,12 +162,13 @@ public class InstanceStartDTOConverter {
      */
     private List<String> validateJvmArguments(List<String> arguments) {
         Objects.requireNonNull(arguments, "jvmArguments");
-        List<String> result = List.copyOf(arguments);
-        for (String argument : result) {
-            if (argument.isBlank()) throw new IllegalArgumentException("虚拟机参数不能为空");
-            if (argument.startsWith("-Xms") || argument.startsWith("-Xmx")) throw new IllegalArgumentException("内存由 minMemoryMb 和 maxMemoryMb 统一配置, 不能重复设置 -Xms 或 -Xmx");
+        if (arguments.size() > 1) throw new IllegalArgumentException("只能指定一种垃圾回收器");
+        for (String argument : arguments) {
+            if (argument == null || !ALLOWED_JVM_ARGUMENTS.contains(argument)) {
+                throw new IllegalArgumentException("仅允许指定 Keeper 支持的垃圾回收器参数");
+            }
         }
-        return result;
+        return List.copyOf(arguments);
     }
 
     /**

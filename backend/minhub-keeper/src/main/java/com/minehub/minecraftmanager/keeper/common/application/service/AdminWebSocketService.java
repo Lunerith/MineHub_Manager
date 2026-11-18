@@ -1,5 +1,7 @@
 package com.minehub.minecraftmanager.keeper.common.application.service;
 
+import com.minehub.minecraftmanager.common.websocket.KeeperDestinations;
+import com.minehub.minecraftmanager.keeper.common.infrastructure.handler.AdminMessageHandler;
 import jakarta.annotation.PreDestroy;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.NonNull;
@@ -7,6 +9,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
+import org.springframework.messaging.converter.JacksonJsonMessageConverter;
 import org.springframework.messaging.simp.stomp.StompHeaders;
 import org.springframework.messaging.simp.stomp.StompSession;
 import org.springframework.messaging.simp.stomp.StompSessionHandlerAdapter;
@@ -33,6 +36,7 @@ public class AdminWebSocketService {
     private final String adminUrl;
     private final TaskScheduler taskScheduler;
     private final WebSocketStompClient stompClient;
+    private final AdminMessageHandler adminMessageHandler;
 
     private boolean stopped;
     private boolean connecting;
@@ -50,11 +54,18 @@ public class AdminWebSocketService {
      *
      * @param adminUrl Admin WebSocket 地址
      * @param taskScheduler Keeper 任务调度器
+     * @param adminMessageHandler Admin 消息处理器
      */
-    public AdminWebSocketService(@Value("${minehub.admin.websocket-url}") String adminUrl, @Qualifier("keeperTaskScheduler") TaskScheduler taskScheduler) {
+    public AdminWebSocketService(
+        @Value("${minehub.admin.websocket-url}") String adminUrl,
+        @Qualifier("keeperTaskScheduler") TaskScheduler taskScheduler,
+        AdminMessageHandler adminMessageHandler
+    ) {
         this.adminUrl = adminUrl;
         this.taskScheduler = taskScheduler;
+        this.adminMessageHandler = adminMessageHandler;
         this.stompClient = new WebSocketStompClient(new StandardWebSocketClient());
+        this.stompClient.setMessageConverter(new JacksonJsonMessageConverter());
         this.stompClient.setTaskScheduler(taskScheduler);
         this.stompClient.setDefaultHeartbeat(new long[] {
             HEARTBEAT_INTERVAL_MILLIS,
@@ -96,7 +107,7 @@ public class AdminWebSocketService {
         connectionFuture = null;
         currentSession = null;
         connectionGeneration++;
-        log.warn("Admin WebSocket 连接失败, {} 毫秒后重试", RECONNECT_DELAY_MILLIS, error);
+        log.warn("Admin WebSocket 会话失败, {} 毫秒后重试", RECONNECT_DELAY_MILLIS, error);
         scheduleReconnect();
     }
 
@@ -158,17 +169,23 @@ public class AdminWebSocketService {
          */
         @Override
         public void afterConnected(@NonNull StompSession session, @NonNull StompHeaders headers) {
-            synchronized (AdminWebSocketService.this) {
-                if (stopped || generation != connectionGeneration) {
-                    session.disconnect();
-                    return;
+            try {
+                synchronized (AdminWebSocketService.this) {
+                    if (stopped || generation != connectionGeneration) {
+                        session.disconnect();
+                        return;
+                    }
+                    session.subscribe(KeeperDestinations.COMMANDS, adminMessageHandler);
+                    if (generation != connectionGeneration) return;
+                    connecting = false;
+                    connectionFuture = null;
+                    currentSession = session;
                 }
-                connecting = false;
-                connectionFuture = null;
-                currentSession = session;
+                log.info("已连接 Admin WebSocket 并发送订阅");
+            } catch (RuntimeException error) {
+                handleConnectionFailure(generation, error);
+                if (session.isConnected()) session.disconnect();
             }
-            log.info("已连接 Admin WebSocket");
-            // 后续需要的 Keeper 消息订阅在这里建立
         }
 
         /**
@@ -179,15 +196,7 @@ public class AdminWebSocketService {
          */
         @Override
         public void handleTransportError(@NonNull StompSession session, @NonNull Throwable exception) {
-            synchronized (AdminWebSocketService.this) {
-                if (stopped || generation != connectionGeneration) return;
-                connecting = false;
-                connectionFuture = null;
-                currentSession = null;
-                connectionGeneration++;
-                log.warn("Admin WebSocket 连接中断, {} 毫秒后重试", RECONNECT_DELAY_MILLIS, exception);
-                scheduleReconnect();
-            }
+            handleConnectionFailure(generation, exception);
         }
     }
 }

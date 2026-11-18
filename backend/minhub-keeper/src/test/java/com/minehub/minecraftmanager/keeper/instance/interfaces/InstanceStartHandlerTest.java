@@ -1,17 +1,22 @@
 package com.minehub.minecraftmanager.keeper.instance.interfaces;
 
 import com.minehub.minecraftmanager.common.process.ProcessSpec;
+import com.minehub.minecraftmanager.common.websocket.WebSocketMessage;
 import com.minehub.minecraftmanager.keeper.instance.application.InstanceProcessService;
-import com.minehub.minecraftmanager.keeper.instance.infrastructure.converter.InstanceStartDTOConverter;
-import com.minehub.minecraftmanager.keeper.instance.infrastructure.dto.InstanceStartDTO;
+import com.minehub.minecraftmanager.keeper.instance.application.InstanceProcessService.LaunchConfiguration;
+import com.minehub.minecraftmanager.keeper.instance.infrastructure.adapter.InstanceRequestAdapter;
+import com.minehub.minecraftmanager.keeper.instance.infrastructure.dto.InstanceRequestDTO;
+import com.minehub.minecraftmanager.keeper.instance.infrastructure.handler.InstanceMessageHandler;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.List;
-
-import com.minehub.minecraftmanager.keeper.instance.infrastructure.handler.InstanceStartHandler;
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.mockito.ArgumentCaptor;
+import tools.jackson.databind.json.JsonMapper;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -28,28 +33,80 @@ class InstanceStartHandlerTest {
     @Test
     void convertsAndStarts(@TempDir Path root) throws Exception {
         Path instance = Files.createDirectory(root.resolve("instance"));
-        Files.createFile(instance.resolve("server.jar"));
+        Path jar = Files.createFile(instance.resolve("server.jar"));
         InstanceProcessService service = mock(InstanceProcessService.class);
-        InstanceStartHandler handler = new InstanceStartHandler(new InstanceStartDTOConverter(root.toString()), service);
-        handler.start("one", dto("instance", 512, 1024, List.of("-Dexample=true"), "server.jar"));
-        ArgumentCaptor<ProcessSpec> spec = ArgumentCaptor.forClass(ProcessSpec.class);
-        verify(service).start(eq("one"), spec.capture());
-        assertEquals(instance.toRealPath(), spec.getValue().workingDirectory());
-        assertEquals(List.of(javaPath().toRealPath().toString(), "-Xms512M", "-Xmx1024M", "-Dexample=true", "-jar", "server.jar"), spec.getValue().command());
+        when(service.start(eq("one"), any(LaunchConfiguration.class))).thenReturn(CompletableFuture.completedFuture(null));
+        InstanceMessageHandler handler = handler(root, service);
+        handler.handle(WebSocketMessage.request("test", "instance", "start", Map.of(
+            "instanceId", "one", "jvmArguments", List.of("-XX:+UseG1GC"), "workingDirectory", "instance",
+            "minMemoryMb", 512, "maxMemoryMb", 1024, "serverJar", "server.jar")));
+
+        var configuration = ArgumentCaptor.forClass(LaunchConfiguration.class);
+        verify(service).start(eq("one"), configuration.capture());
+        ProcessSpec spec = configuration.getValue().prepare();
+        assertEquals(instance.toRealPath(), spec.workingDirectory());
+        assertEquals(List.of(javaPath().toRealPath().toString(), "-Xms512M", "-Xmx1024M",
+            "-XX:+UseG1GC", "-jar", jar.toRealPath().toString()), spec.command());
     }
 
-    /** 验证非法配置不会交给进程服务 */
+    /** 验证每次准备进程配置时都拒绝无效参数及未授权的 Java */
     @Test
     void rejectsInvalidConfig(@TempDir Path root, @TempDir Path outside) throws Exception {
         Path instance = Files.createDirectory(root.resolve("instance"));
         Files.createFile(instance.resolve("server.jar"));
+        Path java = javaPath().toRealPath();
+        Path otherJava = Files.copy(java, outside.resolve(java.getFileName()), StandardCopyOption.COPY_ATTRIBUTES);
+        assertTrue(Files.isExecutable(otherJava));
+        InstanceRequestAdapter adapter = new InstanceRequestAdapter(root.toString());
+        for (InstanceRequestDTO request : List.of(
+            dto(outside.toString(), 512, 1024, List.of(), "server.jar"),
+            dto("instance", 1024, 512, List.of(), "server.jar"),
+            dto("instance", 512, 1024, List.of("-Xmx2G"), "server.jar"),
+            dto("instance", 512, 1024, List.of("-Dexample=true"), "server.jar"),
+            dto("instance", 512, 1024, List.of(), "../server.jar"),
+            new InstanceRequestDTO("one", otherJava.toString(), List.of(), "instance", 512, 1024, "server.jar")
+        )) {
+            assertThrows(IllegalArgumentException.class, () -> adapter.convert(request));
+        }
+    }
+
+    /** 验证停止和重启只使用实例 ID */
+    @Test
+    void routesStopAndRestart(@TempDir Path root) {
         InstanceProcessService service = mock(InstanceProcessService.class);
-        InstanceStartHandler handler = new InstanceStartHandler(new InstanceStartDTOConverter(root.toString()), service);
-        assertThrows(IllegalArgumentException.class, () -> handler.start("one", dto(outside.toString(), 512, 1024, List.of(), "server.jar")));
-        assertThrows(IllegalArgumentException.class, () -> handler.start("one", dto("instance", 1024, 512, List.of(), "server.jar")));
-        assertThrows(IllegalArgumentException.class, () -> handler.start("one", dto("instance", 512, 1024, List.of("-Xmx2G"), "server.jar")));
-        assertThrows(IllegalArgumentException.class, () -> handler.start("one", dto("instance", 512, 1024, List.of(), "../server.jar")));
+        when(service.stop("one")).thenReturn(CompletableFuture.completedFuture(null));
+        when(service.restart("one")).thenReturn(CompletableFuture.completedFuture(null));
+        InstanceMessageHandler handler = handler(root, service);
+        handler.handle(WebSocketMessage.request("2", "instance", "stop", Map.of("instanceId", "one", "minMemoryMb", "unused")));
+        handler.handle(WebSocketMessage.request("3", "instance", "restart", Map.of("instanceId", "one")));
+        verify(service).stop("one");
+        verify(service).restart("one");
+        verifyNoMoreInteractions(service);
+    }
+
+    /** 验证非请求消息和未知操作不会调度实例任务 */
+    @Test
+    void ignoresNonCommands(@TempDir Path root) {
+        InstanceProcessService service = mock(InstanceProcessService.class);
+        InstanceMessageHandler handler = handler(root, service);
+        handler.handle(WebSocketMessage.event("instance", "stop", Map.of("instanceId", "one")));
+        handler.handle(WebSocketMessage.request("test", "instance", "unknown", "invalid payload"));
+        assertThrows(IllegalArgumentException.class,
+            () -> handler.handle(WebSocketMessage.request("test", "instance", "start", Map.of("instanceId", " "))));
+        assertThrows(IllegalArgumentException.class,
+            () -> handler.handle(WebSocketMessage.request("test", "instance", "stop", Map.of("instanceId", 1))));
         verifyNoInteractions(service);
+    }
+
+    /**
+     * 创建使用测试数据目录的实例消息处理器
+     *
+     * @param root 测试数据目录
+     * @param service 模拟实例服务
+     * @return 实例消息处理器
+     */
+    private static InstanceMessageHandler handler(Path root, InstanceProcessService service) {
+        return new InstanceMessageHandler(JsonMapper.builder().build(), new InstanceRequestAdapter(root.toString()), service);
     }
 
     /**
@@ -62,8 +119,8 @@ class InstanceStartHandlerTest {
      * @param jar 核心文件名称
      * @return 实例启动参数
      */
-    private static InstanceStartDTO dto(String directory, long min, long max, List<String> arguments, String jar) {
-        return new InstanceStartDTO(javaPath().toString(), arguments, directory, min, max, jar);
+    private static InstanceRequestDTO dto(String directory, long min, long max, List<String> arguments, String jar) {
+        return new InstanceRequestDTO("one", javaPath().toString(), arguments, directory, min, max, jar);
     }
 
     /** 获取当前 Java 可执行文件路径 */
