@@ -14,6 +14,19 @@
   <artifactId>minhub-common</artifactId>
 
   <dependencies>
+    <!-- 编译时生成日志字段 -->
+    <dependency>
+      <groupId>org.projectlombok</groupId>
+      <artifactId>lombok</artifactId>
+      <optional>true</optional>
+    </dependency>
+
+    <!-- 日志实现由运行模块提供 -->
+    <dependency>
+      <groupId>org.slf4j</groupId>
+      <artifactId>slf4j-api</artifactId>
+    </dependency>
+
     <!-- 固定消息信封的 JSON 字段顺序 -->
     <dependency>
       <groupId>com.fasterxml.jackson.core</groupId>
