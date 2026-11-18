@@ -1,7 +1,6 @@
-package com.minehub.minecraftmanager.common.websocket.interfaces.message;
+package com.minehub.minecraftmanager.common.websocket;
 
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-import com.minehub.minecraftmanager.common.websocket.interfaces.enums.WebSocketTypeEnum;
 
 /**
  * WebSocket 消息类型信封

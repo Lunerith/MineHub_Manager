@@ -1,4 +1,4 @@
-package com.minehub.minecraftmanager.common.websocket.interfaces.enums;
+package com.minehub.minecraftmanager.common.websocket;
 
 /**
  * WebSocket 消息类型
