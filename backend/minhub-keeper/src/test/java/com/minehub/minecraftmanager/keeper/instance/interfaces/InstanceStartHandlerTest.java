@@ -2,11 +2,13 @@ package com.minehub.minecraftmanager.keeper.instance.interfaces;
 
 import com.minehub.minecraftmanager.common.process.ProcessSpec;
 import com.minehub.minecraftmanager.keeper.instance.application.InstanceProcessService;
-import com.minehub.minecraftmanager.keeper.instance.interfaces.converter.InstanceStartDTOConverter;
-import com.minehub.minecraftmanager.keeper.instance.interfaces.dto.InstanceStartDTO;
+import com.minehub.minecraftmanager.keeper.instance.infrastructure.converter.InstanceStartDTOConverter;
+import com.minehub.minecraftmanager.keeper.instance.infrastructure.dto.InstanceStartDTO;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+
+import com.minehub.minecraftmanager.keeper.instance.infrastructure.handler.InstanceStartHandler;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.mockito.ArgumentCaptor;

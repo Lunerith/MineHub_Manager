@@ -1,4 +1,4 @@
-package com.minehub.minecraftmanager.keeper.instance.interfaces.dto;
+package com.minehub.minecraftmanager.keeper.instance.infrastructure.dto;
 
 import java.util.List;
 

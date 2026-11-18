@@ -4,14 +4,12 @@ import com.minehub.minecraftmanager.common.process.ManagedProcess;
 import com.minehub.minecraftmanager.common.process.ProcessLauncher;
 import com.minehub.minecraftmanager.common.process.ProcessSpec;
 import java.io.IOException;
-import java.nio.file.Path;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 /**
@@ -27,19 +25,9 @@ public class InstanceProcessService {
 
     private static final long STOP_TIMEOUT_SECONDS = 60;
 
-    private final Path instanceRoot;
     private final ProcessLauncher launcher = new ProcessLauncher();
     private final ConcurrentHashMap<String, Object> locks = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<String, InstanceProcess> processes = new ConcurrentHashMap<>();
-
-    /**
-     * 创建实例进程管理服务
-     *
-     * @param instanceRoot 允许的实例根目录
-     */
-    public InstanceProcessService(@Value("${minehub.instances.root}") String instanceRoot) {
-        this.instanceRoot = Path.of(instanceRoot).toAbsolutePath().normalize();
-    }
 
     /**
      * 启动指定实例
@@ -123,7 +111,7 @@ public class InstanceProcessService {
     }
 
     /**
-     * 校验目录并启动实例进程
+     * 启动实例进程
      *
      * @param instanceId 实例 ID
      * @param spec 进程启动配置
@@ -133,14 +121,10 @@ public class InstanceProcessService {
         Objects.requireNonNull(spec, "spec");
         InstanceProcess current = processes.get(instanceId);
         if (current != null && current.process().isAlive()) throw new IllegalStateException("实例已运行: " + instanceId);
-        Path root = instanceRoot.toRealPath();
-        Path directory = spec.workingDirectory().toRealPath();
-        if (!directory.startsWith(root)) throw new IllegalArgumentException("实例目录超出允许的根目录");
-        ProcessSpec resolved = new ProcessSpec(spec.command(), directory, spec.environment(), spec.charset());
-        ManagedProcess process = launcher.start(resolved,
+        ManagedProcess process = launcher.start(spec,
                 line -> log.info("[{}] {}", instanceId, line),
                 line -> log.warn("[{}] {}", instanceId, line));
-        InstanceProcess started = new InstanceProcess(resolved, process);
+        InstanceProcess started = new InstanceProcess(spec, process);
         processes.put(instanceId, started);
         process.onExit().thenAccept(code -> {
             processes.remove(instanceId, started);
@@ -161,11 +145,8 @@ public class InstanceProcessService {
         try {
             int exitCode = current.process().onExit().get(STOP_TIMEOUT_SECONDS, TimeUnit.SECONDS);
             if (exitCode != 0) throw new IOException("实例关服异常, 退出码: " + exitCode);
-        } catch (TimeoutException error) {
-            throw new IOException("等待实例安全关服超时: " + instanceId, error);
-        } catch (ExecutionException error) {
-            throw new IOException("等待实例退出失败: " + instanceId, error.getCause());
-        }
+        } catch (TimeoutException error) { throw new IOException("等待实例安全关服超时: " + instanceId, error);
+        } catch (ExecutionException error) { throw new IOException("等待实例退出失败: " + instanceId, error.getCause()); }
         processes.remove(instanceId, current);
     }
 

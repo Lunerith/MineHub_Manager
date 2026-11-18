@@ -26,7 +26,7 @@ class InstanceProcessServiceTest {
     /** 验证启动, 命令, 重启和安全停止 */
     @Test
     void managesProcess(@TempDir Path directory) throws Exception {
-        InstanceProcessService service = new InstanceProcessService(directory.toString());
+        InstanceProcessService service = new InstanceProcessService();
         ProcessSpec spec = spec(directory);
         service.start("test", spec);
         try {
@@ -43,14 +43,6 @@ class InstanceProcessServiceTest {
         } finally {
             try { service.stop("test"); } catch (IllegalStateException ignored) {}
         }
-    }
-
-    /** 验证不能在实例根目录之外启动 */
-    @Test
-    void rejectsOutsideRoot(@TempDir Path directory) throws Exception {
-        Path root = Files.createDirectory(directory.resolve("root"));
-        InstanceProcessService service = new InstanceProcessService(root.toString());
-        assertThrows(IllegalArgumentException.class, () -> service.start("test", spec(directory)));
     }
 
     /**

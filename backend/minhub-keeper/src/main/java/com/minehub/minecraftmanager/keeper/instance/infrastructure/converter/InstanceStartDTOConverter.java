@@ -1,4 +1,4 @@
-package com.minehub.minecraftmanager.keeper.instance.interfaces.converter;
+package com.minehub.minecraftmanager.keeper.instance.infrastructure.converter;
 
 import com.minehub.minecraftmanager.common.process.ProcessSpec;
 import java.io.IOException;
@@ -11,7 +11,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 
-import com.minehub.minecraftmanager.keeper.instance.interfaces.dto.InstanceStartDTO;
+import com.minehub.minecraftmanager.keeper.instance.infrastructure.dto.InstanceStartDTO;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
