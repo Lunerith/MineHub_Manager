@@ -31,6 +31,8 @@ mybatis-plus:
     map-underscore-to-camel-case: true
   # MyBatis-Plus 全局策略
   global-config:
+    # 关闭启动时打印的 MyBatis-Plus Banner
+    banner: false
     # 数据库相关全局策略
     db-config:
       # 主键默认使用雪花算法生成
@@ -45,8 +47,10 @@ server:
 logging:
   # 日志级别配置
   level:
-    # 全局日志级别
-    root: DEBUG
+    # 默认只输出框架和第三方组件的常规日志
+    root: INFO
+    # MineHub 后端业务日志保留 DEBUG 级别
+    com.minehub.minecraftmanager.admin: DEBUG
   # 控制台日志输出格式
   pattern:
     console: '%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] %logger{36} : %msg%n%wEx'
