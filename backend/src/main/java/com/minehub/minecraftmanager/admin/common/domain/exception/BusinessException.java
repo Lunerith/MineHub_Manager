@@ -1,4 +1,4 @@
-package com.minehub.minecraftmanager.admin.common.Infrastructure.exception;
+package com.minehub.minecraftmanager.admin.common.domain.exception;
 
 import com.minehub.minecraftmanager.admin.common.Infrastructure.results.ResultCode;
 import lombok.Getter;

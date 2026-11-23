@@ -17,6 +17,7 @@ public enum ResultCode {
     UNAUTHORIZED(401, "请先登录"),
     FORBIDDEN(403, "无权执行此操作"),
     NOT_FOUND(404, "请求的资源不存在"),
+    CONFLICT(409, "请求与现有数据冲突"),
     INTERNAL_ERROR(500, "服务器内部错误");
 
     private final int code;         // 响应码

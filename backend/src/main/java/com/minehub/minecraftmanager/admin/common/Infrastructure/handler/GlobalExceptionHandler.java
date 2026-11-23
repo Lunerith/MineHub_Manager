@@ -1,6 +1,6 @@
 package com.minehub.minecraftmanager.admin.common.Infrastructure.handler;
 
-import com.minehub.minecraftmanager.admin.common.Infrastructure.exception.BusinessException;
+import com.minehub.minecraftmanager.admin.common.domain.exception.BusinessException;
 import com.minehub.minecraftmanager.admin.common.Infrastructure.results.Result;
 import com.minehub.minecraftmanager.admin.common.Infrastructure.results.ResultCode;
 import jakarta.validation.ConstraintViolationException;
@@ -14,6 +14,8 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
@@ -27,6 +29,26 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 @Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    /**
+     * 处理上传请求缺少文件的异常
+     *
+     * @param exception 上传请求异常
+     */
+    @ExceptionHandler(MissingServletRequestPartException.class)
+    public ResponseEntity<Result<Void>> handleMissingRequestPart(MissingServletRequestPartException exception) {
+        return failure(ResultCode.BAD_REQUEST, "缺少上传文件");
+    }
+
+    /**
+     * 处理上传文件过大的异常
+     *
+     * @param exception 上传大小异常
+     */
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<Result<Void>> handleMaxUploadSizeExceeded(MaxUploadSizeExceededException exception) {
+        return failure(ResultCode.BAD_REQUEST, "上传文件超过大小限制");
+    }
 
     /**
      * 处理业务异常

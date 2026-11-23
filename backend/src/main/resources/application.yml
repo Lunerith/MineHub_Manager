@@ -4,6 +4,11 @@ spring:
   application:
     # 应用名称
     name: minehub-admin
+  # 上传文件与请求大小限制
+  servlet:
+    multipart:
+      max-file-size: ${MINEHUB_UPLOAD_MAX_FILE_SIZE:512MB}
+      max-request-size: ${MINEHUB_UPLOAD_MAX_REQUEST_SIZE:513MB}
   # 数据源配置
   datasource:
     # H2 内存数据库连接地址
@@ -22,6 +27,11 @@ spring:
       mode: always
       # 初始化脚本位置
       schema-locations: classpath:sql/schema.sql
+
+# MineHub 配置
+minehub:
+  # 应用数据根目录, 可通过 MINEHUB_DATA_DIR 环境变量覆盖
+  data-dir: ${MINEHUB_DATA_DIR:./data}
 
 # MyBatis-Plus 配置
 mybatis-plus:
