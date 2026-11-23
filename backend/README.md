@@ -1,6 +1,6 @@
 # MineHub 后端
 
-后端使用 Java 21、Maven 和 Spring Boot，采用单模块结构。当前仅保留管理端启动类，尚无业务接口。
+后端使用 Java 21、Maven 和 Spring Boot，采用单模块结构，提供单例服配置接口。
 
 在仓库根目录构建和运行：
 
@@ -9,4 +9,28 @@ mvn -f backend/pom.xml clean package
 java -jar backend/target/minehub-backend-0.1.0-SNAPSHOT.jar
 ```
 
-服务默认监听 8080 端口，可通过 Spring Boot 配置调整。
+服务默认监听 8083 端口，可通过 Spring Boot 配置调整。
+
+应用数据根目录默认为 `./data`，可通过 `MINEHUB_DATA_DIR` 环境变量调整。实例工作目录创建在该目录的 `instances/<实例 ID>` 下，目录名使用 `MC_INSTANCE.ID` 的雪花 ID。路径由后端推导，不在单例服表中重复存储。上传的核心文件保存在 `core/` 下，文件名由系统生成，数据库记录相对路径。
+
+## 核心信息接口
+
+- `GET /api/cores`：查询核心列表
+- `GET /api/cores/{id}`：查询核心详情
+- `POST /api/cores`：使用 `multipart/form-data` 提交 `name`、`coreType`、`gameVersion`、可选 `description` 和 `file`，上传 JAR 并创建核心信息
+- `PUT /api/cores/{id}`：使用 JSON 提交 `name`、`coreType`、`gameVersion` 和可选 `description`，更新核心信息，不替换文件
+- `DELETE /api/cores/{id}`：删除核心信息及核心库中的原文件，不影响已创建实例的副本
+
+核心类型编码为 `0`（Paper）和 `1`（Purpur）。上传仅校验文件扩展名，不解析 JAR 内容。核心文件默认大小上限为 512 MB，请求上限为 513 MB；可分别通过 `MINEHUB_UPLOAD_MAX_FILE_SIZE` 和 `MINEHUB_UPLOAD_MAX_REQUEST_SIZE` 调整。
+
+创建实例时通过 `GET /api/cores` 获取核心列表，并在 `POST /api/instances` 请求中以字符串 `coreId` 指定核心。实例的游戏版本和核心类型取自所选核心，核心文件复制到实例工作目录中的 `server.jar`。创建后不能通过实例更新接口更换核心或修改核心信息。删除核心后，实例仍保留创建时的核心 ID 和配置快照。
+
+## 单例服配置接口
+
+- `GET /api/instances`：查询单例服列表
+- `GET /api/instances/{id}`：查询单例服详情
+- `POST /api/instances`：提交字符串 `coreId` 和实例配置，创建实例并复制核心文件
+- `PUT /api/instances/{id}`：更新实例名称、内存、JVM 参数、端口、玩家数、白名单和正版验证配置
+- `DELETE /api/instances/{id}`：删除配置记录；当前保留实例工作目录和核心副本
+
+当前默认使用 H2 内存数据库，数据在应用退出后不会保留。
