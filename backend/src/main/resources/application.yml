@@ -1,0 +1,52 @@
+# Spring Boot 配置
+spring:
+  # 应用信息
+  application:
+    # 应用名称
+    name: minehub-admin
+  # 数据源配置
+  datasource:
+    # H2 内存数据库连接地址
+    url: jdbc:h2:mem:minehub;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    # H2 JDBC 驱动类
+    driver-class-name: org.h2.Driver
+    # 数据库用户名
+    username: sa
+    # 数据库密码
+    password: ""
+    # SQL 初始化配置
+  sql:
+    # 数据库初始化配置
+    init:
+      # 启动时执行建表脚本
+      mode: always
+      # 初始化脚本位置
+      schema-locations: classpath:sql/schema.sql
+
+# MyBatis-Plus 配置
+mybatis-plus:
+  # MyBatis 原生配置项
+  configuration:
+    # 将数据库下划线字段名映射为 Java 驼峰属性名
+    map-underscore-to-camel-case: true
+  # MyBatis-Plus 全局策略
+  global-config:
+    # 数据库相关全局策略
+    db-config:
+      # 主键默认使用雪花算法生成
+      id-type: ASSIGN_ID
+
+# Web 服务配置
+server:
+  # HTTP 服务端口
+  port: 8083
+
+# 日志配置
+logging:
+  # 日志级别配置
+  level:
+    # 全局日志级别
+    root: DEBUG
+  # 控制台日志输出格式
+  pattern:
+    console: '%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] %logger{36} : %msg%n%wEx'
