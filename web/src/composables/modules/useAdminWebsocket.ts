@@ -1,6 +1,6 @@
 // 引入依赖
 import { readonly, ref } from 'vue'
-import { Client } from '@stomp/stompjs'
+import { Client, ReconnectionTimeMode } from '@stomp/stompjs'
 import type { IMessage, StompSubscription } from '@stomp/stompjs'
 
 // 定义连接状态
@@ -38,9 +38,11 @@ function createClient() {
   const brokerURL = `${protocol}://${window.location.host}/ws/web`
   const stompClient = new Client({
     brokerURL,
+    reconnectTimeMode: ReconnectionTimeMode.EXPONENTIAL,
     reconnectDelay: 5000,
-    heartbeatIncoming: 0,
-    heartbeatOutgoing: 1,
+    maxReconnectDelay: 30000,
+    heartbeatIncoming: 10000,
+    heartbeatOutgoing: 10000,
   })
 
   // 创建客户端连接 & 每次连接成功后重新建立仍然有效的订阅
