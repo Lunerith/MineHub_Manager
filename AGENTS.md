@@ -16,8 +16,7 @@ MineHub Minecraft Manager 是一个面向 Minecraft 服务端管理的项目, �
 
 - Java 21
 - Maven
-- Keeper 和 Admin 使用 Spring Boot 4
-- Plugins 使用 Paper API, 是 Minecraft 服务端插件
+- Spring Boot 4
 
 ## 2. 目录约定
 
@@ -27,11 +26,9 @@ MineHub Minecraft Manager 是一个面向 Minecraft 服务端管理的项目, �
 - `web/src/assets/styles/`: 全局基础样式和字体声明
 - `web/public/`: 不会经过构建处理的静态资源
 - `web/package.json`: 前端脚本和依赖定义
-- `backend/`: Maven 多模块后端项目
-- `backend/pom.xml`: 后端父工程与模块聚合
-- `backend/minhub-keeper/`: 独立运行的守护进程
-- `backend/minhub-plugins/`: 由 Paper 服务端加载的插件
-- `backend/minhub-admin/`: 管理端后端服务
+- `backend/`: Maven 单模块后端项目
+- `backend/pom.xml`: 后端构建和依赖配置
+- `backend/src/`: 后端源代码
 - `docs/`: 项目开发资料 (存在相关文档时按任务选择阅读)
 
 新增代码应放入职责对应的目录中. 不要为了方便把业务逻辑, 组件或样式随意堆放在 `App.vue` 或根目录
@@ -85,7 +82,7 @@ pnpm format
 pnpm build
 ```
 
-后端命令默认在 `backend/` 目录执行. 构建全部模块使用 `mvn package`, 构建单个模块使用 `mvn -pl minhub-keeper package` (可将 `minhub-keeper` 换成 `minhub-plugins` 或 `minhub-admin`)
+后端命令默认在 `backend/` 目录执行. 构建使用 `mvn package`
 
 修改前端代码后, 应根据改动范围至少执行类型检查或生产构建. 涉及组件, 样式或交互时, 应尽可能启动开发服务器进行人工验证
 

@@ -8,27 +8,69 @@
   <parent>
     <groupId>org.springframework.boot</groupId>
     <artifactId>spring-boot-starter-parent</artifactId>
-    <version>4.1.2</version>
+    <version>4.2.0</version>
     <relativePath/>
   </parent>
 
-  <!-- 父工程只聚合模块, 不生成可执行 JAR -->
+  <!-- 后端应用 -->
   <groupId>com.minehub.minecraftmanager</groupId>
   <artifactId>minehub-backend</artifactId>
   <version>0.1.0-SNAPSHOT</version>
-  <packaging>pom</packaging>
 
-  <!-- 各模块分别生成自己的构建产物 -->
-  <modules>
-    <module>minhub-common</module>
-    <module>minhub-keeper</module>
-    <module>minhub-plugins</module>
-    <module>minhub-admin</module>
-  </modules>
-
-  <!-- 统一使用 Java 21 编译, 并覆盖存在安全问题的 Logback 版本 -->
+  <!-- 管理 Java 和依赖版本 -->
   <properties>
     <java.version>21</java.version>
-    <logback.version>1.6.6</logback.version>
+    <tomcat.version>11.0.29</tomcat.version>
+    <lombok.version>1.18.48</lombok.version>
+    <mybatis.version>3.5.18.1</mybatis.version>
   </properties>
+
+  <dependencies>
+    <!-- 提供 Spring MVC 和 HTTP 服务 -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-webmvc</artifactId>
+    </dependency>
+
+    <!-- 提供 MyBatis-Plus 数据访问和 Spring Boot 集成 -->
+    <dependency>
+      <groupId>com.baomidou</groupId>
+      <artifactId>mybatis-plus-spring-boot4-starter</artifactId>
+      <version>${mybatis.version}</version>
+    </dependency>
+
+    <!-- 在编译时生成样板代码 -->
+    <dependency>
+      <groupId>org.projectlombok</groupId>
+      <artifactId>lombok</artifactId>
+      <scope>provided</scope>
+    </dependency>
+  </dependencies>
+
+  <!-- 配置编译和可执行 JAR 打包 -->
+  <build>
+    <plugins>
+      <!-- 编译 Java 代码并启用 Lombok 注解处理 -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <configuration>
+          <annotationProcessorPaths>
+            <!-- 指定 Lombok 注解处理器 -->
+            <path>
+              <groupId>org.projectlombok</groupId>
+              <artifactId>lombok</artifactId>
+              <version>${lombok.version}</version>
+            </path>
+          </annotationProcessorPaths>
+        </configuration>
+      </plugin>
+
+      <!-- 将应用打包为可执行的 Spring Boot JAR -->
+      <plugin>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-maven-plugin</artifactId>
+      </plugin>
+    </plugins>
+  </build>
 </project>
