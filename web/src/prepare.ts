@@ -17,14 +17,10 @@ export async function startMineHub() {
   setupWebSocket()
 }
 
-// 初始化 WebSocket 连接和测试消息
+// 初始化 WebSocket 连接
 function setupWebSocket() {
-  const { connect, send, subscribe } = useAdminWebSocket()
-  subscribe('/topic/pong', (message) => {
-    console.log('收到服务端消息:', message.body)
-  })
+  const { connect } = useAdminWebSocket()
   void connect()
-    .then(() => send('/app/ping', 'hello'))
     .catch((error) => {
       console.error('WebSocket 连接失败', error)
     })
