@@ -4,13 +4,13 @@ import { computed } from 'vue'
 import { storeToRefs } from 'pinia'
 import type { IconNode } from 'lucide'
 import { useAppStore } from '@/stores'
-import { AccessRoutes, DevRoutes } from '@/router'
+import { AccessRoutes } from '@/router'
+import { MHeader, MLayout } from '@minehub/ui'
 import HomeHeader from './components/Header.vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useThemeTransition } from '@/composables'
 import HomeSidebar from './components/Sidebar.vue'
 import HomeContent from './components/Content.vue'
-import { MFooter, MHeader, MLayout } from '@minehub/ui'
 import type { MBreadcrumbItem, MDropdownItem } from '@minehub/ui'
 import { Bell, LogOut, Moon, Settings, Sun, UserRound } from 'lucide'
 
@@ -22,7 +22,7 @@ const { theme } = storeToRefs(appStore)
 const { toggleTheme } = useThemeTransition({ theme })
 
 // 将首页子路由转换为导航菜单
-const menuRoutes = [...AccessRoutes(), ...DevRoutes()].flatMap((item) => {
+const menuRoutes = AccessRoutes().flatMap((item) => {
   const { title, icon, group } = item.meta ?? {}
   if (!item.name || typeof title !== 'string' || typeof group !== 'string' || !Array.isArray(icon)) return []
   return [{ name: item.name, item: { label: title, icon: icon as IconNode, group, to: router.resolve({ name: item.name }).path } }]
