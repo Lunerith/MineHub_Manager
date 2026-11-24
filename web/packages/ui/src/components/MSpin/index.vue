@@ -38,7 +38,7 @@ watch(() => [props.spinning, props.delay] as const, ([spinning, delay], _, onCle
       <div class="m-spin__indicator">
         <slot name="indicator">
           <span class="m-spin__icon motion-spin">
-            <MIcon :icon="LoaderCircle" :size="props.size === 'small' ? 16 : props.size === 'large' ? 32 : 24" />
+            <MIcon :icon="LoaderCircle" :size="props.size === 'small' ? 16 : 24" />
           </span>
         </slot>
         <span v-if="props.tip" class="m-spin__tip">{{ props.tip }}</span>

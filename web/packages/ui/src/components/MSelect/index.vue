@@ -165,7 +165,7 @@ watch(isDisabled, (disabled) => { if (disabled) setOpen(false) })
   &__icon { flex: none; display: inline-flex; align-items: center; color: var(--mh-components-input-icon-default); }
   &:disabled { background: var(--mh-components-input-background-disabled); color: var(--mh-components-input-text-disabled); cursor: not-allowed; }
 
-  @each $size in small, medium, large {
+  @each $size in small, medium {
     &--#{$size} {
       height: var(--mh-components-input-size-#{$size}-height);
       font-size: var(--mh-components-input-size-#{$size}-font-size);

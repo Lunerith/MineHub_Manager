@@ -38,8 +38,7 @@
       "size": {
         "$type": "dimension",
         "small": { "height": { "$value": "{core.spacing.16}" }, "paddingHorizontal": { "$value": "{semantic.spacing.default}" }, "fontSize": { "$value": "{semantic.fontSize.caption}" } },
-        "medium": { "height": { "$value": "36px" }, "paddingHorizontal": { "$value": "{semantic.spacing.relaxed}" }, "fontSize": { "$value": "{semantic.fontSize.body}" } },
-        "large": { "height": { "$value": "{core.spacing.20}" }, "paddingHorizontal": { "$value": "{semantic.spacing.comfortable}" }, "fontSize": { "$value": "{semantic.fontSize.large}" } }
+        "medium": { "height": { "$value": "36px" }, "paddingHorizontal": { "$value": "{semantic.spacing.relaxed}" }, "fontSize": { "$value": "{semantic.fontSize.body}" } }
       }
     }
   }

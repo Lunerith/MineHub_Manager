@@ -144,7 +144,7 @@ $button-types: primary, success, warning, error, info, text;
     }
   }
 
-  @each $size in small, medium, large {
+  @each $size in small, medium {
     &--#{$size} {
       font-size: var(--mh-components-button-size-#{$size}-font-size);
       &:not(.m-button--circle) {

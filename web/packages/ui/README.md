@@ -95,7 +95,7 @@ app.use(MineHubUi)
 </MSelect>
 ```
 
-`size` 支持 `small`、`medium` 和 `large`, 默认 `medium`; `width` 默认为 `100%`, 数字按像素处理。浮层宽度跟随控件实际宽度, 选项过多时滚动。`disabled` 禁用整个控件, `status="error"` 显示错误状态。`option` 插槽接收 `{ option, selected }`, 可自定义选项内容。
+`size` 支持 `small` 和 `medium`, 默认 `medium`; `width` 默认为 `100%`, 数字按像素处理。浮层宽度跟随控件实际宽度, 选项过多时滚动。`disabled` 禁用整个控件, `status="error"` 显示错误状态。`option` 插槽接收 `{ option, selected }`, 可自定义选项内容。
 
 组件需要位于 `MConfigProvider` 内。`v-model:open` 可控制展开状态, 未传入时由组件管理; 受控时调用方需响应 `update:open`。
 
@@ -107,7 +107,7 @@ app.use(MineHubUi)
 <MSegmented v-model="status" :options="['全部', '运行中', '已停止']" />
 ```
 
-`size` 支持 `small`、`medium` 和 `large`, 默认为 `medium`; `block` 撑满容器并均分选项宽度, `disabled` 禁用整个控件。点击其他可用项时触发 `update:modelValue` 和 `change`, 当前项和禁用项不会重复触发事件。`option` 插槽接收 `{ option, selected }`, 用于自定义选项内容。
+`size` 支持 `small` 和 `medium`, 默认为 `medium`; `block` 撑满容器并均分选项宽度, `disabled` 禁用整个控件。点击其他可用项时触发 `update:modelValue` 和 `change`, 当前项和禁用项不会重复触发事件。`option` 插槽接收 `{ option, selected }`, 用于自定义选项内容。
 
 选中底板复用 `useMotionSlider` 和共享滑块预设, 自动跟随标签尺寸和容器变化, 颜色与尺寸通过 `tokens/components/segmented.json` 引用语义 Token。
 

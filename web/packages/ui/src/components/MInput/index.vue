@@ -151,7 +151,7 @@ defineExpose({
   &__action:hover:not(:disabled) { background: var(--mh-components-input-action-hover); color: var(--mh-components-input-icon-hover); }
   &.is-disabled { background: var(--mh-components-input-background-disabled); color: var(--mh-components-input-text-disabled); cursor: not-allowed; }
 
-  @each $size in small, medium, large {
+  @each $size in small, medium {
     &--#{$size} {
       height: var(--mh-components-input-size-#{$size}-height);
       font-size: var(--mh-components-input-size-#{$size}-font-size);

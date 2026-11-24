@@ -126,7 +126,7 @@ watch(options, syncElements, { flush: 'post', deep: true })
   &.is-block { display: flex; width: 100%; flex-shrink: 1; }
   &__label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-  @each $size in small, medium, large {
+  @each $size in small, medium {
     &--#{$size} &__option {
       font-size: var(--mh-components-segmented-size-#{$size}-font-size);
       padding: var(--mh-components-segmented-size-#{$size}-padding-vertical) var(--mh-components-segmented-size-#{$size}-padding-horizontal);

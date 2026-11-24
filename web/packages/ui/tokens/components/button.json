@@ -24,11 +24,6 @@
           "paddingVertical": { "$value": "{semantic.spacing.compact}" },
           "paddingHorizontal": { "$value": "{semantic.spacing.comfortable}" },
           "fontSize": { "$value": "{semantic.fontSize.body}" }
-        },
-        "large": {
-          "paddingVertical": { "$value": "{semantic.spacing.snug}" },
-          "paddingHorizontal": { "$value": "{semantic.spacing.wide}" },
-          "fontSize": { "$value": "{semantic.fontSize.large}" }
         }
       },
       "primary": {
