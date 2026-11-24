@@ -1,0 +1,35 @@
+{
+  "components": {
+    "switch": {
+      "track": {
+        "$type": "color",
+        "off": { "$value": "{semantic.color.border.strong}" },
+        "offHover": { "$value": "{semantic.color.icon.secondary}" },
+        "on": { "$value": "{semantic.color.brand.default}" },
+        "onHover": { "$value": "{semantic.color.brand.hover}" }
+      },
+      "thumb": { "$type": "color", "$value": "{semantic.color.text.inverse}" },
+      "thumbShadow": { "$type": "shadow", "$value": "{semantic.shadow.default}" },
+      "radius": { "$type": "dimension", "$value": "{semantic.radius.pill}" },
+      "padding": { "$type": "dimension", "$value": "{semantic.spacing.tight}" },
+      "disabledOpacity": { "$type": "number", "$value": "{core.opacity.50}" },
+      "size": {
+        "$type": "dimension",
+        "small": {
+          "width": { "$value": "{core.spacing.14}" },
+          "height": { "$value": "{core.spacing.8}" },
+          "thumb": { "$value": "{core.spacing.6}" }
+        },
+        "medium": {
+          "width": { "$value": "{core.spacing.20}" },
+          "height": { "$value": "{core.spacing.12}" },
+          "thumb": { "$value": "{core.spacing.10}" }
+        }
+      },
+      "motion": {
+        "duration": { "$type": "duration", "$value": "{semantic.motion.duration.slider}" },
+        "easing": { "$type": "cubicBezier", "$value": "{semantic.motion.easing.standard}" }
+      }
+    }
+  }
+}

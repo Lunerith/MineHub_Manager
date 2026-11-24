@@ -85,6 +85,16 @@ app.use(MineHubUi)
 <MInput v-model="name" :width="240" placeholder="输入实例名称" />
 ```
 
+## 数字输入框
+
+`MInputNumber` 使用 `number | null` 的 `v-model`。`min`、`max` 限制范围, `step` 设置增减步长 (默认 1), `precision` 可指定 0 至 15 位小数。输入期间允许暂时不完整或超出范围, 失焦时恢复有效值或限制到边界; 空值点击增减时以 0 为基准。`size`、`width`、`disabled`、`readonly` 和 `status` 与输入框保持一致, `prefix` 和 `suffix` 插槽可提供单位等内容。
+
+```vue
+<MInputNumber v-model="port" :min="1" :max="65535" />
+```
+
+用户输入会更新有效模型值, 失焦归一化或点击增减按钮时根据数值变化触发 `change`。无效的范围、步长或精度配置会禁用增减按钮。
+
 ## 选择器
 
 `MSelect` 使用 `v-model` 控制单选值, `options` 接收包含唯一 `value`、`label` 和可选 `disabled` 的对象。值为 `null` 或没有匹配项时显示占位文字, 不自动修改调用方的值。选择不同的可用选项时触发 `update:modelValue` 和 `change`。
@@ -98,6 +108,14 @@ app.use(MineHubUi)
 `size` 支持 `small` 和 `medium`, 默认 `medium`; `width` 默认为 `100%`, 数字按像素处理。浮层宽度跟随控件实际宽度, 选项过多时滚动。`disabled` 禁用整个控件, `status="error"` 显示错误状态。`option` 插槽接收 `{ option, selected }`, 可自定义选项内容。
 
 组件需要位于 `MConfigProvider` 内。`v-model:open` 可控制展开状态, 未传入时由组件管理; 受控时调用方需响应 `update:open`。
+
+## 开关
+
+`MSwitch` 使用 `v-model` 控制布尔状态, `size` 支持 `small` 和 `medium`, 默认 `medium`。`disabled` 禁止切换, 在 `MFormItem` 中使用时也会继承表单禁用状态。用户切换时触发 `update:modelValue` 和 `change`, 外部修改绑定值不会触发 `change`。
+
+```vue
+<MSwitch v-model="enabled" />
+```
 
 ## 分段控制器
 
