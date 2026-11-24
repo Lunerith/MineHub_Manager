@@ -1,10 +1,13 @@
 <script setup lang="ts">
 // 引入依赖
-import { ref } from 'vue'
+import { h, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { useMessage } from '@minehub/ui'
+import { MButton, MEmpty, useMessage, useModal } from '@minehub/ui'
+import { getInstances } from '@/api'
+import type { InstanceListItem } from '@/api'
 import { InstanceLayout, PageLayout } from '@/layouts'
 import InstanceCard from './components/InstanceCard.vue'
+import InstanceCreateModal from './components/InstanceCreateModal.vue'
 import { Plus, RefreshCw, Settings, Upload } from 'lucide'
 import InstanceActions from './components/InstanceActions.vue'
 import InstanceToolbar from './components/InstanceToolbar.vue'
@@ -14,16 +17,48 @@ import type { InstanceAction, InstanceControlKey, InstanceLayoutMode } from './t
 const layout = ref<InstanceLayoutMode>('grid')
 const router = useRouter()
 const message = useMessage()
+const modal = useModal()
 
-// 定义实例列表样板
-const instances = [
-  { id: '1', title: '实例卡片 1' },
-  { id: '2', title: '实例卡片 2' },
-  { id: '3', title: '实例卡片 3' },
-  { id: '4', title: '实例卡片 4' },
-  { id: '5', title: '实例卡片 5' },
-  { id: '6', title: '实例卡片 6' }
-]
+// 定义实例列表状态
+const instances = ref<InstanceListItem[]>([])
+const isLoading = ref(false)
+const errorMessage = ref('')
+
+// 获取实例列表
+async function loadInstances() {
+  if (isLoading.value) return
+  isLoading.value = true
+  errorMessage.value = ''
+  try {
+    const response = await getInstances()
+    if (!Array.isArray(response.data.data)) {
+      errorMessage.value = '实例列表数据格式错误'
+      return
+    }
+    instances.value = response.data.data
+  } catch (error: unknown) {
+    errorMessage.value = error instanceof Error ? error.message : '获取实例列表失败'
+  } finally {
+    isLoading.value = false
+  }
+}
+
+onMounted(loadInstances)
+
+// 处理页面操作
+function handleAction(key: string, event: MouseEvent) {
+  switch (key) {
+    case 'refresh':
+      void loadInstances()
+      break
+    case 'create':
+      modal.open({
+        trigger: event.currentTarget as HTMLElement,
+        content: ({ close }) => h(InstanceCreateModal, { onClose: close })
+      })
+      break
+  }
+}
 
 // 打开指定实例的页面
 function openInstancePage(instanceId: string, name: 'instanceConsole' | 'instanceFiles') {
@@ -57,18 +92,23 @@ const actions: InstanceAction[] = [
 <template>
   <PageLayout>
     <template #actions>
-      <InstanceActions :actions="actions"/>
+      <InstanceActions :actions="actions" @select="handleAction"/>
     </template>
 
     <template #toolbar>
       <InstanceToolbar v-model:layout="layout" />
     </template>
 
-    <InstanceLayout v-if="layout === 'grid'" :mode="layout">
+    <MEmpty v-if="isLoading" title="正在加载实例" />
+    <MEmpty v-else-if="errorMessage" title="获取实例列表失败" :description="errorMessage">
+      <template #actions><MButton @click="loadInstances">重试</MButton></template>
+    </MEmpty>
+    <InstanceLayout v-else-if="!instances.length" :mode="layout" />
+    <InstanceLayout v-else-if="layout === 'grid'" :mode="layout">
       <div v-for="(instance, index) in instances" :key="instance.id" class="motion-stagger-enter" :style="{ '--motion-stagger-index': index }">
         <InstanceCard
-          :title="instance.title"
-          :on-control="(key) => handleControl(instance.title, key)"
+          :title="instance.name"
+          :on-control="(key) => handleControl(instance.name, key)"
           @open-files="openInstancePage(instance.id, 'instanceFiles')"
           @open-console="openInstancePage(instance.id, 'instanceConsole')"
         />

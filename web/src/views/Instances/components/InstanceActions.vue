@@ -5,10 +5,11 @@ import type { InstanceAction } from '../types.ts'
 
 // 定义组件属性
 defineProps<{ actions: readonly InstanceAction[] }>()
+const emit = defineEmits<{ select: [key: string, event: MouseEvent] }>()
 </script>
 
 <template>
-  <MButton v-for="action in actions" :key="action.key" :type="action.type" :icon="action.icon">
+  <MButton v-for="action in actions" :key="action.key" :type="action.type" :icon="action.icon" @click="emit('select', action.key, $event)">
     {{ action.label }}
   </MButton>
 </template>
