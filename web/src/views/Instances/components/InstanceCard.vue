@@ -1,10 +1,11 @@
 <script setup lang="ts">
 // 引入依赖
 import { StatusIndicator } from '@/components'
-import { MButton, MCard, MIcon, MProgress, MTag, MTooltip } from '@minehub/ui'
 import type { MProgressType } from '@minehub/ui'
-import { Boxes, Cpu, MemoryStick, Network, Play, RotateCw, Server, Square, Tag, Users } from 'lucide'
 import type { InstanceControlKey } from '../types'
+import { MButton, MCard, MIcon, MProgress, MTag, MTooltip } from '@minehub/ui'
+import { Boxes, Cpu, MemoryStick, Network, Play, RotateCw, Server, Square, Tag, Users } from 'lucide'
+
 
 // 定义卡片属性
 defineProps<{ title: string, onControl: (key: InstanceControlKey) => void }>()
