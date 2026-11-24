@@ -37,6 +37,10 @@ public class InstanceEntity {
     @TableField("CORE_ID")
     private Long coreId;
 
+    // Java 环境 ID
+    @TableField("JAVA_ENVIRONMENT_ID")
+    private Long javaEnvironmentId;
+
     // 实例名称
     @TableField("NAME")
     private String name;

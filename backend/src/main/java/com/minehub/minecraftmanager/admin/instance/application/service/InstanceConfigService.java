@@ -9,12 +9,16 @@ import com.minehub.minecraftmanager.admin.core.domain.model.CoreInfo;
 import com.minehub.minecraftmanager.admin.instance.domain.exception.InstanceConfigNotFoundException;
 import com.minehub.minecraftmanager.admin.instance.domain.model.InstanceConfig;
 import com.minehub.minecraftmanager.admin.instance.domain.repository.InstanceConfigRepository;
+import com.minehub.minecraftmanager.admin.java.application.service.JavaEnvironmentService;
+import com.minehub.minecraftmanager.admin.java.infrastructure.persistence.entity.JavaEnvironmentEntity;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * 编排单例服配置的查询和维护流程
@@ -28,13 +32,17 @@ import java.util.List;
 public class InstanceConfigService {
 
     private final CoreService coreService;
+    private final JavaEnvironmentService javaEnvironmentService;
     private final InstanceCoreFileManager instanceCoreFileManager;
     private final InstanceConfigAssembler instanceConfigAssembler;
     private final InstanceConfigRepository instanceConfigRepository;
 
     /** 查询全部单例服配置 */
     public List<InstanceConfigOutput> findAll() {
-        return instanceConfigRepository.findAllStandalone().stream().map(instanceConfigAssembler::toOutput).toList();
+        Map<Long, String> versions = javaEnvironmentService.findAll().stream()
+                .collect(Collectors.toMap(JavaEnvironmentEntity::getId, JavaEnvironmentEntity::getJavaVersion));
+        return instanceConfigRepository.findAllStandalone().stream()
+                .map(config -> instanceConfigAssembler.toOutput(config, versions.get(config.getJavaEnvironmentId()))).toList();
     }
 
     /**
@@ -44,7 +52,7 @@ public class InstanceConfigService {
      */
     public InstanceConfigOutput findById(Long id) {
         InstanceConfig instanceConfig = instanceConfigRepository.findStandaloneById(id).orElseThrow(InstanceConfigNotFoundException::new);
-        return instanceConfigAssembler.toOutput(instanceConfig);
+        return instanceConfigAssembler.toOutput(instanceConfig, javaEnvironmentService.findById(instanceConfig.getJavaEnvironmentId()).getJavaVersion());
     }
 
     /**
@@ -52,13 +60,15 @@ public class InstanceConfigService {
      *
      * @param input 单例服配置输入
      * @param coreId 所选核心 ID
+     * @param javaEnvironmentId 所选 Java 环境 ID
      */
     @Transactional
-    public InstanceConfigOutput create(InstanceConfigInput input, Long coreId) {
+    public InstanceConfigOutput create(InstanceConfigInput input, Long coreId, Long javaEnvironmentId) {
         CoreInfo core = coreService.findById(coreId);
+        JavaEnvironmentEntity javaEnvironment = javaEnvironmentService.findByIdForUpdate(javaEnvironmentId);
         String coreFileName = Path.of(core.filePath()).getFileName().toString();
-        InstanceConfig instanceConfig = instanceConfigRepository.insert(instanceConfigAssembler.toNewDomain(input, core, coreFileName));
-        InstanceConfigOutput output = instanceConfigAssembler.toOutput(instanceConfig);
+        InstanceConfig instanceConfig = instanceConfigRepository.insert(instanceConfigAssembler.toNewDomain(input, core, javaEnvironmentId, coreFileName));
+        InstanceConfigOutput output = instanceConfigAssembler.toOutput(instanceConfig, javaEnvironment.getJavaVersion());
         instanceCoreFileManager.copyToNewInstance(instanceConfig.getId(), core);
         return output;
     }

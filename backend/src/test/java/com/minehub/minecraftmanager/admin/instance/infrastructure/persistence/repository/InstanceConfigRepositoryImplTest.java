@@ -4,6 +4,8 @@ import com.minehub.minecraftmanager.admin.common.domain.enums.EnableStatus;
 import com.minehub.minecraftmanager.admin.core.domain.enums.CoreType;
 import com.minehub.minecraftmanager.admin.instance.domain.model.InstanceConfig;
 import com.minehub.minecraftmanager.admin.instance.domain.repository.InstanceConfigRepository;
+import com.minehub.minecraftmanager.admin.java.infrastructure.persistence.entity.JavaEnvironmentEntity;
+import com.minehub.minecraftmanager.admin.java.infrastructure.persistence.repository.JavaEnvironmentRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -27,12 +29,19 @@ class InstanceConfigRepositoryImplTest {
     @Autowired
     private InstanceConfigRepository repository;
 
+    @Autowired
+    private JavaEnvironmentRepository javaEnvironmentRepository;
+
     /** 更新配置后重新读取最新更新时间 */
     @Test
     @Transactional
     void refreshesUpdateTime() {
+        JavaEnvironmentEntity javaEnvironment = new JavaEnvironmentEntity();
+        javaEnvironment.setJavaVersion("21");
+        javaEnvironment.setExecutablePath("/opt/java/bin/java");
+        javaEnvironmentRepository.insert(javaEnvironment);
         InstanceConfig created = repository.insert(InstanceConfig.create(
-                "timestamp-test", 1L, "1.21.1", CoreType.PURPUR, "server.jar",
+                "timestamp-test", 1L, javaEnvironment.getId(), "1.21.1", CoreType.PURPUR, "server.jar",
                 1024, 2048, List.of(), 25565, 20, EnableStatus.DISABLED, EnableStatus.ENABLED
         ));
         Instant originalUpdateTime = created.getUpdateTime();

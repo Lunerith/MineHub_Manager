@@ -21,6 +21,7 @@ public class InstanceConfig {
 
     private final Long id;                  // 实例雪花 ID
     private final Long coreId;              // 来源核心 ID
+    private final Long javaEnvironmentId;   // Java 环境 ID
     private String name;                    // 实例名称
     private final String gameVersion;       // 游戏版本
     private final CoreType coreType;        // 核心类型
@@ -39,6 +40,7 @@ public class InstanceConfig {
     private InstanceConfig(
         Long id,
         Long coreId,
+        Long javaEnvironmentId,
         String name,
         String gameVersion,
         CoreType coreType,
@@ -55,6 +57,7 @@ public class InstanceConfig {
     ) {
         this.id = id;
         this.coreId = coreId;
+        this.javaEnvironmentId = javaEnvironmentId;
         this.createTime = createTime;
         this.updateTime = updateTime;
         this.gameVersion = gameVersion == null ? null : gameVersion.trim();
@@ -68,6 +71,7 @@ public class InstanceConfig {
      *
      * @param name             实例名称
      * @param coreId           来源核心 ID
+     * @param javaEnvironmentId Java 环境 ID
      * @param gameVersion      游戏版本
      * @param coreType         核心类型
      * @param coreName         服务端核心文件名称
@@ -82,6 +86,7 @@ public class InstanceConfig {
     public static InstanceConfig create(
             String name,
             Long coreId,
+            Long javaEnvironmentId,
             String gameVersion,
             CoreType coreType,
             String coreName,
@@ -96,6 +101,7 @@ public class InstanceConfig {
         return new InstanceConfig(
                 null,
                 coreId,
+                javaEnvironmentId,
                 name,
                 gameVersion,
                 coreType,
@@ -116,6 +122,7 @@ public class InstanceConfig {
     public static InstanceConfig restore(
             Long id,
             Long coreId,
+            Long javaEnvironmentId,
             String name,
             String gameVersion,
             CoreType coreType,
@@ -133,6 +140,7 @@ public class InstanceConfig {
         return new InstanceConfig(
                 id,
                 coreId,
+                javaEnvironmentId,
                 name,
                 gameVersion,
                 coreType,

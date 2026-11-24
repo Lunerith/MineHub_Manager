@@ -61,7 +61,8 @@ public class InstanceConfigController {
     @PostMapping
     public Result<InstanceDetailVO> create(@Valid @RequestBody InstanceCreateDTO dto) {
         return Result.success(InstanceConfigInterfaceAssembler.toDetailVO(
-                instanceConfigService.create(InstanceConfigInterfaceAssembler.toInput(dto), InstanceConfigInterfaceAssembler.toCoreId(dto))
+                instanceConfigService.create(InstanceConfigInterfaceAssembler.toInput(dto), Long.valueOf(dto.getCoreId()),
+                        Long.valueOf(dto.getJavaEnvironmentId()))
         ));
     }
 

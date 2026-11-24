@@ -23,6 +23,7 @@ public class InstanceConfigPersistenceAdapter {
         return InstanceConfig.restore(
                 entity.getId(),
                 entity.getCoreId(),
+                entity.getJavaEnvironmentId(),
                 entity.getName(),
                 entity.getGameVersion(),
                 entity.getCoreType(),
@@ -49,6 +50,7 @@ public class InstanceConfigPersistenceAdapter {
         entity.setId(instanceConfig.getId());
         entity.setGroupId(null);
         entity.setCoreId(instanceConfig.getCoreId());
+        entity.setJavaEnvironmentId(instanceConfig.getJavaEnvironmentId());
         entity.setName(instanceConfig.getName());
         entity.setGameVersion(instanceConfig.getGameVersion());
         entity.setCoreType(instanceConfig.getCoreType());

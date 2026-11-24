@@ -10,4 +10,4 @@ import com.minehub.minecraftmanager.admin.instance.domain.model.InstanceConfig;
  * @since 1.0.0
  */
 
-public record InstanceConfigOutput(InstanceConfig config, InstanceRunStatus runStatus, String workingDirectory) {}
+public record InstanceConfigOutput(InstanceConfig config, InstanceRunStatus runStatus, String workingDirectory, String javaVersion) {}

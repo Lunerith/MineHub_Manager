@@ -14,6 +14,8 @@ public class InstanceListVO {
 
     private String id;          // 实例雪花 ID
     private String coreId;      // 来源核心 ID
+    private String javaEnvironmentId; // Java 环境 ID
+    private String javaVersion; // Java 版本
     private String name;        // 实例名称
     private int type;           // 实例类型编码
     private String gameVersion; // 游戏版本

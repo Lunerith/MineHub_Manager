@@ -29,12 +29,14 @@ public class InstanceConfigAssembler {
      *
      * @param input 单例服配置输入
      * @param core 所选核心信息
+     * @param javaEnvironmentId Java 环境 ID
      * @param coreFileName 实例目录中的核心文件名
      */
-    public InstanceConfig toNewDomain(InstanceConfigInput input, CoreInfo core, String coreFileName) {
+    public InstanceConfig toNewDomain(InstanceConfigInput input, CoreInfo core, Long javaEnvironmentId, String coreFileName) {
         return InstanceConfig.create(
                 input.name(),
                 core.id(),
+                javaEnvironmentId,
                 core.gameVersion(),
                 core.coreType(),
                 coreFileName,
@@ -71,12 +73,14 @@ public class InstanceConfigAssembler {
      * 转换单例服配置为应用层查询结果
      *
      * @param instanceConfig 单例服配置
+     * @param javaVersion Java 版本
      */
-    public InstanceConfigOutput toOutput(InstanceConfig instanceConfig) {
+    public InstanceConfigOutput toOutput(InstanceConfig instanceConfig, String javaVersion) {
         return new InstanceConfigOutput(
                 instanceConfig,
                 InstanceRunStatus.STOPPED,
-                instanceDirectoryManager.workingDirectoryForId(instanceConfig.getId())
+                instanceDirectoryManager.workingDirectoryForId(instanceConfig.getId()),
+                javaVersion
         );
     }
 }

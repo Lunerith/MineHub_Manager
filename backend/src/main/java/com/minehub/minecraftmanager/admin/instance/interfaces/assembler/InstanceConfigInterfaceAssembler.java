@@ -4,9 +4,7 @@ import com.minehub.minecraftmanager.admin.instance.application.input.InstanceCon
 import com.minehub.minecraftmanager.admin.instance.application.output.InstanceConfigOutput;
 import com.minehub.minecraftmanager.admin.instance.domain.enums.InstanceType;
 import com.minehub.minecraftmanager.admin.instance.domain.model.InstanceConfig;
-import com.minehub.minecraftmanager.admin.instance.domain.exception.InstanceConfigValidationException;
 import com.minehub.minecraftmanager.admin.instance.interfaces.dto.InstanceSaveDTO;
-import com.minehub.minecraftmanager.admin.instance.interfaces.dto.InstanceCreateDTO;
 import com.minehub.minecraftmanager.admin.instance.interfaces.vo.InstanceDetailVO;
 import com.minehub.minecraftmanager.admin.instance.interfaces.vo.InstanceListVO;
 import lombok.experimental.UtilityClass;
@@ -20,19 +18,6 @@ import lombok.experimental.UtilityClass;
 
 @UtilityClass
 public class InstanceConfigInterfaceAssembler {
-
-    /**
-     * 转换创建请求中的核心 ID
-     *
-     * @param dto 单例服创建请求
-     */
-    public Long toCoreId(InstanceCreateDTO dto) {
-        try {
-            return Long.valueOf(dto.getCoreId());
-        } catch (NumberFormatException exception) {
-            throw new InstanceConfigValidationException("核心 ID 无效");
-        }
-    }
 
     /**
      * 将接口请求 DTO 转换为应用输入
@@ -63,6 +48,8 @@ public class InstanceConfigInterfaceAssembler {
         vo.setId(String.valueOf(instanceConfig.getId()));
         vo.setName(instanceConfig.getName());
         vo.setCoreId(instanceConfig.getCoreId().toString());
+        vo.setJavaEnvironmentId(instanceConfig.getJavaEnvironmentId().toString());
+        vo.setJavaVersion(output.javaVersion());
         vo.setType(InstanceType.SINGLE.getCode());
         vo.setGameVersion(instanceConfig.getGameVersion());
         vo.setCoreType(instanceConfig.getCoreType().getCode());
@@ -85,6 +72,8 @@ public class InstanceConfigInterfaceAssembler {
         vo.setId(String.valueOf(instanceConfig.getId()));
         vo.setName(instanceConfig.getName());
         vo.setCoreId(instanceConfig.getCoreId().toString());
+        vo.setJavaEnvironmentId(instanceConfig.getJavaEnvironmentId().toString());
+        vo.setJavaVersion(output.javaVersion());
         vo.setType(InstanceType.SINGLE.getCode());
         vo.setGameVersion(instanceConfig.getGameVersion());
         vo.setCoreType(instanceConfig.getCoreType().getCode());
