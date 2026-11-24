@@ -2,7 +2,8 @@
 // 引入依赖
 import { Eye, EyeOff } from 'lucide'
 import MIcon from '../MIcon/index.vue'
-import { computed, ref, useAttrs, watch } from 'vue'
+import { computed, inject, ref, useAttrs, watch } from 'vue'
+import { formItemKey } from '../MForm/context'
 import type { MInputProps, MInputEmits } from './types'
 
 // 定义组件选项和插槽
@@ -25,10 +26,13 @@ const emit = defineEmits<MInputEmits>()
 
 // 分离容器样式与原生输入属性
 const attrs = useAttrs()
+const formItem = inject(formItemKey, null)
+const isDisabled = computed(() => props.disabled || (formItem?.disabled.value ?? false))
+const isError = computed(() => props.status === 'error' || !!formItem?.error.value)
 const passwordVisible = ref(false)
 const input = ref<HTMLInputElement>()
 const width = computed(() => typeof props.width === 'number' ? `${props.width}px` : props.width)
-const value = computed({ get: () => props.modelValue, set: (nextValue: string) => emit('update:modelValue', nextValue) })
+const value = computed({ get: () => props.modelValue, set: (nextValue: string) => { formItem?.invalidate(); emit('update:modelValue', nextValue) } })
 
 // 输入类型改变时恢复密码隐藏状态
 watch(() => props.type, () => { passwordVisible.value = false })
@@ -45,23 +49,23 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
     class="m-input"
     @click.self="input?.focus()"
     :style="[{ width }, attrs.style]"
-    :class="[`m-input--${size}`, { 'is-disabled': disabled, 'is-error': status === 'error' }, attrs.class]">
+    :class="[`m-input--${size}`, { 'is-disabled': isDisabled, 'is-error': isError }, attrs.class]">
     <span v-if="$slots.prefix" class="m-input__affix"><slot name="prefix" /></span>
     <input
       ref="input"
       v-model="value"
-      :disabled="disabled"
+      :disabled="isDisabled"
       :readonly="readonly"
       v-bind="getInputAttrs()"
       class="m-input__control"
       :placeholder="placeholder"
-      @focus="emit('focus', $event)" @blur="emit('blur', $event)"
+      @focus="emit('focus', $event)" @blur="emit('blur', $event); formItem?.notify('blur')"
       :type="type === 'password' && passwordVisible ? 'text' : type"
-      @change="emit('change', ($event.target as HTMLInputElement).value)">
+      @change="emit('change', ($event.target as HTMLInputElement).value); formItem?.notify('change')">
     <span v-if="$slots.suffix" class="m-input__affix"><slot name="suffix" /></span>
     <button
       type="button"
-      :disabled="disabled"
+      :disabled="isDisabled"
       class="m-input__action"
       v-if="type === 'password'"
       :title="passwordVisible ? '隐藏密码' : '显示密码'"

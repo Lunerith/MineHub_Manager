@@ -6,6 +6,7 @@ import { ChevronDown, Check } from 'lucide'
 import { computed, inject, ref, watch } from 'vue'
 import { useFloatingPosition } from '../../composables'
 import { uiConfigKey } from '../MConfigProvider/context'
+import { formItemKey } from '../MForm/context'
 import type { MSelectEmits, MSelectOption, MSelectProps } from './types'
 
 // 定义组件选项
@@ -28,6 +29,9 @@ const emit = defineEmits<MSelectEmits>()
 // 定义选中值和浮层状态
 const internalOpen = ref(false)
 const config = inject(uiConfigKey, null)
+const formItem = inject(formItemKey, null)
+const isDisabled = computed(() => props.disabled || (formItem?.disabled.value ?? false))
+const isError = computed(() => props.status === 'error' || !!formItem?.error.value)
 const isOpen = computed(() => props.open ?? internalOpen.value)
 const portalTarget = computed(() => config?.providerElement.value ?? null)
 const selectedOption = computed(() => props.options.find((option) => option.value === props.modelValue))
@@ -43,10 +47,12 @@ function setOpen(open: boolean) {
 
 // 选择可用选项并关闭浮层
 function selectOption(option: MSelectOption) {
-  if (props.disabled || option.disabled) return
+  if (isDisabled.value || option.disabled) return
   if (option.value !== props.modelValue) {
+    formItem?.invalidate()
     emit('update:modelValue', option.value)
     emit('change', option.value)
+    formItem?.notify('change')
   }
   setOpen(false)
 }
@@ -64,13 +70,13 @@ watch([isOpen, reference, floating], ([open, triggerElement, floatingElement], _
 }, { immediate: true, flush: 'post' })
 
 // 禁用时请求关闭浮层
-watch(() => props.disabled, (disabled) => { if (disabled) setOpen(false) })
+watch(isDisabled, (disabled) => { if (disabled) setOpen(false) })
 </script>
 
 <template>
   <button
-    ref="reference" type="button" class="m-select" :disabled="disabled" :style="{ width }"
-    :class="[`m-select--${size}`, { 'is-error': status === 'error' }]" @click="setOpen(!isOpen)">
+    ref="reference" type="button" class="m-select" :disabled="isDisabled" :style="{ width }"
+    :class="[`m-select--${size}`, { 'is-error': isError }]" @click="setOpen(!isOpen)">
     <span v-if="$slots.prefix" class="m-select__icon"><slot name="prefix" /></span>
     <span class="m-select__value" :class="{ 'is-placeholder': !selectedOption }">{{ selectedOption?.label ?? placeholder }}</span>
     <span class="m-select__icon motion-rotate" :class="{ 'motion-rotate--active': isOpen }"><MIcon :icon="ChevronDown" /></span>
@@ -82,7 +88,7 @@ watch(() => props.disabled, (disabled) => { if (disabled) setOpen(false) })
         <div class="m-select__menu motion-pop__content">
           <MEmpty v-if="!options.length" size="small" title="暂无选项" />
           <button v-for="option in options" :key="option.value" type="button" class="m-select__option"
-            :class="{ 'is-selected': option.value === modelValue }" :disabled="option.disabled || disabled" @click="selectOption(option)">
+            :class="{ 'is-selected': option.value === modelValue }" :disabled="option.disabled || isDisabled" @click="selectOption(option)">
             <span class="m-select__option-label"><slot name="option" :option="option" :selected="option.value === modelValue">{{ option.label }}</slot></span>
             <MIcon v-if="option.value === modelValue" :icon="Check" />
           </button>
