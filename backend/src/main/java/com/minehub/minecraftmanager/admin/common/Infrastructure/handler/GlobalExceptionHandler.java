@@ -3,6 +3,9 @@ package com.minehub.minecraftmanager.admin.common.Infrastructure.handler;
 import com.minehub.minecraftmanager.admin.common.domain.exception.BusinessException;
 import com.minehub.minecraftmanager.admin.common.Infrastructure.results.Result;
 import com.minehub.minecraftmanager.admin.common.Infrastructure.results.ResultCode;
+import com.minehub.minecraftmanager.admin.instance.domain.exception.InstanceConfigConflictException;
+import com.minehub.minecraftmanager.admin.instance.domain.exception.InstanceConfigNotFoundException;
+import com.minehub.minecraftmanager.admin.instance.domain.exception.InstanceConfigValidationException;
 import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.support.DefaultMessageSourceResolvable;
@@ -31,22 +34,44 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 public class GlobalExceptionHandler {
 
     /**
-     * 处理上传请求缺少文件的异常
+     * 处理实例配置校验异常
      *
-     * @param exception 上传请求异常
+     * @param exception 校验异常
      */
-    @ExceptionHandler(MissingServletRequestPartException.class)
-    public ResponseEntity<Result<Void>> handleMissingRequestPart(MissingServletRequestPartException exception) {
-        return failure(ResultCode.BAD_REQUEST, "缺少上传文件");
+    @ExceptionHandler(InstanceConfigValidationException.class)
+    public ResponseEntity<Result<Void>> handleInstanceValidation(InstanceConfigValidationException exception) {
+        return instanceFailure(ResultCode.BAD_REQUEST, exception.getMessage());
     }
 
     /**
-     * 处理上传文件过大的异常
+     * 处理实例配置冲突异常
      *
-     * @param exception 上传大小异常
+     * @param exception 冲突异常
      */
+    @ExceptionHandler(InstanceConfigConflictException.class)
+    public ResponseEntity<Result<Void>> handleInstanceConflict(InstanceConfigConflictException exception) {
+        return instanceFailure(ResultCode.CONFLICT, exception.getMessage());
+    }
+
+    /**
+     * 处理实例配置不存在异常
+     *
+     * @param exception 不存在异常
+     */
+    @ExceptionHandler(InstanceConfigNotFoundException.class)
+    public ResponseEntity<Result<Void>> handleInstanceNotFound(InstanceConfigNotFoundException exception) {
+        return instanceFailure(ResultCode.NOT_FOUND, exception.getMessage());
+    }
+
+    /** 处理上传请求缺少文件的异常 */
+    @ExceptionHandler(MissingServletRequestPartException.class)
+    public ResponseEntity<Result<Void>> handleMissingRequestPart() {
+        return failure(ResultCode.BAD_REQUEST, "缺少上传文件");
+    }
+
+    /** 处理上传文件过大的异常 */
     @ExceptionHandler(MaxUploadSizeExceededException.class)
-    public ResponseEntity<Result<Void>> handleMaxUploadSizeExceeded(MaxUploadSizeExceededException exception) {
+    public ResponseEntity<Result<Void>> handleMaxUploadSizeExceeded() {
         return failure(ResultCode.BAD_REQUEST, "上传文件超过大小限制");
     }
 
@@ -92,38 +117,23 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<Result<Void>> handleHttpMessageNotReadable(HttpMessageNotReadableException exception) {
+        Throwable cause = exception.getCause();
+        while (cause != null) {
+            if (cause instanceof InstanceConfigValidationException validationException) return handleInstanceValidation(validationException);
+            cause = cause.getCause();
+        }
         return failure(ResultCode.BAD_REQUEST, ResultCode.BAD_REQUEST.getMessage());
     }
 
-    /**
-     * 处理缺少必须参数异常
-     *
-     * @param exception 请求参数异常
-     */
-    @ExceptionHandler(MissingServletRequestParameterException.class)
-    public ResponseEntity<Result<Void>> handleMissingRequestParameter(
-            MissingServletRequestParameterException exception) {
+    /** 处理请求参数缺失或类型不匹配异常 */
+    @ExceptionHandler({MissingServletRequestParameterException.class, MethodArgumentTypeMismatchException.class})
+    public ResponseEntity<Result<Void>> handleInvalidRequestParameter() {
         return failure(ResultCode.BAD_REQUEST, ResultCode.BAD_REQUEST.getMessage());
     }
 
-    /**
-     * 处理请求参数类型不匹配异常
-     *
-     * @param exception 参数类型异常
-     */
-    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
-    public ResponseEntity<Result<Void>> handleMethodArgumentTypeMismatch(
-            MethodArgumentTypeMismatchException exception) {
-        return failure(ResultCode.BAD_REQUEST, ResultCode.BAD_REQUEST.getMessage());
-    }
-
-    /**
-     * 处理未找到请求资源异常
-     *
-     * @param exception 资源未找到异常
-     */
+    /** 处理未找到请求资源异常 */
     @ExceptionHandler(NoResourceFoundException.class)
-    public ResponseEntity<Result<Void>> handleNoResourceFound(NoResourceFoundException exception) {
+    public ResponseEntity<Result<Void>> handleNoResourceFound() {
         return failure(ResultCode.NOT_FOUND, ResultCode.NOT_FOUND.getMessage());
     }
 
@@ -136,6 +146,16 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Result<Void>> handleUnexpectedException(Exception exception) {
         log.error("接口处理发生未预期异常", exception);
         return failure(ResultCode.INTERNAL_ERROR, ResultCode.INTERNAL_ERROR.getMessage());
+    }
+
+    /**
+     * 按原始提示信息构造实例异常响应
+     *
+     * @param resultCode 响应码
+     * @param message 响应提示信息
+     */
+    private ResponseEntity<Result<Void>> instanceFailure(ResultCode resultCode, String message) {
+        return ResponseEntity.status(resultCode.getCode()).body(Result.failure(resultCode, message));
     }
 
     /**
