@@ -1,28 +1,28 @@
 <script setup lang="ts">
 // 引入依赖
-import { h, onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
-import { MButton, MEmpty, MSpin, useMessage, useModal } from '@minehub/ui'
 import { getInstances } from '@/api'
+import { useRouter } from 'vue-router'
+import { h, onMounted, ref } from 'vue'
 import type { InstanceListItem } from '@/api'
 import { InstanceLayout, PageLayout } from '@/layouts'
 import InstanceCard from './components/InstanceCard.vue'
-import InstanceCreateModal from './components/InstanceCreateModal.vue'
 import { Plus, RefreshCw, Settings, Upload } from 'lucide'
 import InstanceActions from './components/InstanceActions.vue'
 import InstanceToolbar from './components/InstanceToolbar.vue'
+import InstanceCreateModal from './components/InstanceCreateModal.vue'
+import { MButton, MEmpty, MSpin, useMessage, useModal } from '@minehub/ui'
 import type { InstanceAction, InstanceControlKey, InstanceLayoutMode } from './types'
 
 // 定义页面展示模式和
-const layout = ref<InstanceLayoutMode>('grid')
+const modal = useModal()
 const router = useRouter()
 const message = useMessage()
-const modal = useModal()
+const layout = ref<InstanceLayoutMode>('grid')
 
 // 定义实例列表状态
-const instances = ref<InstanceListItem[]>([])
 const isLoading = ref(false)
 const errorMessage = ref('')
+const instances = ref<InstanceListItem[]>([])
 
 // 获取实例列表
 async function loadInstances() {
@@ -42,8 +42,6 @@ async function loadInstances() {
     isLoading.value = false
   }
 }
-
-onMounted(loadInstances)
 
 // 处理页面操作
 function handleAction(key: string, event: MouseEvent) {
@@ -87,6 +85,9 @@ const actions: InstanceAction[] = [
   { key: 'import', label: '导入实例', icon: Upload, type: 'info' },
   { key: 'create', label: '创建实例', icon: Plus, type: 'primary' }
 ]
+
+// 挂载数据
+onMounted(loadInstances)
 </script>
 
 <template>
