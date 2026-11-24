@@ -29,6 +29,7 @@ defineProps<{ mode: InstanceLayoutMode }>()
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
     gap: var(--mh-semantic-spacing-comfortable);
+    &:not(.is-empty) { align-content: start; }
   }
 
   &.is-empty { height: 100%; }

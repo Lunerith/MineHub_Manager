@@ -2,7 +2,7 @@
 // 引入依赖
 import { h, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { MButton, MEmpty, useMessage, useModal } from '@minehub/ui'
+import { MButton, MEmpty, MSpin, useMessage, useModal } from '@minehub/ui'
 import { getInstances } from '@/api'
 import type { InstanceListItem } from '@/api'
 import { InstanceLayout, PageLayout } from '@/layouts'
@@ -99,22 +99,25 @@ const actions: InstanceAction[] = [
       <InstanceToolbar v-model:layout="layout" />
     </template>
 
-    <MEmpty v-if="isLoading" title="正在加载实例" />
-    <MEmpty v-else-if="errorMessage" title="获取实例列表失败" :description="errorMessage">
-      <template #actions><MButton @click="loadInstances">重试</MButton></template>
-    </MEmpty>
-    <InstanceLayout v-else-if="!instances.length" :mode="layout" />
-    <InstanceLayout v-else-if="layout === 'grid'" :mode="layout">
-      <div v-for="(instance, index) in instances" :key="instance.id" class="motion-stagger-enter" :style="{ '--motion-stagger-index': index }">
-        <InstanceCard
-          :title="instance.name"
-          :on-control="(key) => handleControl(instance.name, key)"
-          @open-files="openInstancePage(instance.id, 'instanceFiles')"
-          @open-console="openInstancePage(instance.id, 'instanceConsole')"
-        />
-      </div>
-    </InstanceLayout>
+    <MSpin :spinning="isLoading" :delay="200" tip="正在加载实例" fill>
+      <MEmpty v-if="errorMessage" title="获取实例列表失败" :description="errorMessage">
+        <template #actions><MButton @click="loadInstances">重试</MButton></template>
+      </MEmpty>
+      <div v-else-if="isLoading && !instances.length" />
+      <InstanceLayout v-else-if="!instances.length" :mode="layout" />
+      <InstanceLayout v-else-if="layout === 'grid'" :mode="layout">
+        <div v-for="(instance, index) in instances" :key="instance.id" class="motion-stagger-enter" :style="{ '--motion-stagger-index': index }">
+          <InstanceCard
+            :title="instance.name"
+            :on-control="(key) => handleControl(instance.name, key)"
+            @open-files="openInstancePage(instance.id, 'instanceFiles')"
+            @open-console="openInstancePage(instance.id, 'instanceConsole')"
+          />
+        </div>
+      </InstanceLayout>
 
-    <InstanceLayout v-else :mode="layout" />
+      <InstanceLayout v-else :mode="layout" />
+    </MSpin>
   </PageLayout>
 </template>
+

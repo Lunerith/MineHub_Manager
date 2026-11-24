@@ -15,6 +15,50 @@ interface GuideSection {
 
 export const sections: GuideSection[] = [
   {
+    id: 'form', title: '表单', name: 'MForm / MFormItem',
+    description: '组织字段和校验提示, 反馈区域预留空间避免布局跳动。', exampleLabel: '字段校验与反馈',
+    code: `<MForm ref="formRef" :model="form" :rules="rules">\n  <MFormItem label="实例名称" path="name"><MInput v-model="form.name" /></MFormItem>\n</MForm>`,
+    api: [
+      { title: 'MForm 属性', rows: [
+        ['model', 'object', '必填', '表单数据'], ['rules', 'MFormRules', '—', '按字段名定义校验规则'],
+        ['labelPlacement', "'top' | 'left'", "'top'", '标签位置'], ['labelWidth', 'number | string', '—', '左侧标签宽度'],
+        ['disabled', 'boolean', 'false', '禁用表单内支持的控件']
+      ] },
+      { title: 'MForm 方法', rows: [
+        ['validate', '() => Promise<MFormResult>', '—', '校验所有已注册字段'],
+        ['validateField', '(path: string) => Promise<MFormResult>', '—', '校验指定字段'],
+        ['clearValidate', '(path?: string) => void', '—', '清除校验提示']
+      ] },
+      { title: 'MFormItem 属性和插槽', rows: [
+        ['label / path', 'string', '—', '字段标题 / 数据字段名'], ['required', 'boolean', '—', '覆盖必填标记'],
+        ['default / label / feedback', 'slot', '—', '字段控件 / 标题 / 反馈内容']
+      ] },
+      { title: 'MFormRule', rows: [
+        ['required / min / max', 'boolean / number', '—', '必填和长度限制'], ['message', 'string', '—', '校验失败提示'],
+        ['trigger', "'blur' | 'change' | 数组", '—', '交互校验时机, 不设置时均触发'],
+        ['validator', '(value, model) => boolean | string | void | Promise', '—', '自定义同步或异步校验']
+      ] }
+    ]
+  },
+  {
+    id: 'spin', title: '加载', name: 'MSpin',
+    description: '展示耗时不确定的加载状态, 支持覆盖内容。', exampleLabel: '尺寸、提示与遮罩',
+    code: `<MSpin tip="正在加载" />\n<MSpin :spinning="isLoading" tip="正在刷新"><Content /></MSpin>`,
+    api: [
+      { title: '属性', rows: [
+        ['spinning', 'boolean', 'true', '是否显示加载状态'],
+        ['size', "'small' | 'medium' | 'large'", "'medium'", '加载图标尺寸'],
+        ['tip', 'string', "''", '加载提示文字'],
+        ['delay', 'number', '0', '延迟显示时间, 单位毫秒'],
+        ['fill', 'boolean', 'false', '包裹内容时撑满可用高度']
+      ] },
+      { title: '插槽', rows: [
+        ['default', 'slot', '—', '需要遮罩的内容'],
+        ['indicator', 'slot', '—', '自定义加载图标']
+      ] }
+    ]
+  },
+  {
     id: 'progress', title: '进度条', name: 'MProgress',
     description: '展示确定数值的进度，支持标题、自定义文字和语义颜色。', exampleLabel: '数值、尺寸、状态与主题',
     code: `<MProgress :value="3" :max="4"><template #title>内存占用</template></MProgress>`,

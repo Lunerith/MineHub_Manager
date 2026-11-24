@@ -1,13 +1,13 @@
 <script setup lang="ts">
 // 引入依赖
-import { h, ref } from 'vue'
+import { h, reactive, ref } from 'vue'
 import { ChevronDown, ChevronsRight, CircleHelp, LayoutTemplate, LogOut, MessageSquareText, MousePointerClick, PanelLeft, Server, Settings, Shapes, SlidersHorizontal, UserRound } from 'lucide'
 import type { IconNode } from 'lucide'
 import {
-  MBreadcrumb, MButton, MCard, MConfigProvider, MContent, MDropdown, MEmpty, MFooter,
-  MHeader, MIcon, MInput, MLayout, MProgress, MSelect, MSegmented, MTag, MSidebar, MSidebarNav, MTooltip, useMessage, useModal
+  MBreadcrumb, MButton, MCard, MConfigProvider, MContent, MDropdown, MEmpty, MFooter, MForm, MFormItem,
+  MHeader, MIcon, MInput, MLayout, MProgress, MSelect, MSegmented, MSpin, MTag, MSidebar, MSidebarNav, MTooltip, useMessage, useModal
 } from '@minehub/ui'
-import type { MBreadcrumbItem, MDropdownItem, MSelectOption, MSelectValue, MSegmentedOption, MSegmentedValue, MSidebarNavItem } from '@minehub/ui'
+import type { MBreadcrumbItem, MDropdownItem, MFormInstance, MFormRules, MSelectOption, MSelectValue, MSegmentedOption, MSegmentedValue, MSidebarNavItem } from '@minehub/ui'
 import PageLayout from '@/layouts/modules/PageLayout.vue'
 import { StatusIndicator } from '@/components'
 import { sections } from './sections'
@@ -15,6 +15,8 @@ import ModalExample from './components/ModalExample.vue'
 
 // 定义每个组件卡片的图标
 const sectionIcons: Record<string, IconNode> = {
+  form: SlidersHorizontal,
+  spin: SlidersHorizontal,
   progress: SlidersHorizontal,
   tag: Shapes,
   statusIndicator: CircleHelp,
@@ -36,6 +38,18 @@ const sectionIcons: Record<string, IconNode> = {
 }
 
 // 定义示例数据和交互状态
+const formRef = ref<MFormInstance | null>(null)
+const formDisabled = ref(false)
+const formData = reactive({ name: '', serverType: null as MSelectValue | null })
+const formRules: MFormRules = {
+  name: [
+    { required: true, message: '请输入实例名称', trigger: 'blur' },
+    { min: 2, max: 32, message: '名称长度应为 2 至 32 个字符', trigger: 'blur' },
+    { validator: async (value) => value !== 'admin' || '该名称不可用', trigger: 'blur' }
+  ],
+  serverType: { required: true, message: '请选择服务端类型', trigger: 'change' }
+}
+const spinLoading = ref(true)
 const progressValue = ref(35)
 const tagTypes = ['default', 'primary', 'success', 'warning', 'error', 'info'] as const
 const buttonTypes = ['primary', 'success', 'warning', 'error', 'info', 'text'] as const
@@ -79,6 +93,15 @@ const inputValue = ref('MineHub')
 const passwordValue = ref('')
 const inputSizes = ['small', 'medium', 'large'] as const
 
+// 绑定表单示例实例
+function setFormRef(instance: unknown) { formRef.value = instance as MFormInstance | null }
+
+// 校验表单示例并提示结果
+async function submitForm() {
+  const result = await formRef.value?.validate()
+  if (result?.valid) message.success('校验通过')
+}
+
 // 展示由业务组件组织内容的模态框
 function openModal(event: MouseEvent, positionAbove = false, mask = true) {
   modal.open({
@@ -114,7 +137,18 @@ function selectNav(item: MSidebarNavItem, event: MouseEvent) {
         <div class="stage">
           <div class="stage__label">{{ section.exampleLabel }}</div>
             <div class="stage__body">
-              <div v-if="section.id === 'card'" class="input-demos">
+              <div v-if="section.id === 'form'" class="form-demo">
+                <MForm :ref="setFormRef" :model="formData" :rules="formRules" :disabled="formDisabled">
+                  <MFormItem label="实例名称" path="name"><MInput v-model="formData.name" placeholder="请输入实例名称" /></MFormItem>
+                  <MFormItem label="服务端类型" path="serverType"><MSelect v-model="formData.serverType" :options="selectOptions" /></MFormItem>
+                  <div class="demo-items">
+                    <MButton type="primary" @click="submitForm">校验</MButton>
+                    <MButton @click="formRef?.clearValidate()">清除提示</MButton>
+                    <MButton @click="formDisabled = !formDisabled">{{ formDisabled ? '启用表单' : '禁用表单' }}</MButton>
+                  </div>
+                </MForm>
+              </div>
+              <div v-else-if="section.id === 'card'" class="input-demos">
                 <MCard title="默认卡片">带背景和边框</MCard>
                 <MCard title="透明卡片" transparent>透明背景, 无边框</MCard>
               </div>
@@ -180,6 +214,19 @@ function selectNav(item: MSidebarNavItem, event: MouseEvent) {
                   </div>
                 </div>
               </template>
+
+              <div v-else-if="section.id === 'spin'" class="spin-demos">
+                <div class="demo-items">
+                  <MSpin size="small" />
+                  <MSpin tip="正在加载" />
+                  <MSpin size="large" />
+                  <MButton size="small" @click="spinLoading = !spinLoading">{{ spinLoading ? '结束加载' : '开始加载' }}</MButton>
+                </div>
+                <MSpin :spinning="spinLoading" :delay="300" tip="正在刷新">
+                  <MCard title="服务器实例">加载时遮罩覆盖此区域 <MButton size="small" @click="message.info('点击成功')">测试交互</MButton></MCard>
+                </MSpin>
+                <MConfigProvider theme="dark"><div class="spin-dark"><MSpin tip="正在加载"><MCard title="深色主题">加载时显示遮罩</MCard></MSpin></div></MConfigProvider>
+              </div>
 
               <div v-else-if="section.id === 'progress'" class="progress-demos">
                 <MProgress :value="progressValue"><template #title>下载进度</template></MProgress>
@@ -392,6 +439,11 @@ function selectNav(item: MSidebarNavItem, event: MouseEvent) {
   color: var(--mh-semantic-color-text-secondary);
   font-size: var(--mh-semantic-font-size-caption);
 }
+
+.spin-demos { display: grid; gap: var(--mh-semantic-spacing-comfortable); }
+.form-demo { max-width: 400px; }
+.spin-demos :deep(.m-config-provider) { height: auto; min-height: 0; }
+.spin-dark { padding: var(--mh-semantic-spacing-comfortable); }
 
 .progress-demos { display: grid; gap: var(--mh-semantic-spacing-comfortable); }
 .progress-demos :deep(.m-config-provider) { height: auto; min-height: 0; }
