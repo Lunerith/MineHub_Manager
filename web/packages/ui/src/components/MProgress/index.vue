@@ -68,6 +68,7 @@ const percent = computed(() => {
     border-radius: var(--mh-components-progress-radius);
 
   }
+
   &__fill {
     height: 100%;
     overflow: hidden;
@@ -87,7 +88,12 @@ const percent = computed(() => {
       content: '';
       position: absolute;
       background: linear-gradient(90deg, transparent 25%, var(--mh-components-progress-motion-shimmer-color) 50%, transparent 75%);
-      @include motion.animation($name: m-progress-shimmer, $duration: var(--mh-components-progress-motion-shimmer-duration), $easing: var(--mh-semantic-motion-easing-linear), $iteration-count: infinite);
+      @include motion.animation(
+        $name: m-progress-shimmer,
+        $iteration-count: infinite,
+        $easing: var(--mh-components-progress-motion-easing-linear),
+        $duration: var(--mh-components-progress-motion-shimmer-duration),
+      );
     }
   }
 

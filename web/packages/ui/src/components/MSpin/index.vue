@@ -36,7 +36,11 @@ watch(() => [props.spinning, props.delay] as const, ([spinning, delay], _, onCle
     <slot />
     <div v-if="visible" class="m-spin__loading" :class="{ 'm-spin__loading--mask': $slots.default }">
       <div class="m-spin__indicator">
-        <slot name="indicator"><span class="m-spin__icon motion-spin"><MIcon :icon="LoaderCircle" :size="props.size === 'small' ? 16 : props.size === 'large' ? 32 : 24" /></span></slot>
+        <slot name="indicator">
+          <span class="m-spin__icon motion-spin">
+            <MIcon :icon="LoaderCircle" :size="props.size === 'small' ? 16 : props.size === 'large' ? 32 : 24" />
+          </span>
+        </slot>
         <span v-if="props.tip" class="m-spin__tip">{{ props.tip }}</span>
       </div>
     </div>
@@ -60,7 +64,7 @@ watch(() => [props.spinning, props.delay] as const, ([spinning, delay], _, onCle
     position: absolute;
     inset: 0;
     z-index: 1;
-    background: color-mix(in srgb, var(--mh-semantic-color-surface-default) 80%, transparent);
+    background: color-mix(in srgb, var(--mh-components-spin-color-surface-default) 80%, transparent);
   }
 
   &__indicator {
@@ -68,13 +72,13 @@ watch(() => [props.spinning, props.delay] as const, ([spinning, delay], _, onCle
     align-items: center;
     flex-direction: column;
     justify-content: center;
-    gap: var(--mh-semantic-spacing-default);
-    color: var(--mh-semantic-color-text-secondary);
+    gap: var(--mh-components-spin-spacing-default);
+    color: var(--mh-components-spin-color-text-secondary);
   }
 
   &__tip {
-    font-size: var(--mh-semantic-font-size-caption);
-    line-height: var(--mh-semantic-line-height-body);
+    font-size: var(--mh-components-spin-font-size-caption);
+    line-height: var(--mh-components-spin-line-height-body);
   }
 }
 </style>

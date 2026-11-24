@@ -3,10 +3,10 @@
 import { MIcon } from '../MIcon'
 import { MEmpty } from '../MEmpty'
 import { ChevronDown, Check } from 'lucide'
+import { formItemKey } from '../MForm/context'
 import { computed, inject, ref, watch } from 'vue'
 import { useFloatingPosition } from '../../composables'
 import { uiConfigKey } from '../MConfigProvider/context'
-import { formItemKey } from '../MForm/context'
 import type { MSelectEmits, MSelectOption, MSelectProps } from './types'
 
 // 定义组件选项
@@ -30,12 +30,12 @@ const emit = defineEmits<MSelectEmits>()
 const internalOpen = ref(false)
 const config = inject(uiConfigKey, null)
 const formItem = inject(formItemKey, null)
-const isDisabled = computed(() => props.disabled || (formItem?.disabled.value ?? false))
-const isError = computed(() => props.status === 'error' || !!formItem?.error.value)
 const isOpen = computed(() => props.open ?? internalOpen.value)
 const portalTarget = computed(() => config?.providerElement.value ?? null)
-const selectedOption = computed(() => props.options.find((option) => option.value === props.modelValue))
+const isError = computed(() => props.status === 'error' || !!formItem?.error.value)
+const isDisabled = computed(() => props.disabled || (formItem?.disabled.value ?? false))
 const width = computed(() => typeof props.width === 'number' ? `${props.width}px` : props.width)
+const selectedOption = computed(() => props.options.find((option) => option.value === props.modelValue))
 const { reference, floating, floatingStyles, isPositioned, placement } = useFloatingPosition({ open: isOpen, matchReferenceWidth: true })
 
 // 更新浮层显示状态并通知调用方
@@ -113,8 +113,8 @@ watch(isDisabled, (disabled) => { if (disabled) setOpen(false) })
   background: var(--mh-components-input-background-default);
   border: 1px solid var(--mh-components-input-border-default);
   transition:
-    border-color var(--mh-semantic-motion-duration-default) var(--mh-semantic-motion-easing-standard),
-    background-color var(--mh-semantic-motion-duration-default) var(--mh-semantic-motion-easing-standard);
+    border-color var(--mh-components-select-motion-duration-default) var(--mh-components-select-motion-easing-standard),
+    background-color var(--mh-components-select-motion-duration-default) var(--mh-components-select-motion-easing-standard);
 
   &__menu {
     display: flex;
@@ -152,7 +152,7 @@ watch(isDisabled, (disabled) => { if (disabled) setOpen(false) })
     &:hover:not(:disabled) { background: var(--mh-components-dropdown-item-background-hover); }
     &:disabled { color: var(--mh-components-dropdown-item-text-disabled); cursor: not-allowed; }
     &:active:not(:disabled) { background: var(--mh-components-dropdown-item-background-active); }
-    &.is-selected:not(:disabled) { color: var(--mh-semantic-color-brand-foreground); background: var(--mh-semantic-color-brand-wash); }
+    &.is-selected:not(:disabled) { color: var(--mh-components-select-color-brand-foreground); background: var(--mh-components-select-color-brand-wash); }
   }
 
   &__floating { z-index: var(--mh-components-dropdown-z-index); }

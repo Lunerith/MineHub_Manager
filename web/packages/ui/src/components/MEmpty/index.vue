@@ -37,43 +37,43 @@ const props = withDefaults(defineProps<MEmptyProps>(), {
   flex-direction: column;
   overflow-wrap: anywhere;
   justify-content: center;
-  padding: var(--mh-semantic-spacing-tall) var(--mh-semantic-spacing-comfortable);
+  padding: var(--mh-components-empty-spacing-tall) var(--mh-components-empty-spacing-comfortable);
 
   &__icon {
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--mh-semantic-color-icon-secondary);
-    margin-bottom: var(--mh-semantic-spacing-comfortable);
+    color: var(--mh-components-empty-color-icon-secondary);
+    margin-bottom: var(--mh-components-empty-spacing-comfortable);
   }
 
   &__title {
-    color: var(--mh-semantic-color-text-primary);
-    font-size: var(--mh-semantic-font-size-body);
-    font-weight: var(--mh-semantic-font-weight-medium);
-    line-height: var(--mh-semantic-line-height-heading);
+    color: var(--mh-components-empty-color-text-primary);
+    font-size: var(--mh-components-empty-font-size-body);
+    font-weight: var(--mh-components-empty-font-weight-medium);
+    line-height: var(--mh-components-empty-line-height-heading);
   }
 
   &__description {
-    margin-top: var(--mh-semantic-spacing-compact);
-    color: var(--mh-semantic-color-text-secondary);
-    font-size: var(--mh-semantic-font-size-caption);
-    line-height: var(--mh-semantic-line-height-body);
+    margin-top: var(--mh-components-empty-spacing-compact);
+    color: var(--mh-components-empty-color-text-secondary);
+    font-size: var(--mh-components-empty-font-size-caption);
+    line-height: var(--mh-components-empty-line-height-body);
   }
 
   &__actions {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: var(--mh-semantic-spacing-default);
-    margin-top: var(--mh-semantic-spacing-comfortable);
+    gap: var(--mh-components-empty-spacing-default);
+    margin-top: var(--mh-components-empty-spacing-comfortable);
   }
 
   &--small {
-    padding: var(--mh-semantic-spacing-comfortable) var(--mh-semantic-spacing-default);
+    padding: var(--mh-components-empty-spacing-comfortable) var(--mh-components-empty-spacing-default);
 
-    .m-empty__icon { margin-bottom: var(--mh-semantic-spacing-default); }
-    .m-empty__actions { margin-top: var(--mh-semantic-spacing-default); }
+    .m-empty__icon { margin-bottom: var(--mh-components-empty-spacing-default); }
+    .m-empty__actions { margin-top: var(--mh-components-empty-spacing-default); }
   }
 }
 </style>

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 // 引入依赖
 import { uiConfigKey } from './context'
-import MMessage from '../MMessage/index.vue'
 import MModal from '../MModal/index.vue'
+import MMessage from '../MMessage/index.vue'
 import { useModalState } from '../MModal/useModalState'
 import type { MConfigProviderProps, UiTheme } from './types'
 import { useMessageState } from '../MMessage/useMessageState'
@@ -15,8 +15,8 @@ defineOptions({ name: 'MConfigProvider' })
 const props = defineProps<MConfigProviderProps>()
 
 // 继承父级主题并向后代提供响应式配置 & 获取配置器根元素作为浮层挂载点
-const messages = useMessageState()
 const modals = useModalState()
+const messages = useMessageState()
 const parentConfig = inject(uiConfigKey, null)
 const provider = useTemplateRef<HTMLElement>('provider')
 const currentTheme = computed<UiTheme>(() => props.theme ?? parentConfig?.theme.value ?? 'light')

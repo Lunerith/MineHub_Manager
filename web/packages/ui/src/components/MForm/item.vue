@@ -14,7 +14,7 @@ const props = withDefaults(defineProps<MFormItemProps>(), {
   required: undefined
 })
 
-// 校验版本号
+// 标记校验版本, 防止过期结果覆盖当前状态
 let validationVersion = 0
 
 // 定义变量
@@ -52,25 +52,46 @@ async function validate(trigger?: MFormTrigger): Promise<string> {
 }
 
 // 清除提示并使未完成的校验结果失效
-function clear() { validationVersion++; error.value = '' }
+function clear() {
+  validationVersion++;
+  error.value = ''
+}
 
 // 等待表单数据更新后触发字段校验
-function notify(trigger: MFormTrigger) { void nextTick(() => { void validate(trigger) }) }
+function notify(trigger: MFormTrigger) {
+  void nextTick(() => {
+    void validate(trigger)
+  })
+}
+
+// 注册表单项并在卸载时清理校验状态
 const field: FormField = { path: () => props.path, validate, clear }
 const unregister = form?.register(field)
 onBeforeUnmount(() => { clear(); unregister?.() })
-provide(formItemKey, { disabled: computed(() => form?.disabled.value ?? false), error, invalidate: () => { validationVersion++ }, notify })
+
+// 向控件提供表单项状态和校验通知
+provide(formItemKey, {
+  error,
+  notify,
+  invalidate: () => { validationVersion++ },
+  disabled: computed(() => form?.disabled.value ?? false)
+})
 </script>
 
 <template>
   <div class="m-form-item" :class="`m-form-item--${form?.labelPlacement.value ?? 'top'}`">
     <div v-if="$slots.label || label" class="m-form-item__label" :style="labelStyle">
-      <span v-if="required" class="m-form-item__required">*</span><slot name="label">{{ label }}</slot>
+      <span v-if="required" class="m-form-item__required">*</span>
+      <slot name="label">{{ label }}</slot>
     </div>
     <div class="m-form-item__body">
       <slot />
       <div class="m-form-item__feedback" :title="error || undefined">
-        <Transition name="m-form-feedback"><span v-if="error || $slots.feedback" class="m-form-item__message"><slot name="feedback">{{ error }}</slot></span></Transition>
+        <Transition enter-active-class="motion-fade-in" leave-active-class="motion-fade-out">
+          <span v-if="error || $slots.feedback" class="m-form-item__message">
+            <slot name="feedback">{{ error }}</slot>
+          </span>
+        </Transition>
       </div>
     </div>
   </div>
@@ -88,19 +109,19 @@ provide(formItemKey, { disabled: computed(() => form?.disabled.value ?? false), 
 
   &__label {
     flex: none;
-    color: var(--mh-semantic-color-text-primary);
-    font-size: var(--mh-semantic-font-size-body);
-    line-height: var(--mh-semantic-line-height-body);
-    padding-bottom: var(--mh-semantic-spacing-compact);
+    color: var(--mh-components-form-color-text-primary);
+    font-size: var(--mh-components-form-font-size-body);
+    line-height: var(--mh-components-form-line-height-body);
+    padding-bottom: var(--mh-components-form-spacing-compact);
   }
 
   &--left &__label {
-    padding: var(--mh-semantic-spacing-default) var(--mh-semantic-spacing-default) 0 0;
+    padding: var(--mh-components-form-spacing-default) var(--mh-components-form-spacing-default) 0 0;
   }
 
   &__required {
-    margin-right: var(--mh-semantic-spacing-tight);
-    color: var(--mh-semantic-color-feedback-error-text);
+    margin-right: var(--mh-components-form-spacing-tight);
+    color: var(--mh-components-form-color-feedback-error-text);
   }
 
   &__body {
@@ -112,9 +133,9 @@ provide(formItemKey, { disabled: computed(() => form?.disabled.value ?? false), 
     height: 24px;
     overflow: hidden;
     position: relative;
-    font-size: var(--mh-semantic-font-size-caption);
-    line-height: var(--mh-semantic-line-height-body);
-    color: var(--mh-semantic-color-feedback-error-text);
+    font-size: var(--mh-components-form-font-size-caption);
+    line-height: var(--mh-components-form-line-height-body);
+    color: var(--mh-components-form-color-feedback-error-text);
   }
 
   &__message {
@@ -126,14 +147,4 @@ provide(formItemKey, { disabled: computed(() => form?.disabled.value ?? false), 
   }
 }
 
-.m-form-feedback-enter-active, .m-form-feedback-leave-active {
-  transition:
-    opacity var(--mh-semantic-motion-duration-fast) var(--mh-semantic-motion-easing-standard),
-    transform var(--mh-semantic-motion-duration-fast) var(--mh-semantic-motion-easing-standard);
-}
-
-.m-form-feedback-enter-from, .m-form-feedback-leave-to {
-  opacity: 0;
-  transform: translateY(-4px);
-}
 </style>

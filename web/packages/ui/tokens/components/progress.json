@@ -1,6 +1,7 @@
 {
   "components": {
     "progress": {
+      "motionEasingLinear": { "$type": "cubicBezier", "$value": "{semantic.motion.easing.linear}" },
       "track": { "$type": "color", "$value": "{semantic.color.surface.muted}" },
       "primary": { "$type": "color", "$value": "{semantic.color.brand.default}" },
       "success": { "$type": "color", "$value": "{semantic.color.feedback.success.icon}" },

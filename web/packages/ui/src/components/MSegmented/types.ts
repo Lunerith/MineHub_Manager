@@ -5,6 +5,7 @@ import type { UiSize } from '../../types'
 // 定义分段选项的值和显示内容
 export type MSegmentedValue = string | number
 
+// 定义分段控制器选项
 export interface MSegmentedOption {
   label: string
   icon?: IconNode

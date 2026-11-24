@@ -1,0 +1,14 @@
+{
+  "components": {
+    "form": {
+      "colorFeedbackErrorText": { "$type": "color", "$value": "{semantic.color.feedback.error.text}" },
+      "colorTextPrimary": { "$type": "color", "$value": "{semantic.color.text.primary}" },
+      "fontSizeBody": { "$type": "dimension", "$value": "{semantic.fontSize.body}" },
+      "fontSizeCaption": { "$type": "dimension", "$value": "{semantic.fontSize.caption}" },
+      "lineHeightBody": { "$type": "number", "$value": "{semantic.lineHeight.body}" },
+      "spacingCompact": { "$type": "dimension", "$value": "{semantic.spacing.compact}" },
+      "spacingDefault": { "$type": "dimension", "$value": "{semantic.spacing.default}" },
+      "spacingTight": { "$type": "dimension", "$value": "{semantic.spacing.tight}" }
+    }
+  }
+}

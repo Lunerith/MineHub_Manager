@@ -24,10 +24,8 @@ let collapseTimer: ReturnType<typeof setTimeout> | undefined
 
 // 定义变量
 const transitions = new Map<Element, () => void>()
-const { hostStyle, itemStyle, elementRef, beforeLeave } = useMessageLayout(props)
+const { hostStyle, itemStyle, elementRef, beforeLeave, scrollable } = useMessageLayout(props)
 const icons = { success: CircleCheck, info: Info, warning: CircleAlert, error: CircleX }
-
-
 
 // 悬浮进入时立即展开并取消延迟收起
 function expand(event: PointerEvent) {
@@ -73,7 +71,7 @@ onBeforeUnmount(() => { clearTimeout(collapseTimer); transitions.forEach((cleanu
 </script>
 
 <template>
-  <div class="m-message-host" :class="{ 'is-expanded': expanded, 'is-empty': !items.length }" :style="hostStyle" @pointerenter="expand" @pointerleave="collapse">
+  <div class="m-message-host" :class="{ 'is-expanded': expanded, 'is-scrollable': scrollable, 'is-empty': !items.length }" :style="hostStyle" @pointerenter="expand" @pointerleave="collapse">
     <TransitionGroup
       name="motion-message"
       @after-leave="afterLeave"
@@ -109,17 +107,17 @@ onBeforeUnmount(() => { clearTimeout(collapseTimer); transitions.forEach((cleanu
   left: 50%;
   position: absolute;
   box-sizing: border-box;
-  color: var(--mh-semantic-color-text-primary);
-  font-size: var(--mh-semantic-font-size-body);
+  color: var(--mh-components-message-color-text-primary);
+  font-size: var(--mh-components-message-font-size-body);
 
   &__surface {
     width: 100%;
     height: 100%;
     overflow: hidden;
     position: relative;
-    box-shadow: var(--mh-semantic-shadow-floating);
-    border-radius: var(--mh-semantic-radius-default);
-    background: var(--mh-semantic-color-surface-default);
+    box-shadow: var(--mh-components-message-shadow-floating);
+    border-radius: var(--mh-components-message-radius-default);
+    background: var(--mh-components-message-color-surface-default);
 
     &::after {
       inset: 0;
@@ -127,7 +125,7 @@ onBeforeUnmount(() => { clearTimeout(collapseTimer); transitions.forEach((cleanu
       position: absolute;
       pointer-events: none;
       border-radius: inherit;
-      border: 1px solid var(--mh-semantic-color-border-default);
+      border: 1px solid var(--mh-components-message-color-border-default);
     }
   }
 
@@ -136,8 +134,8 @@ onBeforeUnmount(() => { clearTimeout(collapseTimer); transitions.forEach((cleanu
     position: fixed;
     transform: translateX(-50%);
     max-width: calc(100vw - 32px);
-    top: var(--mh-semantic-spacing-wide);
-    z-index: var(--mh-semantic-z-index-message);
+    top: var(--mh-components-message-spacing-wide);
+    z-index: var(--mh-components-message-z-index-message);
     max-height: calc(100dvh - 48px);
     scrollbar-width: thin;
   }
@@ -147,16 +145,16 @@ onBeforeUnmount(() => { clearTimeout(collapseTimer); transitions.forEach((cleanu
     width: max-content;
     align-items: center;
     box-sizing: border-box;
-    gap: var(--mh-semantic-spacing-default);
     max-width: min(480px, calc(100vw - 32px));
-    padding: var(--mh-semantic-spacing-relaxed) var(--mh-semantic-spacing-comfortable);
-    transition: opacity var(--mh-semantic-motion-duration-fast) var(--mh-semantic-motion-easing-standard);
+    gap: var(--mh-components-message-spacing-default);
+    padding: var(--mh-components-message-spacing-relaxed) var(--mh-components-message-spacing-comfortable);
+    transition: opacity var(--mh-components-message-motion-duration-fast) var(--mh-components-message-motion-easing-standard);
   }
 
   &__icon {
     flex: none;
     display: flex;
-    color: var(--mh-semantic-color-feedback-info-icon);
+    color: var(--mh-components-message-color-feedback-info-icon);
   }
 
   &__close {
@@ -165,20 +163,21 @@ onBeforeUnmount(() => { clearTimeout(collapseTimer); transitions.forEach((cleanu
     display: flex;
     cursor: pointer;
     background: transparent;
-    padding: var(--mh-semantic-spacing-tight);
-    color: var(--mh-semantic-color-icon-secondary);
-    border-radius: var(--mh-semantic-radius-default);
+    padding: var(--mh-components-message-spacing-tight);
+    color: var(--mh-components-message-color-icon-secondary);
+    border-radius: var(--mh-components-message-radius-default);
   }
 }
 
 .m-message.is-stacked { pointer-events: none; }
 .m-message-host.is-empty { pointer-events: none; }
 .m-message.is-stacked .m-message__body { opacity: 0; }
-.m-message-host.is-expanded { overflow: hidden auto; }
+.m-message-host.is-expanded { overflow: hidden; }
+.m-message-host.is-scrollable { overflow-y: auto; }
 .m-message__content { min-width: 0; overflow-wrap: anywhere; }
 .m-message.is-stacked .m-message__surface { box-shadow: none; }
-.m-message--error .m-message__icon { color: var(--mh-semantic-color-feedback-error-icon); }
-.m-message__close:hover { background: var(--mh-semantic-color-action-text-background-hover); }
-.m-message--success .m-message__icon { color: var(--mh-semantic-color-feedback-success-icon); }
-.m-message--warning .m-message__icon { color: var(--mh-semantic-color-feedback-warning-icon); }
+.m-message--error .m-message__icon { color: var(--mh-components-message-color-feedback-error-icon); }
+.m-message__close:hover { background: var(--mh-components-message-color-action-text-background-hover); }
+.m-message--success .m-message__icon { color: var(--mh-components-message-color-feedback-success-icon); }
+.m-message--warning .m-message__icon { color: var(--mh-components-message-color-feedback-warning-icon); }
 </style>

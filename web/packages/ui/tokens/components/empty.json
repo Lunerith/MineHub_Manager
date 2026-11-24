@@ -1,0 +1,18 @@
+{
+  "components": {
+    "empty": {
+      "colorIconSecondary": { "$type": "color", "$value": "{semantic.color.icon.secondary}" },
+      "colorTextPrimary": { "$type": "color", "$value": "{semantic.color.text.primary}" },
+      "colorTextSecondary": { "$type": "color", "$value": "{semantic.color.text.secondary}" },
+      "fontSizeBody": { "$type": "dimension", "$value": "{semantic.fontSize.body}" },
+      "fontSizeCaption": { "$type": "dimension", "$value": "{semantic.fontSize.caption}" },
+      "fontWeightMedium": { "$type": "fontWeight", "$value": "{semantic.fontWeight.medium}" },
+      "lineHeightBody": { "$type": "number", "$value": "{semantic.lineHeight.body}" },
+      "lineHeightHeading": { "$type": "number", "$value": "{semantic.lineHeight.heading}" },
+      "spacingComfortable": { "$type": "dimension", "$value": "{semantic.spacing.comfortable}" },
+      "spacingCompact": { "$type": "dimension", "$value": "{semantic.spacing.compact}" },
+      "spacingDefault": { "$type": "dimension", "$value": "{semantic.spacing.default}" },
+      "spacingTall": { "$type": "dimension", "$value": "{semantic.spacing.tall}" }
+    }
+  }
+}

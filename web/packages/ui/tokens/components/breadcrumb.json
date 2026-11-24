@@ -1,0 +1,16 @@
+{
+  "components": {
+    "breadcrumb": {
+      "colorActionTextBackgroundHover": { "$type": "color", "$value": "{semantic.color.action.text.background.hover}" },
+      "colorIconDisabled": { "$type": "color", "$value": "{semantic.color.icon.disabled}" },
+      "colorTextPrimary": { "$type": "color", "$value": "{semantic.color.text.primary}" },
+      "colorTextSecondary": { "$type": "color", "$value": "{semantic.color.text.secondary}" },
+      "fontSizeBody": { "$type": "dimension", "$value": "{semantic.fontSize.body}" },
+      "motionDurationFast": { "$type": "duration", "$value": "{semantic.motion.duration.fast}" },
+      "radiusDefault": { "$type": "dimension", "$value": "{semantic.radius.default}" },
+      "spacingCompact": { "$type": "dimension", "$value": "{semantic.spacing.compact}" },
+      "spacingDefault": { "$type": "dimension", "$value": "{semantic.spacing.default}" },
+      "spacingSnug": { "$type": "dimension", "$value": "{semantic.spacing.snug}" }
+    }
+  }
+}

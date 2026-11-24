@@ -115,10 +115,10 @@ watch(() => props.disabled, (disabled) => { if (disabled) setOpen(false) })
     cursor: pointer;
     align-items: center;
     display: inline-flex;
-    gap: var(--mh-semantic-spacing-default);
+    gap: var(--mh-components-dropdown-spacing-default);
     border-radius: var(--mh-components-dropdown-trigger-radius);
     padding: var(--mh-components-dropdown-trigger-padding-vertical) var(--mh-components-dropdown-trigger-padding-horizontal);
-    @include motion.transition($property: background-color, $duration: var(--mh-semantic-motion-duration-fast));
+    @include motion.transition($property: background-color, $duration: var(--mh-components-dropdown-motion-duration-fast));
 
     &.is-disabled { cursor: not-allowed; color: var(--mh-components-dropdown-trigger-text-disabled); }
     &:hover:not(.is-disabled) { background-color: var(--mh-components-dropdown-trigger-background-hover); }
@@ -145,7 +145,7 @@ watch(() => props.disabled, (disabled) => { if (disabled) setOpen(false) })
     gap: var(--mh-components-dropdown-item-gap);
     color: var(--mh-components-dropdown-item-text-default);
     border-radius: var(--mh-components-dropdown-item-radius);
-    @include motion.transition($property: background-color, $duration: var(--mh-semantic-motion-duration-fast));
+    @include motion.transition($property: background-color, $duration: var(--mh-components-dropdown-motion-duration-fast));
 
     &.is-danger { color: var(--mh-components-dropdown-item-text-danger); }
     &:disabled { color: var(--mh-components-dropdown-item-text-disabled); cursor: not-allowed; }

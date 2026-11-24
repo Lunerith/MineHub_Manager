@@ -1,0 +1,10 @@
+{
+  "components": {
+    "select": {
+      "colorBrandForeground": { "$type": "color", "$value": "{semantic.color.brand.foreground}" },
+      "colorBrandWash": { "$type": "color", "$value": "{semantic.color.brand.wash}" },
+      "motionDurationDefault": { "$type": "duration", "$value": "{semantic.motion.duration.default}" },
+      "motionEasingStandard": { "$type": "cubicBezier", "$value": "{semantic.motion.easing.standard}" }
+    }
+  }
+}

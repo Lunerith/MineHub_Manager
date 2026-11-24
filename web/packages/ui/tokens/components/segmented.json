@@ -1,6 +1,8 @@
 {
   "components": {
     "segmented": {
+      "motionDurationFast": { "$type": "duration", "$value": "{semantic.motion.duration.fast}" },
+      "motionEasingStandard": { "$type": "cubicBezier", "$value": "{semantic.motion.easing.standard}" },
       "background": { "$type": "color", "$value": "{semantic.color.surface.muted}" },
       "radius": { "$type": "dimension", "$value": "{semantic.radius.default}" },
       "padding": { "$type": "dimension", "$value": "{semantic.spacing.tight}" },

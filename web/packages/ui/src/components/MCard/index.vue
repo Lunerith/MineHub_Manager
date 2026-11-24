@@ -27,54 +27,54 @@ defineProps<MCardProps>()
 <style scoped lang="scss">
 .m-card {
   box-sizing: border-box;
-  border-radius: var(--mh-semantic-radius-default);
-  background-color: var(--mh-semantic-color-surface-default);
-  border: 1px solid var(--mh-semantic-color-border-default);
+  border-radius: var(--mh-components-card-radius-default);
+  background-color: var(--mh-components-card-color-surface-default);
+  border: 1px solid var(--mh-components-card-color-border-default);
 
   &__header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--mh-semantic-spacing-default);
-    padding: var(--mh-semantic-spacing-comfortable) var(--mh-semantic-spacing-wide);
+    gap: var(--mh-components-card-spacing-default);
+    padding: var(--mh-components-card-spacing-comfortable) var(--mh-components-card-spacing-wide);
   }
 
   &__heading {
     min-width: 0;
     display: flex;
     align-items: center;
-    gap: var(--mh-semantic-spacing-default);
+    gap: var(--mh-components-card-spacing-default);
   }
 
   &__icon {
     flex: none;
-    font-size: var(--mh-semantic-font-size-large);
-    color: var(--mh-semantic-color-icon-secondary);
+    font-size: var(--mh-components-card-font-size-large);
+    color: var(--mh-components-card-color-icon-secondary);
   }
 
   &__title {
     margin: 0;
-    color: var(--mh-semantic-color-text-primary);
-    font-size: var(--mh-semantic-font-size-large);
-    font-weight: var(--mh-semantic-font-weight-medium);
-    line-height: var(--mh-semantic-line-height-heading);
+    color: var(--mh-components-card-color-text-primary);
+    font-size: var(--mh-components-card-font-size-large);
+    font-weight: var(--mh-components-card-font-weight-medium);
+    line-height: var(--mh-components-card-line-height-heading);
   }
 
   &__actions {
     flex: none;
     display: flex;
     align-items: center;
-    gap: var(--mh-semantic-spacing-compact);
+    gap: var(--mh-components-card-spacing-compact);
   }
 
   &__footer {
     display: flex;
     align-items: center;
-    gap: var(--mh-semantic-spacing-default);
-    padding: var(--mh-semantic-spacing-default) var(--mh-semantic-spacing-wide);
+    gap: var(--mh-components-card-spacing-default);
+    padding: var(--mh-components-card-spacing-default) var(--mh-components-card-spacing-wide);
   }
 
   &.is-transparent { background-color: transparent; border: 0; }
-  &__body { padding: var(--mh-semantic-spacing-comfortable) var(--mh-semantic-spacing-wide); }
+  &__body { padding: var(--mh-components-card-spacing-comfortable) var(--mh-components-card-spacing-wide); }
 }
 </style>

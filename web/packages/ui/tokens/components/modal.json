@@ -1,6 +1,12 @@
 {
   "components": {
     "modal": {
+      "motionDurationDefault": { "$type": "duration", "$value": "{semantic.motion.duration.default}" },
+      "motionDurationExit": { "$type": "duration", "$value": "{semantic.motion.duration.exit}" },
+      "motionEasingEnter": { "$type": "cubicBezier", "$value": "{semantic.motion.easing.enter}" },
+      "motionEasingExit": { "$type": "cubicBezier", "$value": "{semantic.motion.easing.exit}" },
+      "spacingComfortable": { "$type": "dimension", "$value": "{semantic.spacing.comfortable}" },
+      "zIndexModal": { "$type": "number", "$value": "{semantic.zIndex.modal}" },
       "mask": { "$type": "color", "$value": "{core.color.blackAlpha.a73}" }
     }
   }

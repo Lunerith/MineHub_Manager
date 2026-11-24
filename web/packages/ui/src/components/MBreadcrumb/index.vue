@@ -34,38 +34,49 @@ const props = defineProps<MBreadcrumbProps>()
   overflow: hidden;
   position: relative;
   align-items: center;
-  font-size: var(--mh-semantic-font-size-body);
+  font-size: var(--mh-components-breadcrumb-font-size-body);
 
   &__entry {
     min-width: 0;
     display: flex;
     align-items: center;
-    color: var(--mh-semantic-color-text-secondary);
+    color: var(--mh-components-breadcrumb-color-text-secondary);
 
-    &.is-current { color: var(--mh-semantic-color-text-primary); }
+    &.is-current { color: var(--mh-components-breadcrumb-color-text-primary); }
   }
 
   &__item {
     min-width: 0;
     display: flex;
     align-items: center;
-    gap: var(--mh-semantic-spacing-snug);
-    border-radius: var(--mh-semantic-radius-default);
-    padding: var(--mh-semantic-spacing-compact) var(--mh-semantic-spacing-default);
-    @include motion.transition($property: background-color, $duration: var(--mh-semantic-motion-duration-fast));
+    gap: var(--mh-components-breadcrumb-spacing-snug);
+    border-radius: var(--mh-components-breadcrumb-radius-default);
+    padding: var(--mh-components-breadcrumb-spacing-compact) var(--mh-components-breadcrumb-spacing-default);
+    @include motion.transition($property: background-color, $duration: var(--mh-components-breadcrumb-motion-duration-fast));
 
-    &:hover { background: var(--mh-semantic-color-action-text-background-hover); }
+    &:hover { background: var(--mh-components-breadcrumb-color-action-text-background-hover); }
   }
 
   &__separator, &__icon { display: flex; flex-shrink: 0; }
-  &__separator { color: var(--mh-semantic-color-icon-disabled); }
+  &__separator { color: var(--mh-components-breadcrumb-color-icon-disabled); }
   &__label { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 }
 
-.breadcrumb-move, .breadcrumb-enter-active, .breadcrumb-leave-active, .breadcrumb-label-enter-active, .breadcrumb-label-leave-active {
+.breadcrumb-move,
+.breadcrumb-enter-active,
+.breadcrumb-leave-active,
+.breadcrumb-label-enter-active,
+.breadcrumb-label-leave-active {
   @include motion.transition($property: (opacity, transform));
 }
 
+.breadcrumb-leave-to,
+.breadcrumb-enter-from,
+.breadcrumb-label-enter-from,
+.breadcrumb-label-leave-to {
+  opacity: 0;
+  transform: translateY(4px);
+}
+
 .breadcrumb-leave-active { position: absolute; }
-.breadcrumb-enter-from, .breadcrumb-leave-to, .breadcrumb-label-enter-from, .breadcrumb-label-leave-to { opacity: 0; transform: translateY(4px); }
 </style>

@@ -1,0 +1,18 @@
+{
+  "components": {
+    "card": {
+      "colorBorderDefault": { "$type": "color", "$value": "{semantic.color.border.default}" },
+      "colorIconSecondary": { "$type": "color", "$value": "{semantic.color.icon.secondary}" },
+      "colorSurfaceDefault": { "$type": "color", "$value": "{semantic.color.surface.default}" },
+      "colorTextPrimary": { "$type": "color", "$value": "{semantic.color.text.primary}" },
+      "fontSizeLarge": { "$type": "dimension", "$value": "{semantic.fontSize.large}" },
+      "fontWeightMedium": { "$type": "fontWeight", "$value": "{semantic.fontWeight.medium}" },
+      "lineHeightHeading": { "$type": "number", "$value": "{semantic.lineHeight.heading}" },
+      "radiusDefault": { "$type": "dimension", "$value": "{semantic.radius.default}" },
+      "spacingComfortable": { "$type": "dimension", "$value": "{semantic.spacing.comfortable}" },
+      "spacingCompact": { "$type": "dimension", "$value": "{semantic.spacing.compact}" },
+      "spacingDefault": { "$type": "dimension", "$value": "{semantic.spacing.default}" },
+      "spacingWide": { "$type": "dimension", "$value": "{semantic.spacing.wide}" }
+    }
+  }
+}

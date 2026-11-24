@@ -1,0 +1,11 @@
+{
+  "components": {
+    "spin": {
+      "colorSurfaceDefault": { "$type": "color", "$value": "{semantic.color.surface.default}" },
+      "colorTextSecondary": { "$type": "color", "$value": "{semantic.color.text.secondary}" },
+      "fontSizeCaption": { "$type": "dimension", "$value": "{semantic.fontSize.caption}" },
+      "lineHeightBody": { "$type": "number", "$value": "{semantic.lineHeight.body}" },
+      "spacingDefault": { "$type": "dimension", "$value": "{semantic.spacing.default}" }
+    }
+  }
+}

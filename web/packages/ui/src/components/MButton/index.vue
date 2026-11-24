@@ -93,22 +93,22 @@ $button-types: primary, success, warning, error, info, text;
   background-color: transparent;
   interpolate-size: allow-keywords;
   gap: var(--mh-components-button-gap);
-  border-radius: var(--mh-semantic-radius-default);
-  line-height: var(--mh-semantic-line-height-body);
   box-shadow: var(--mh-components-button-shadow-default);
+  border-radius: var(--mh-components-button-radius-default);
+  line-height: var(--mh-components-button-line-height-body);
   transition:
-    color var(--mh-semantic-motion-duration-fast) var(--mh-semantic-motion-easing-standard),
-    width var(--mh-semantic-motion-duration-default) var(--mh-semantic-motion-easing-standard),
-    box-shadow var(--mh-semantic-motion-duration-fast) var(--mh-semantic-motion-easing-standard),
-    border-color var(--mh-semantic-motion-duration-fast) var(--mh-semantic-motion-easing-standard),
-    background-color var(--mh-semantic-motion-duration-fast) var(--mh-semantic-motion-easing-standard);
+    color var(--mh-components-button-motion-duration-fast) var(--mh-components-button-motion-easing-standard),
+    width var(--mh-components-button-motion-duration-default) var(--mh-components-button-motion-easing-standard),
+    box-shadow var(--mh-components-button-motion-duration-fast) var(--mh-components-button-motion-easing-standard),
+    border-color var(--mh-components-button-motion-duration-fast) var(--mh-components-button-motion-easing-standard),
+    background-color var(--mh-components-button-motion-duration-fast) var(--mh-components-button-motion-easing-standard);
 
   &--circle {
     padding: 0;
     width: 32px;
     height: 32px;
     flex: 0 0 32px;
-    border-radius: var(--mh-semantic-radius-pill);
+    border-radius: var(--mh-components-button-radius-pill);
   }
 
   &__ripple { inset: -1px; }
@@ -147,8 +147,9 @@ $button-types: primary, success, warning, error, info, text;
   @each $size in small, medium, large {
     &--#{$size} {
       font-size: var(--mh-components-button-size-#{$size}-font-size);
-      &:not(.m-button--circle) { padding: var(--mh-components-button-size-#{$size}-padding-vertical) var(--mh-components-button-size-#{$size}-padding-horizontal); }
-
+      &:not(.m-button--circle) {
+        padding: var(--mh-components-button-size-#{$size}-padding-vertical) var(--mh-components-button-size-#{$size}-padding-horizontal);
+      }
     }
   }
 }

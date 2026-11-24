@@ -6,7 +6,6 @@ import { uiConfigKey } from '../MConfigProvider/context'
 import type { MTooltipEmits, MTooltipProps } from './types'
 import { computed, inject, onBeforeUnmount, ref, watch } from 'vue'
 
-
 // 定义组件名称
 defineOptions({ name: 'MTooltip' })
 
@@ -104,9 +103,20 @@ onBeforeUnmount(clearTimer)
 <template>
   <span :ref="setReference" class="m-tooltip__trigger" @pointerenter="handlePointerEnter" @pointerleave="handlePointerLeave"><slot /></span>
   <Teleport v-if="portalTarget" :to="portalTarget">
-    <Transition name="motion-pop" @before-leave="handleBeforeLeave" @after-leave="handleAfterLeave">
-      <div v-if="isOpen" ref="floating" class="m-tooltip__floating" :class="`motion-pop--${placement}`" :style="[floatingStyles, { visibility: isPositioned ? 'visible' : 'hidden' }]" @pointerenter="handlePointerEnter" @pointerleave="handlePointerLeave">
-        <div class="m-tooltip motion-pop__content"><slot name="content">{{ props.content }}</slot></div>
+    <Transition
+      name="motion-pop"
+      @after-leave="handleAfterLeave"
+      @before-leave="handleBeforeLeave">
+      <div
+        v-if="isOpen"
+        ref="floating"
+        class="m-tooltip__floating"
+        :class="`motion-pop--${placement}`"
+        @pointerenter="handlePointerEnter" @pointerleave="handlePointerLeave"
+        :style="[floatingStyles, { visibility: isPositioned ? 'visible' : 'hidden' }]">
+        <div class="m-tooltip motion-pop__content">
+          <slot name="content">{{ props.content }}</slot>
+        </div>
       </div>
     </Transition>
   </Teleport>

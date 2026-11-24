@@ -1,6 +1,10 @@
 {
   "components": {
     "input": {
+      "motionDurationDefault": { "$type": "duration", "$value": "{semantic.motion.duration.default}" },
+      "motionEasingStandard": { "$type": "cubicBezier", "$value": "{semantic.motion.easing.standard}" },
+      "spacingTight": { "$type": "dimension", "$value": "{semantic.spacing.tight}" },
+      "spacingWide": { "$type": "dimension", "$value": "{semantic.spacing.wide}" },
       "background": {
         "$type": "color",
         "default": { "$value": "{semantic.color.surface.default}" },

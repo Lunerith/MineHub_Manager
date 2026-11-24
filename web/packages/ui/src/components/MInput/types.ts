@@ -4,12 +4,12 @@ import type { UiSize } from '../../types'
 // 定义输入框属性
 export interface MInputProps {
   size?: UiSize
-  width?: number | string
   status?: 'error'
-  modelValue?: string
   disabled?: boolean
   readonly?: boolean
+  modelValue?: string
   placeholder?: string
+  width?: number | string
   type?: 'text' | 'password'
 }
 

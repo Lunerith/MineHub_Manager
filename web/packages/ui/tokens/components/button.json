@@ -1,6 +1,12 @@
 {
   "components": {
     "button": {
+      "lineHeightBody": { "$type": "number", "$value": "{semantic.lineHeight.body}" },
+      "motionDurationDefault": { "$type": "duration", "$value": "{semantic.motion.duration.default}" },
+      "motionDurationFast": { "$type": "duration", "$value": "{semantic.motion.duration.fast}" },
+      "motionEasingStandard": { "$type": "cubicBezier", "$value": "{semantic.motion.easing.standard}" },
+      "radiusDefault": { "$type": "dimension", "$value": "{semantic.radius.default}" },
+      "radiusPill": { "$type": "dimension", "$value": "{semantic.radius.pill}" },
       "$type": "color",
       "shadow": {
         "$type": "shadow",

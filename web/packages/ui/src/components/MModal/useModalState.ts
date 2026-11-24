@@ -1,11 +1,12 @@
 // 引入依赖
-import { defineComponent, nextTick, onBeforeUnmount, onUnmounted, shallowReactive } from 'vue'
 import type { ModalEntry, ModalOptions, ModalService } from './types'
+import { defineComponent, nextTick, onBeforeUnmount, onUnmounted, shallowReactive } from 'vue'
 
 // 管理模态框实例和关闭生命周期
 export function useModalState() {
   let nextId = 0
   let disposed = false
+
   const entries = shallowReactive<ModalEntry[]>([])
   const closing = new Set<number>()
 

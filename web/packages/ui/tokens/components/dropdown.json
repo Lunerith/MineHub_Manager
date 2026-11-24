@@ -1,6 +1,8 @@
 {
   "components": {
     "dropdown": {
+      "motionDurationFast": { "$type": "duration", "$value": "{semantic.motion.duration.fast}" },
+      "spacingDefault": { "$type": "dimension", "$value": "{semantic.spacing.default}" },
       "padding": { "$type": "dimension", "$value": "{semantic.spacing.compact}" },
       "menuGap": { "$type": "dimension", "$value": "{semantic.spacing.compact}" },
       "radius": { "$type": "dimension", "$value": "{semantic.radius.default}" },

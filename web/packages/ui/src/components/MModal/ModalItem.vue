@@ -48,9 +48,9 @@ function getOffset(element: HTMLElement) {
 // 根据主题动效变量获取时长和缓动
 function getTiming(element: HTMLElement, entering: boolean) {
   const style = getComputedStyle(element)
-  const token = style.getPropertyValue(entering ? '--mh-semantic-motion-duration-default' : '--mh-semantic-motion-duration-exit').trim()
+  const token = style.getPropertyValue(entering ? '--mh-components-modal-motion-duration-default' : '--mh-components-modal-motion-duration-exit').trim()
   const duration = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : (parseFloat(token) || (entering ? 300 : 180)) * (token.endsWith('ms') ? 1 : 1000)
-  const easing = style.getPropertyValue(entering ? '--mh-semantic-motion-easing-enter' : '--mh-semantic-motion-easing-exit').trim() || 'ease'
+  const easing = style.getPropertyValue(entering ? '--mh-components-modal-motion-easing-enter' : '--mh-components-modal-motion-easing-exit').trim() || 'ease'
   return { duration, easing, fill: 'both' as const }
 }
 
@@ -117,8 +117,14 @@ onBeforeUnmount(() => { revision++; animation?.cancel(); maskAnimation?.cancel()
   <Transition appear :css="false" @enter="enter" @leave="leave" @after-leave="emit('left')">
     <div v-if="entry.visible" class="m-modal" :class="{ 'm-modal--unmasked': !entry.mask }">
       <div v-if="entry.mask" ref="backdrop" class="m-modal__mask" />
-      <div :ref="(element) => { floating = element as HTMLElement | null }" class="m-modal__position" :class="{ 'is-anchored': anchored }" :style="anchored ? floatingStyles : undefined">
-        <div ref="surface" class="m-modal__content"><component :is="entry.content" /></div>
+      <div
+        class="m-modal__position"
+        :class="{ 'is-anchored': anchored }"
+        :style="anchored ? floatingStyles : undefined"
+        :ref="(element) => { floating = element as HTMLElement | null }">
+        <div ref="surface" class="m-modal__content">
+          <component :is="entry.content" />
+        </div>
       </div>
     </div>
   </Transition>
@@ -132,8 +138,8 @@ onBeforeUnmount(() => { revision++; animation?.cancel(); maskAnimation?.cancel()
   align-items: center;
   box-sizing: border-box;
   justify-content: center;
-  z-index: var(--mh-semantic-z-index-modal);
-  padding: var(--mh-semantic-spacing-comfortable);
+  z-index: var(--mh-components-modal-z-index-modal);
+  padding: var(--mh-components-modal-spacing-comfortable);
 
   &__position {
     min-width: 0;
@@ -157,8 +163,8 @@ onBeforeUnmount(() => { revision++; animation?.cancel(); maskAnimation?.cancel()
   }
 
   &__position.is-anchored {
-    max-width: calc(100vw - 2 * var(--mh-semantic-spacing-comfortable));
-    max-height: calc(100dvh - 2 * var(--mh-semantic-spacing-comfortable));
+    max-width: calc(100vw - 2 * var(--mh-components-modal-spacing-comfortable));
+    max-height: calc(100dvh - 2 * var(--mh-components-modal-spacing-comfortable));
   }
 
   &--unmasked { pointer-events: none; }

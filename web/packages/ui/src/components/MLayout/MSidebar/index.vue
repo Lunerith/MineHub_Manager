@@ -38,7 +38,7 @@ const sidebarStyle = computed(() => getLayoutSizeStyle('width', props.collapsed 
   );
 }
 
-@media (max-width: calc(token.$mh-semantic-breakpoint-tablet - 1px)) {
+@media (max-width: #{token.$mh-semantic-breakpoint-tablet - 1px}) {
   .m-layout-sidebar {
     width: 100% !important;
   }

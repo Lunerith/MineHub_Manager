@@ -113,8 +113,8 @@ watch(options, syncElements, { flush: 'post', deep: true })
     line-height: var(--mh-components-segmented-item-line-height);
     font-weight: var(--mh-components-segmented-item-font-weight);
     transition:
-      color var(--mh-semantic-motion-duration-fast) var(--mh-semantic-motion-easing-standard),
-      background-color var(--mh-semantic-motion-duration-fast) var(--mh-semantic-motion-easing-standard);
+      color var(--mh-components-segmented-motion-duration-fast) var(--mh-components-segmented-motion-easing-standard),
+      background-color var(--mh-components-segmented-motion-duration-fast) var(--mh-components-segmented-motion-easing-standard);
 
     &.is-selected { color: var(--mh-components-segmented-item-text-selected); }
     &:disabled { cursor: not-allowed; color: var(--mh-components-segmented-item-text-disabled); }
@@ -122,14 +122,14 @@ watch(options, syncElements, { flush: 'post', deep: true })
   }
 
   &.is-block &__option { flex: 1 1 0; }
-  &.is-block { display: flex; width: 100%; flex-shrink: 1; }
   &__icon { display: inline-flex; flex: none; }
+  &.is-block { display: flex; width: 100%; flex-shrink: 1; }
   &__label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
   @each $size in small, medium, large {
     &--#{$size} &__option {
-      padding: var(--mh-components-segmented-size-#{$size}-padding-vertical) var(--mh-components-segmented-size-#{$size}-padding-horizontal);
       font-size: var(--mh-components-segmented-size-#{$size}-font-size);
+      padding: var(--mh-components-segmented-size-#{$size}-padding-vertical) var(--mh-components-segmented-size-#{$size}-padding-horizontal);
     }
   }
 }

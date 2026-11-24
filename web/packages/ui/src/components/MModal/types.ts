@@ -1,6 +1,7 @@
 // 引入依赖
 import type { Component, VNodeChild } from 'vue'
 
+// 定义模态框实例的关闭操作 & 定义模态框服务的打开操作
 export interface ModalHandle { close: () => void }
 export interface ModalService { open: (options: ModalOptions) => ModalHandle }
 

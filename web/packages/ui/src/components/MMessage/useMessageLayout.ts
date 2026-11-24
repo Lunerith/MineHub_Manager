@@ -10,6 +10,7 @@ export function useMessageLayout(props: { items: MessageEntry[]; expanded: boole
   let disposed = false
   let observer: ResizeObserver | undefined
 
+  const viewportHeight = ref(0)
   const animations = new Map<number, Animation>()
   const elements = new Map<number, HTMLElement>()
   const sizes = ref<Record<number, { width: number; height: number }>>({})
@@ -42,9 +43,9 @@ export function useMessageLayout(props: { items: MessageEntry[]; expanded: boole
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const targets = nodes.map(({ id, node }) => ({ id, node, rectangle: node.getBoundingClientRect() }))
     const timing = targets[0] ? getComputedStyle(targets[0].node) : undefined
-    const durationToken = timing?.getPropertyValue('--mh-semantic-motion-duration-default').trim() ?? '300ms'
+    const durationToken = timing?.getPropertyValue('--mh-components-message-motion-duration-default').trim() ?? '300ms'
     const duration = parseFloat(durationToken) * (durationToken.endsWith('ms') ? 1 : 1000)
-    const easing = timing?.getPropertyValue('--mh-semantic-motion-easing-standard').trim() || 'ease-out'
+    const easing = timing?.getPropertyValue('--mh-components-message-motion-easing-standard').trim() || 'ease-out'
     for (const { id, node, rectangle } of targets) {
       const previous = rectangles.get(id)
       if (!previous || !rectangle.width || !rectangle.height) continue
@@ -133,6 +134,12 @@ export function useMessageLayout(props: { items: MessageEntry[]; expanded: boole
     height: `${(props.expanded ? layout.value.height : layout.value.front?.height ?? 0) + (props.items.length ? 32 : 0)}px`
   }))
 
+  // 仅在展开内容超出视口时允许滚动
+  const scrollable = computed(() => props.expanded && layout.value.height + 32 > viewportHeight.value - 48)
+
+  // 同步视口高度以判断消息列表是否需要滚动
+  function updateViewportHeight() { viewportHeight.value = window.innerHeight }
+
   // 将消息自然尺寸与可中断的动画尺寸分离
   function itemStyle(index: number): CSSProperties {
     const entry = layout.value.entries[index]
@@ -153,6 +160,8 @@ export function useMessageLayout(props: { items: MessageEntry[]; expanded: boole
 
   // 挂载后监听消息尺寸变化并合并每帧测量
   onMounted(() => {
+    updateViewportHeight()
+    window.addEventListener('resize', updateViewportHeight)
     observer = new ResizeObserver(() => {
       cancelAnimationFrame(frame)
       frame = requestAnimationFrame(() => {
@@ -169,6 +178,7 @@ export function useMessageLayout(props: { items: MessageEntry[]; expanded: boole
   // 卸载前停止尺寸监听并取消待执行的测量
   onBeforeUnmount(() => {
     disposed = true
+    window.removeEventListener('resize', updateViewportHeight)
     observer?.disconnect()
     cancelAnimationFrame(frame)
     animations.forEach((animation) => animation.cancel())
@@ -176,5 +186,5 @@ export function useMessageLayout(props: { items: MessageEntry[]; expanded: boole
   })
 
   // 返回容器样式, 消息样式和元素引用
-  return { hostStyle, itemStyle, elementRef, beforeLeave }
+  return { hostStyle, itemStyle, elementRef, beforeLeave, scrollable }
 }
