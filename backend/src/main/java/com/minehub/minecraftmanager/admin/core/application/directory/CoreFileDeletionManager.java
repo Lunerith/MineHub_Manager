@@ -2,7 +2,7 @@ package com.minehub.minecraftmanager.admin.core.application.directory;
 
 import com.minehub.minecraftmanager.admin.common.Infrastructure.results.ResultCode;
 import com.minehub.minecraftmanager.admin.common.application.directory.ApplicationDataDirectory;
-import com.minehub.minecraftmanager.admin.common.application.directory.ApplicationDirectories;
+import com.minehub.minecraftmanager.admin.common.domain.enums.AppDir;
 import com.minehub.minecraftmanager.admin.common.domain.exception.BusinessException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -37,37 +37,29 @@ public class CoreFileDeletionManager {
      */
     public void stageDeletion(String filePath) {
         Path relativePath = Path.of(filePath).normalize();
-        if (relativePath.isAbsolute() || !relativePath.startsWith(ApplicationDirectories.CORE)
-                || relativePath.equals(ApplicationDirectories.CORE)) {
+        Path coreDirectory = Path.of(AppDir.CORE.getDirectoryName());
+        if (relativePath.isAbsolute() || !relativePath.startsWith(coreDirectory) || relativePath.equals(coreDirectory)) {
             throw new BusinessException(ResultCode.CONFLICT, "核心文件路径无效");
         }
+
         Path source = dataDirectory.resolve(relativePath);
         if (Files.notExists(source, LinkOption.NOFOLLOW_LINKS)) return;
         if (!Files.isRegularFile(source, LinkOption.NOFOLLOW_LINKS)) {
             throw new BusinessException(ResultCode.CONFLICT, "核心文件不可用");
         }
+
         Path stagedRelative = relativePath.resolveSibling("." + UUID.randomUUID() + ".deleting");
         Path staged = dataDirectory.resolve(stagedRelative);
-        try {
-            Files.move(source, staged);
-        } catch (IOException exception) {
-            throw new IllegalStateException("暂存待删除核心文件失败", exception);
-        }
+        try { Files.move(source, staged); }
+        catch (IOException exception) { throw new IllegalStateException("暂存待删除核心文件失败", exception); }
 
-        try {
-            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
-                /**
-                 * 事务提交后删除暂存文件, 回滚后恢复文件
-                 *
-                 * @param status 事务完成状态
-                 */
-                @Override
-                public void afterCompletion(int status) {
-                    if (status == STATUS_COMMITTED) deleteStaged(stagedRelative);
-                    else if (status == STATUS_ROLLED_BACK) restore(stagedRelative, relativePath);
-                    else log.error("核心删除事务状态未知, 暂存文件需要检查: {}", stagedRelative);
-                }
-            });
+        try { TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCompletion(int status) {
+                if (status == STATUS_COMMITTED) deleteStaged(stagedRelative);
+                else if (status == STATUS_ROLLED_BACK) restore(stagedRelative, relativePath);
+                else log.error("核心删除事务状态未知, 暂存文件需要检查: {}", stagedRelative);
+            }});
         } catch (RuntimeException exception) {
             restore(stagedRelative, relativePath);
             throw exception;
@@ -80,11 +72,8 @@ public class CoreFileDeletionManager {
      * @param stagedRelative 暂存文件相对路径
      */
     private void deleteStaged(Path stagedRelative) {
-        try {
-            Files.deleteIfExists(dataDirectory.resolve(stagedRelative));
-        } catch (IOException | RuntimeException exception) {
-            log.error("删除核心暂存文件失败: {}", stagedRelative, exception);
-        }
+        try { Files.deleteIfExists(dataDirectory.resolve(stagedRelative)); }
+        catch (IOException | RuntimeException exception) { log.error("删除核心暂存文件失败: {}", stagedRelative, exception); }
     }
 
     /**
@@ -94,10 +83,7 @@ public class CoreFileDeletionManager {
      * @param originalRelative 原文件相对路径
      */
     private void restore(Path stagedRelative, Path originalRelative) {
-        try {
-            Files.move(dataDirectory.resolve(stagedRelative), dataDirectory.resolve(originalRelative));
-        } catch (IOException | RuntimeException exception) {
-            log.error("恢复核心暂存文件失败: {}", stagedRelative, exception);
-        }
+        try { Files.move(dataDirectory.resolve(stagedRelative), dataDirectory.resolve(originalRelative)); }
+        catch (IOException | RuntimeException exception) { log.error("恢复核心暂存文件失败: {}", stagedRelative, exception); }
     }
 }

@@ -1,7 +1,8 @@
 package com.minehub.minecraftmanager.admin.common.application.storage;
 
 import com.minehub.minecraftmanager.admin.common.application.directory.ApplicationDataDirectory;
-import com.minehub.minecraftmanager.admin.common.Infrastructure.enums.FileType;
+import com.minehub.minecraftmanager.admin.common.domain.enums.FileType;
+import com.minehub.minecraftmanager.admin.common.Infrastructure.properties.MinehubProperties;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -27,20 +28,22 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class FileStorageService {
 
+    private final MinehubProperties properties;
     private final ApplicationDataDirectory dataDirectory;
 
     /**
      * 根据业务允许的扩展名保存上传文件
      *
-     * @param file 上传文件
+     * @param file              上传文件
      * @param relativeDirectory 相对于数据根目录的目标目录
-     * @param allowedTypes 业务允许的文件类型
+     * @param allowedTypes      业务允许的文件类型
      */
     public Path save(MultipartFile file, Path relativeDirectory, Set<FileType> allowedTypes) throws IOException {
         String originalName = file.getOriginalFilename();
         if (originalName == null || originalName.isBlank() || originalName.contains("/") || originalName.contains("\\")) {
             throw new IllegalArgumentException("上传文件名无效");
         }
+
         int dot = originalName.lastIndexOf('.');
         String extension = dot > 0 ? originalName.substring(dot).toLowerCase(Locale.ROOT) : "";
         if (allowedTypes.stream().noneMatch(type -> type.getExtension().equals(extension))) {
@@ -49,21 +52,14 @@ public class FileStorageService {
 
         Path directory = dataDirectory.resolve(relativeDirectory);
         Files.createDirectories(directory);
-        dataDirectory.resolve(relativeDirectory);
         Path relativePath = relativeDirectory.resolve(UUID.randomUUID() + extension);
         Path target = dataDirectory.resolve(relativePath);
 
         OutputStream created = Files.newOutputStream(target, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE);
-        try (OutputStream output = created) {
-            try (InputStream input = file.getInputStream()) {
-                input.transferTo(output);
-            }
-        } catch (IOException | RuntimeException exception) {
-            try {
-                Files.deleteIfExists(target);
-            } catch (IOException cleanupException) {
-                exception.addSuppressed(cleanupException);
-            }
+        try (OutputStream output = created; InputStream input = file.getInputStream()) { input.transferTo(output); }
+        catch (IOException | RuntimeException exception) {
+            try { Files.deleteIfExists(target); }
+            catch (IOException cleanupException) { exception.addSuppressed(cleanupException); }
             throw exception;
         }
         return relativePath.normalize();
@@ -76,9 +72,7 @@ public class FileStorageService {
      */
     public void delete(Path relativePath) throws IOException {
         Path target = dataDirectory.resolve(relativePath);
-        if (target.equals(dataDirectory.getDataRoot()) || Files.isDirectory(target)) {
-            throw new IllegalArgumentException("只能删除文件");
-        }
+        if (target.equals(properties.dataRoot()) || Files.isDirectory(target)) throw new IllegalArgumentException("只能删除文件");
         Files.deleteIfExists(target);
     }
 }

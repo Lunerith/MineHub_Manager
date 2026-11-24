@@ -13,6 +13,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.nio.file.Path;
 import java.util.List;
 
 /**
@@ -55,7 +56,8 @@ public class InstanceConfigService {
     @Transactional
     public InstanceConfigOutput create(InstanceConfigInput input, Long coreId) {
         CoreInfo core = coreService.findById(coreId);
-        InstanceConfig instanceConfig = instanceConfigRepository.insert(instanceConfigAssembler.toNewDomain(input, core, InstanceCoreFileManager.CORE_FILE_NAME));
+        String coreFileName = Path.of(core.filePath()).getFileName().toString();
+        InstanceConfig instanceConfig = instanceConfigRepository.insert(instanceConfigAssembler.toNewDomain(input, core, coreFileName));
         InstanceConfigOutput output = instanceConfigAssembler.toOutput(instanceConfig);
         instanceCoreFileManager.copyToNewInstance(instanceConfig.getId(), core);
         return output;

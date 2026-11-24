@@ -22,7 +22,7 @@ public enum CoreType {
     PURPUR(1, "Purpur");
 
     @EnumValue
-    private final int code;              // 核心类型编码
+    private final int code;             // 核心类型编码
     private final String description;   // 核心类型描述
 
     /** 根据编码查找服务端核心类型 */

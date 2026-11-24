@@ -1,7 +1,7 @@
 package com.minehub.minecraftmanager.admin.common.application.directory;
 
-import lombok.Getter;
-import org.springframework.beans.factory.annotation.Value;
+import com.minehub.minecraftmanager.admin.common.Infrastructure.properties.MinehubProperties;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.nio.file.Files;
@@ -15,19 +15,10 @@ import java.nio.file.Path;
  */
 
 @Component
-@Getter
+@RequiredArgsConstructor
 public class ApplicationDataDirectory {
 
-    private final Path dataRoot;
-
-    /**
-     * 创建应用数据目录配置
-     *
-     * @param dataDir 应用数据根目录
-     */
-    public ApplicationDataDirectory(@Value("${minehub.data-dir}") String dataDir) {
-        this.dataRoot = Path.of(dataDir).toAbsolutePath().normalize();
-    }
+    private final MinehubProperties properties;
 
     /**
      * 解析数据目录内的相对路径并检查符号链接
@@ -36,6 +27,7 @@ public class ApplicationDataDirectory {
      */
     public Path resolve(Path relativePath) {
         if (relativePath.isAbsolute()) throw new IllegalArgumentException("必须使用相对路径");
+        Path dataRoot = properties.dataRoot();
         Path path = dataRoot.resolve(relativePath).normalize();
         if (!path.startsWith(dataRoot)) throw new IllegalArgumentException("路径超出数据目录");
 

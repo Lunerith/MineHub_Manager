@@ -1,8 +1,8 @@
 package com.minehub.minecraftmanager.admin.core.application.service;
 
-import com.minehub.minecraftmanager.admin.common.Infrastructure.enums.FileType;
+import com.minehub.minecraftmanager.admin.common.domain.enums.FileType;
 import com.minehub.minecraftmanager.admin.common.Infrastructure.results.ResultCode;
-import com.minehub.minecraftmanager.admin.common.application.directory.ApplicationDirectories;
+import com.minehub.minecraftmanager.admin.common.domain.enums.AppDir;
 import com.minehub.minecraftmanager.admin.common.application.storage.FileStorageService;
 import com.minehub.minecraftmanager.admin.common.domain.exception.BusinessException;
 import com.minehub.minecraftmanager.admin.core.application.input.CoreInput;
@@ -36,9 +36,9 @@ import java.util.Set;
 @RequiredArgsConstructor
 public class CoreService {
 
+    private final CoreAssembler coreAssembler;
     private final CoreRepository coreRepository;
     private final FileStorageService fileStorageService;
-    private final CoreAssembler coreAssembler;
     private final CoreFileDeletionManager coreFileDeletionManager;
 
     /** 查询全部核心信息 */
@@ -67,26 +67,13 @@ public class CoreService {
         if (file.isEmpty()) throw new BusinessException(ResultCode.BAD_REQUEST, "核心文件不能为空");
 
         Path path;
-        try {
-            path = fileStorageService.save(file, ApplicationDirectories.CORE, Set.of(FileType.JAR));
-        } catch (IllegalArgumentException exception) {
-            throw new BusinessException(ResultCode.BAD_REQUEST, exception.getMessage());
-        } catch (IOException exception) {
-            throw new IllegalStateException("保存核心文件失败", exception);
-        }
+        try { path = fileStorageService.save(file, Path.of(AppDir.CORE.getDirectoryName()), Set.of(FileType.JAR)); }
+        catch (IllegalArgumentException exception) { throw new BusinessException(ResultCode.BAD_REQUEST, exception.getMessage()); }
+        catch (IOException exception) { throw new IllegalStateException("保存核心文件失败", exception); }
 
-        try {
-            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
-                /**
-                 * 事务未提交时清理本次上传的文件
-                 *
-                 * @param status 事务完成状态
-                 */
-                @Override
-                public void afterCompletion(int status) {
-                    if (status == STATUS_ROLLED_BACK) cleanup(path);
-                }
-            });
+        try { TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCompletion(int status) { if (status == STATUS_ROLLED_BACK) cleanup(path); }});
         } catch (RuntimeException exception) {
             cleanup(path);
             throw exception;
@@ -126,10 +113,7 @@ public class CoreService {
      * @param path 核心文件相对路径
      */
     private void cleanup(Path path) {
-        try {
-            fileStorageService.delete(path);
-        } catch (IOException | RuntimeException exception) {
-            log.error("清理上传的核心文件失败: {}", path, exception);
-        }
+        try { fileStorageService.delete(path); }
+        catch (IOException | RuntimeException exception) { log.error("清理上传的核心文件失败: {}", path, exception); }
     }
 }

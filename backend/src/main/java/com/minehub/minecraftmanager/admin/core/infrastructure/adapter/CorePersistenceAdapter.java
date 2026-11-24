@@ -38,6 +38,15 @@ public class CorePersistenceAdapter {
      * @param entity 核心持久化实体
      */
     public CoreInfo toDomain(CoreEntity entity) {
-        return new CoreInfo(entity.getId(), entity.getName(), entity.getCoreType(), entity.getGameVersion(), entity.getFilePath(), entity.getDescription(), entity.getCreateTime(), entity.getUpdateTime());
+        return new CoreInfo(
+            entity.getId(),
+            entity.getName(),
+            entity.getCoreType(),
+            entity.getGameVersion(),
+            entity.getFilePath(),
+            entity.getDescription(),
+            entity.getCreateTime(),
+            entity.getUpdateTime()
+        );
     }
 }

@@ -1,8 +1,10 @@
 package com.minehub.minecraftmanager.admin;
 
+import com.minehub.minecraftmanager.admin.common.Infrastructure.properties.MinehubProperties;
 import org.springframework.boot.Banner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 
 /**
  * 启动管理端后端服务
@@ -12,6 +14,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
  */
 
 @SpringBootApplication
+@EnableConfigurationProperties(MinehubProperties.class)
 public class AdminApplication {
 
     /**

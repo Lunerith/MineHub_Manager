@@ -1,4 +1,4 @@
-package com.minehub.minecraftmanager.admin.common.Infrastructure.enums;
+package com.minehub.minecraftmanager.admin.common.domain.enums;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;

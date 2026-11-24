@@ -11,5 +11,4 @@ import java.time.Instant;
  * @since 1.0.0
  */
 
-public record CoreInfo(Long id, String name, CoreType coreType, String gameVersion, String filePath,
-                       String description, Instant createTime, Instant updateTime) {}
+public record CoreInfo(Long id, String name, CoreType coreType, String gameVersion, String filePath, String description, Instant createTime, Instant updateTime) {}

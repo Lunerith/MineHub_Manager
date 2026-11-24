@@ -1,5 +1,6 @@
 package com.minehub.minecraftmanager.admin.core.application.directory;
 
+import com.minehub.minecraftmanager.admin.common.Infrastructure.properties.MinehubProperties;
 import com.minehub.minecraftmanager.admin.common.application.directory.ApplicationDataDirectory;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -34,7 +35,7 @@ class CoreFileDeletionManagerTest {
     void setUp() throws IOException {
         Files.createDirectories(root.resolve("core"));
         Files.write(root.resolve("core/test.jar"), new byte[]{1, 2, 3});
-        manager = new CoreFileDeletionManager(new ApplicationDataDirectory(root.toString()));
+        manager = new CoreFileDeletionManager(new ApplicationDataDirectory(new MinehubProperties(root)));
         TransactionSynchronizationManager.initSynchronization();
     }
 

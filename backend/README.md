@@ -23,7 +23,7 @@ java -jar backend/target/minehub-backend-0.1.0-SNAPSHOT.jar
 
 核心类型编码为 `0`（Paper）和 `1`（Purpur）。上传仅校验文件扩展名，不解析 JAR 内容。核心文件默认大小上限为 512 MB，请求上限为 513 MB；可分别通过 `MINEHUB_UPLOAD_MAX_FILE_SIZE` 和 `MINEHUB_UPLOAD_MAX_REQUEST_SIZE` 调整。
 
-创建实例时通过 `GET /api/cores` 获取核心列表，并在 `POST /api/instances` 请求中以字符串 `coreId` 指定核心。实例的游戏版本和核心类型取自所选核心，核心文件复制到实例工作目录中的 `server.jar`。创建后不能通过实例更新接口更换核心或修改核心信息。删除核心后，实例仍保留创建时的核心 ID 和配置快照。
+创建实例时通过 `GET /api/cores` 获取核心列表，并在 `POST /api/instances` 请求中以字符串 `coreId` 指定核心。实例的游戏版本和核心类型取自所选核心，核心文件复制到实例工作目录时保留核心库中的文件名。创建后不能通过实例更新接口更换核心或修改核心信息。删除核心后，实例仍保留创建时的核心 ID 和配置快照。
 
 ## 单例服配置接口
 

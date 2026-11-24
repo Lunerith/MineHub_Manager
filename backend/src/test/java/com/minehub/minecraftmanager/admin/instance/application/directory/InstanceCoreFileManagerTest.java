@@ -1,5 +1,6 @@
 package com.minehub.minecraftmanager.admin.instance.application.directory;
 
+import com.minehub.minecraftmanager.admin.common.Infrastructure.properties.MinehubProperties;
 import com.minehub.minecraftmanager.admin.common.application.directory.ApplicationDataDirectory;
 import com.minehub.minecraftmanager.admin.common.domain.exception.BusinessException;
 import com.minehub.minecraftmanager.admin.core.domain.model.CoreInfo;
@@ -41,7 +42,7 @@ class InstanceCoreFileManagerTest {
     void setUp() throws IOException {
         Files.createDirectories(root.resolve("core"));
         Files.write(root.resolve("core/test.jar"), new byte[]{1, 2, 3});
-        ApplicationDataDirectory dataDirectory = new ApplicationDataDirectory(root.toString());
+        ApplicationDataDirectory dataDirectory = new ApplicationDataDirectory(new MinehubProperties(root));
         manager = new InstanceCoreFileManager(dataDirectory, new InstanceDirectoryManager(dataDirectory));
         core = new CoreInfo(1L, "test", CoreType.PURPUR, "1.21.1", "core/test.jar", null, null, null);
         TransactionSynchronizationManager.initSynchronization();
@@ -58,7 +59,7 @@ class InstanceCoreFileManagerTest {
     void copiesCoreOnCommit() throws IOException {
         manager.copyToNewInstance(123L, core);
         complete(TransactionSynchronization.STATUS_COMMITTED);
-        assertArrayEquals(new byte[]{1, 2, 3}, Files.readAllBytes(root.resolve("instances/123/server.jar")));
+        assertArrayEquals(new byte[]{1, 2, 3}, Files.readAllBytes(root.resolve("instances/123/test.jar")));
     }
 
     /** 回滚时仅清理本次创建的文件和空目录 */
@@ -66,6 +67,15 @@ class InstanceCoreFileManagerTest {
     void cleansNewDirectoryOnRollback() {
         manager.copyToNewInstance(123L, core);
         complete(TransactionSynchronization.STATUS_ROLLED_BACK);
+        assertFalse(Files.exists(root.resolve("instances/123")));
+        assertTrue(Files.exists(root.resolve("core/test.jar")));
+    }
+
+    /** 注册事务同步失败时清理新建的空目录 */
+    @Test
+    void cleansDirectoryWhenSynchronizationIsUnavailable() {
+        TransactionSynchronizationManager.clearSynchronization();
+        assertThrows(IllegalStateException.class, () -> manager.copyToNewInstance(123L, core));
         assertFalse(Files.exists(root.resolve("instances/123")));
         assertTrue(Files.exists(root.resolve("core/test.jar")));
     }
