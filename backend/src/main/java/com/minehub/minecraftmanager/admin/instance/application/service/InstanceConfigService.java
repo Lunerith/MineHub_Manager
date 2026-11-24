@@ -27,8 +27,8 @@ import java.util.List;
 @RequiredArgsConstructor
 public class InstanceConfigService {
 
-    private final InstanceCoreFileManager instanceCoreFileManager;
     private final CoreService coreService;
+    private final InstanceCoreFileManager instanceCoreFileManager;
     private final InstanceConfigAssembler instanceConfigAssembler;
     private final InstanceConfigRepository instanceConfigRepository;
 
