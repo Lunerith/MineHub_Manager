@@ -41,13 +41,13 @@ const breadcrumbItems = computed<MBreadcrumbItem[]>(() => route.matched.flatMap(
 // 定义用户菜单展示数据
 const userName = '用户'
 const userMenuItems: MDropdownItem[] = [
-  { key: 'profile', label: '个人资料', icon: UserRound },
-  { key: 'logout', label: '退出登录', icon: LogOut, danger: true }
+  { key: 'profile', label: '个人资料（未开放）', icon: UserRound, disabled: true },
+  { key: 'logout', label: '退出登录（未开放）', icon: LogOut, danger: true, disabled: true }
 ]
 const headerActions = computed(() => [
-  { key: 'notifications', icon: Bell, title: '通知' },
+  { key: 'notifications', icon: Bell, title: '通知（未开放）', disabled: true },
   { key: 'theme', icon: appStore.theme === 'light' ? Moon : Sun, title: appStore.theme === 'light' ? '深色主题' : '浅色主题' },
-  { key: 'settings', icon: Settings, title: '设置' }
+  { key: 'settings', icon: Settings, title: '设置（未开放）', disabled: true }
 ])
 
 // 处理头部操作
