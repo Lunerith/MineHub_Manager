@@ -1,3 +1,9 @@
+// 引入依赖
+import type { FormPath } from '../../utils/modules/formPath'
+
+// 定义表单字段路径, 数组形式用于键名含点的场景
+export type MFormPath = FormPath
+
 // 定义校验触发时机
 export type MFormTrigger = 'change' | 'blur'
 
@@ -10,11 +16,12 @@ export interface MFormRule {
   max?: number
   message?: string
   required?: boolean
+  deps?: MFormPath[]
   trigger?: MFormTrigger | MFormTrigger[]
   validator?: (value: unknown, model: object) => boolean | string | void | Promise<boolean | string | void>
 }
 
-// 定义校验结果
+// 定义校验结果, errors 的键为路径的字符串形式
 export interface MFormResult {
   valid: boolean
   errors: Record<string, string>
@@ -23,8 +30,8 @@ export interface MFormResult {
 // 定义表单实例方法
 export interface MFormInstance {
   validate: () => Promise<MFormResult>
-  clearValidate: (path?: string) => void
-  validateField: (path: string) => Promise<MFormResult>
+  clearValidate: (path?: MFormPath) => void
+  validateField: (path: MFormPath) => Promise<MFormResult>
 }
 
 // 定义表单组件属性
@@ -38,7 +45,7 @@ export interface MFormProps {
 
 // 定义表单项组件属性
 export interface MFormItemProps {
-  path?: string
   label?: string
+  path?: MFormPath
   required?: boolean
 }

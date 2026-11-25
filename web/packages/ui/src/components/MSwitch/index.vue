@@ -34,7 +34,8 @@ function toggle() {
     class="m-switch"
     :disabled="isDisabled"
     :class="[`m-switch--${props.size}`, { 'is-checked': props.modelValue }]"
-    @click="toggle">
+    @click="toggle"
+    @blur="formItem?.notify('blur')">
     <span class="m-switch__thumb motion-slider--active" />
   </button>
 </template>

@@ -1,11 +1,12 @@
 // 引入依赖
-import type { MFormRule, MFormTrigger } from './types'
 import type { ComputedRef, InjectionKey, Ref } from 'vue'
+import type { MFormPath, MFormRule, MFormTrigger } from './types'
 
 // 定义注册到表单的字段接口
 export interface FormField {
+  active: () => boolean
   clear: () => void
-  path: () => string | undefined
+  path: () => MFormPath | undefined
   validate: (trigger?: MFormTrigger) => Promise<string>
 }
 
@@ -13,7 +14,7 @@ export interface FormField {
 export interface FormContext {
   model: () => object
   disabled: ComputedRef<boolean>
-  rules: (path: string) => MFormRule[]
+  rules: (path: MFormPath) => MFormRule[]
   register: (field: FormField) => () => void
   labelPlacement: ComputedRef<'top' | 'left'>
   labelWidth: ComputedRef<string | undefined>

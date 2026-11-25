@@ -73,7 +73,7 @@ watch([isOpen, isDisabled], ([open, disabled]) => {
 <template>
   <button
     ref="reference" type="button" class="m-select" :disabled="isDisabled" :style="{ width }"
-    :class="[`m-select--${size}`, { 'is-error': isError }]" @click="setOpen(!isOpen)">
+    :class="[`m-select--${size}`, { 'is-error': isError }]" @click="setOpen(!isOpen)" @blur="formItem?.notify('blur')">
     <span v-if="$slots.prefix" class="m-select__icon"><slot name="prefix" /></span>
     <span class="m-select__value" :class="{ 'is-placeholder': !selectedOption }">{{ selectedOption?.label ?? placeholder }}</span>
     <span class="m-select__icon motion-rotate" :class="{ 'motion-rotate--active': visible }"><MIcon :icon="ChevronDown" /></span>
