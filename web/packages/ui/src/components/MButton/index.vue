@@ -64,9 +64,17 @@ const handleClick = () => {
 
 <template>
   <button class="m-button" type="button" :class="buttonClass" :disabled="isDisabled" @click="handleClick">
-    <span v-if="buttonIcon" class="m-button__icon" :class="{ 'motion-spin': props.loading }"><MIcon :icon="buttonIcon" /></span>
+    <span v-if="buttonIcon" class="m-button__icon" :class="{ 'motion-spin': props.loading }">
+      <MIcon :icon="buttonIcon" />
+    </span>
     <span v-if="!props.circle && $slots.default" class="m-button__label"><slot /></span>
-    <span v-if="props.type !== 'text'" ref="rippleElement" class="m-button__ripple motion-ripple" :class="{ 'motion-ripple--active': isRippleActive }" aria-hidden="true"/>
+    <span
+      aria-hidden="true"
+      ref="rippleElement"
+      v-if="props.type !== 'text'"
+      class="m-button__ripple motion-ripple"
+      :class="{ 'motion-ripple--active': isRippleActive }"
+    />
   </button>
 </template>
 
@@ -112,10 +120,10 @@ $button-types: primary, success, warning, error, info, text;
   }
 
   &__ripple { inset: -1px; }
-  &--circle &__ripple { border-radius: 50%; }
   &__icon { flex-shrink: 0; }
   &--text { box-shadow: none; }
   &__label { white-space: nowrap; }
+  &--circle &__ripple { border-radius: 50%; }
   &__icon, &__label { align-items: center; display: inline-flex; }
 
   @each $type in $button-types {

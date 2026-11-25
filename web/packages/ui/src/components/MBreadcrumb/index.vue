@@ -13,10 +13,15 @@ const props = defineProps<MBreadcrumbProps>()
 
 <template>
   <TransitionGroup name="breadcrumb" tag="div" class="m-breadcrumb">
-    <div v-for="(item, index) in props.items" :key="item.key" class="m-breadcrumb__entry" :class="{ 'is-current': index === props.items.length - 1 }">
+    <div
+      v-for="(item, index) in props.items"
+      :key="item.key" class="m-breadcrumb__entry"
+      :class="{ 'is-current': index === props.items.length - 1 }">
       <span v-if="index > 0" class="m-breadcrumb__separator"><MIcon :icon="ChevronRight" /></span>
       <span class="m-breadcrumb__item">
-        <span v-if="item.icon" class="m-breadcrumb__icon"><MIcon :icon="item.icon" /></span>
+        <span v-if="item.icon" class="m-breadcrumb__icon">
+          <MIcon :icon="item.icon" />
+        </span>
         <Transition name="breadcrumb-label" mode="out-in">
           <span :key="item.label" class="m-breadcrumb__label">{{ item.label }}</span>
         </Transition>

@@ -21,8 +21,15 @@ const props = withDefaults(defineProps<MEmptyProps>(), {
     <div class="m-empty__icon">
       <slot name="icon"><MIcon :icon="props.icon" :size="props.size === 'small' ? 28 : 40" /></slot>
     </div>
-    <div v-if="$slots.title || props.title" class="m-empty__title"><slot name="title">{{ props.title }}</slot></div>
-    <div v-if="$slots.description || props.description" class="m-empty__description"><slot name="description">{{ props.description }}</slot></div>
+
+    <div v-if="$slots.title || props.title" class="m-empty__title">
+      <slot name="title">{{ props.title }}</slot>
+    </div>
+
+    <div v-if="$slots.description || props.description" class="m-empty__description">
+      <slot name="description">{{ props.description }}</slot>
+    </div>
+
     <div v-if="$slots.actions" class="m-empty__actions"><slot name="actions" /></div>
   </div>
 </template>

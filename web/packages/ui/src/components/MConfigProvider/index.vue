@@ -1,11 +1,11 @@
 <script setup lang="ts">
 // 引入依赖
 import { uiConfigKey } from './context'
-import DrawerItem from '../MDrawer/DrawerItem.vue'
-import { useDrawerState } from '../MDrawer/useDrawerState'
 import MModal from '../MModal/index.vue'
 import MMessage from '../MMessage/index.vue'
+import DrawerItem from '../MDrawer/DrawerItem.vue'
 import { useModalState } from '../MModal/useModalState'
+import { useDrawerState } from '../MDrawer/useDrawerState'
 import type { MConfigProviderProps, UiTheme } from './types'
 import { useMessageState } from '../MMessage/useMessageState'
 import { computed, inject, provide, reactive, useTemplateRef } from 'vue'
@@ -17,24 +17,30 @@ defineOptions({ name: 'MConfigProvider' })
 const props = defineProps<MConfigProviderProps>()
 
 // 继承父级主题并向后代提供响应式配置 & 获取配置器根元素作为浮层挂载点
-const parentConfig = inject(uiConfigKey, null)
 let nextLayer = 0
 const activeLayers = reactive<number[]>([])
+const parentConfig = inject(uiConfigKey, null)
 const layers = parentConfig?.layers ?? {
   add: () => { const id = ++nextLayer; activeLayers.push(id); return id },
   remove: (id: number) => { const index = activeLayers.indexOf(id); if (index >= 0) activeLayers.splice(index, 1) },
   zIndex: (id: number) => activeLayers.indexOf(id)
 }
+const messages = useMessageState()
 const modals = useModalState(layers)
 const drawers = useDrawerState(layers)
-const messages = useMessageState()
 const provider = useTemplateRef<HTMLElement>('provider')
 const overlayRoot = useTemplateRef<HTMLElement>('overlayRoot')
 const overlayElement = parentConfig?.overlayElement ?? overlayRoot
 const currentTheme = computed<UiTheme>(() => props.theme ?? parentConfig?.theme.value ?? 'light')
 
 // 通过 provide 向组件树注入主题和挂载点
-provide(uiConfigKey, { theme: currentTheme, providerElement: provider, overlayElement, layers, drawer: drawers.service, message: messages.service, modal: modals.service })
+provide(uiConfigKey, {
+  theme: currentTheme,
+  modal: modals.service,
+  drawer: drawers.service,
+  message: messages.service,
+  providerElement: provider, overlayElement, layers
+})
 </script>
 
 <template>
@@ -45,9 +51,9 @@ provide(uiConfigKey, { theme: currentTheme, providerElement: provider, overlayEl
       <MModal :entries="modals.entries" :theme="currentTheme" @left="modals.finishClose" />
       <DrawerItem v-for="entry in drawers.entries" :key="entry.id" :entry="entry" :theme="currentTheme" @left="drawers.finishClose(entry.id)" />
       <MMessage
-        :data-theme="currentTheme"
         @close="messages.close"
         :items="messages.visible"
+        :data-theme="currentTheme"
         @left="messages.finishLeave"
         @expanded="messages.setExpanded"
         :expanded="messages.expanded.value"

@@ -4,9 +4,8 @@ import { MIcon } from '../MIcon'
 import { MEmpty } from '../MEmpty'
 import { ChevronDown } from 'lucide'
 import { computed, inject, watch } from 'vue'
-import { useFloatingPosition } from '../../composables'
-import { useOverlayOpen } from '../../composables/modules/useOverlayLifecycle'
 import { uiConfigKey } from '../MConfigProvider/context'
+import { useFloatingPosition, useOverlayOpen } from '../../composables'
 import type { MDropdownEmits, MDropdownItem, MDropdownProps } from './types'
 
 // 定义组件名称
@@ -129,16 +128,16 @@ watch([isOpen, () => props.disabled], ([open, disabled]) => {
     cursor: pointer;
     text-align: left;
     align-items: center;
-    font-family: inherit;
-    background: transparent;
     white-space: nowrap;
+    font-family: inherit;
     box-sizing: border-box;
-    font-size: var(--mh-components-dropdown-item-font-size);
-    line-height: var(--mh-components-dropdown-item-line-height);
-    padding: var(--mh-components-dropdown-item-padding-vertical) var(--mh-components-dropdown-item-padding-horizontal);
+    background: transparent;
     gap: var(--mh-components-dropdown-item-gap);
     color: var(--mh-components-dropdown-item-text-default);
+    font-size: var(--mh-components-dropdown-item-font-size);
     border-radius: var(--mh-components-dropdown-item-radius);
+    line-height: var(--mh-components-dropdown-item-line-height);
+    padding: var(--mh-components-dropdown-item-padding-vertical) var(--mh-components-dropdown-item-padding-horizontal);
     @include motion.transition($property: background-color, $duration: var(--mh-components-dropdown-motion-duration-fast));
 
     &.is-danger { color: var(--mh-components-dropdown-item-text-danger); }

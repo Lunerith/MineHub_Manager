@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // 引入依赖
 import type { DrawerEntry } from './types'
-import type { UiTheme } from '../MConfigProvider/types'
+import type { UiTheme } from '../MConfigProvider'
 import { uiConfigKey } from '../MConfigProvider/context'
 import { computed, inject, onBeforeUnmount, provide, ref } from 'vue'
 import { getOverlayTiming, stopOverlayAnimation } from '../../utils/modules/overlayMotion'
@@ -114,8 +114,8 @@ onBeforeUnmount(() => {
     pointer-events: auto;
     box-sizing: border-box;
     width: var(--mh-components-drawer-width);
-    background: var(--mh-components-drawer-background);
     box-shadow: var(--mh-components-drawer-shadow);
+    background: var(--mh-components-drawer-background);
   }
 
   &--unmasked { pointer-events: none; }
