@@ -215,20 +215,20 @@ onMounted(loadOptions)
 
 <style scoped lang="scss">
 .instance-create-modal {
+  border: 0;
   width: 100%;
   height: 100%;
   display: flex;
-  flex-direction: column;
-  border: 0;
   border-radius: 0;
+  flex-direction: column;
 
   :deep(.m-card__body) {
     flex: 1;
     min-height: 0;
     display: flex;
-    flex-direction: column;
     padding-top: 0;
     padding-bottom: 0;
+    flex-direction: column;
   }
 
   :deep(.m-card__footer) {
@@ -247,8 +247,8 @@ onMounted(loadOptions)
     min-height: 0;
     overflow-y: auto;
     scrollbar-gutter: stable;
-    margin-right: calc(-1 * var(--mh-components-card-spacing-wide));
     padding-right: var(--mh-components-card-spacing-wide);
+    margin-right: calc(-1 * var(--mh-components-card-spacing-wide));
   }
 
   &__section {
@@ -260,21 +260,21 @@ onMounted(loadOptions)
   &__section h3,
   &__advanced-toggle {
     margin: 0;
+    font-weight: 600;
     color: var(--mh-semantic-color-text-primary);
     font-size: var(--mh-semantic-font-size-body);
-    font-weight: 600;
   }
 
   &__advanced-toggle {
-    display: flex;
-    align-items: center;
-    gap: var(--mh-semantic-spacing-compact);
-    width: fit-content;
-    padding: 0;
     border: 0;
-    background: none;
-    font-family: inherit;
+    padding: 0;
+    display: flex;
     cursor: pointer;
+    background: none;
+    width: fit-content;
+    align-items: center;
+    font-family: inherit;
+    gap: var(--mh-semantic-spacing-compact);
   }
 
   &__advanced {
@@ -286,17 +286,17 @@ onMounted(loadOptions)
   }
 
   &__panel {
+    opacity: 1;
     display: grid;
     grid-template-rows: 1fr;
-    opacity: 1;
     transition:
-      grid-template-rows var(--mh-semantic-motion-duration-default) var(--mh-semantic-motion-easing-standard),
-      opacity var(--mh-semantic-motion-duration-default) var(--mh-semantic-motion-easing-standard);
+      opacity var(--mh-semantic-motion-duration-default) var(--mh-semantic-motion-easing-standard),
+      grid-template-rows var(--mh-semantic-motion-duration-default) var(--mh-semantic-motion-easing-standard);
   }
 
   &__panel.is-collapsed {
-    grid-template-rows: 0fr;
     opacity: 0;
+    grid-template-rows: 0fr;
   }
 
   &__panel-clip {
@@ -312,8 +312,8 @@ onMounted(loadOptions)
 
   &__grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--mh-semantic-spacing-default);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   &__switches {
@@ -326,8 +326,8 @@ onMounted(loadOptions)
     display: flex;
     align-items: center;
     gap: var(--mh-semantic-spacing-default);
-    color: var(--mh-semantic-color-text-secondary);
     font-size: var(--mh-semantic-font-size-body);
+    color: var(--mh-semantic-color-text-secondary);
   }
 
   &__argument-heading,
@@ -360,13 +360,13 @@ onMounted(loadOptions)
   }
 
   &__notice {
-    color: var(--mh-semantic-color-text-secondary);
     font-size: var(--mh-semantic-font-size-body);
+    color: var(--mh-semantic-color-text-secondary);
   }
 
   &__error {
-    color: var(--mh-semantic-color-feedback-error-text);
     font-size: var(--mh-semantic-font-size-caption);
+    color: var(--mh-semantic-color-feedback-error-text);
   }
 }
 
