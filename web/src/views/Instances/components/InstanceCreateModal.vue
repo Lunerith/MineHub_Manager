@@ -35,6 +35,7 @@ const formRef = ref<MFormInstance>()
 const javaEnvironments = ref<JavaEnvironment[]>([])
 const javaOptions = computed(() => javaEnvironments.value.map(java => ({ value: java.id, label: `${java.javaVersion} · ${java.executablePath}` })))
 const coreOptions = computed(() => cores.value.map(core => ({ value: core.id, label: `${core.name} · ${core.gameVersion} · ${core.coreType === 0 ? 'Paper' : core.coreType === 1 ? 'Purpur' : '未知类型'}` })))
+const argumentIndices = computed(() => Array.from(form.jvmArguments.keys()))
 
 // 定义通用校验规则
 const integerRule: MFormRule = { validator: (value) => value == null || Number.isInteger(value) || '请输入整数' }
@@ -79,7 +80,10 @@ async function loadOptions() {
   optionsError.value = ''
   try {
     const [coreResponse, javaResponse] = await Promise.all([getCores(), getJavaEnvironments()])
-    if (!Array.isArray(coreResponse.data.data) || !Array.isArray(javaResponse.data.data)) throw new Error('选项数据格式错误')
+    if (!Array.isArray(coreResponse.data.data) || !Array.isArray(javaResponse.data.data)) {
+      optionsError.value = '选项数据格式错误'
+      return
+    }
     cores.value = coreResponse.data.data
     javaEnvironments.value = javaResponse.data.data
   } catch (error: unknown) {
@@ -185,7 +189,7 @@ onMounted(loadOptions)
                   <MButton type="text" :icon="Plus" :disabled="submitting || form.jvmArguments.length >= 100" @click="form.jvmArguments.push('')">添加参数</MButton>
                 </div>
                 <p class="instance-create-modal__hint">每行一个参数, 内存参数请使用上方的内存设置</p>
-                <div v-for="(_, index) in form.jvmArguments" :key="index" class="instance-create-modal__argument">
+                <div v-for="index in argumentIndices" :key="index" class="instance-create-modal__argument">
                   <MFormItem :path="['jvmArguments', index]">
                     <div class="instance-create-modal__argument-control">
                       <div class="instance-create-modal__argument-input">
