@@ -5,7 +5,6 @@
       "border": { "$type": "color", "default": { "$value": "{components.input.border.default}" }, "hover": { "$value": "{components.input.border.hover}" }, "error": { "$value": "{components.input.border.error}" } },
       "text": { "$type": "color", "default": { "$value": "{components.input.text.default}" }, "placeholder": { "$value": "{components.input.text.placeholder}" }, "disabled": { "$value": "{components.input.text.disabled}" } },
       "icon": { "$type": "color", "default": { "$value": "{components.input.icon.default}" }, "hover": { "$value": "{components.input.icon.hover}" }, "disabled": { "$value": "{components.input.icon.disabled}" } },
-      "action": { "hover": { "$type": "color", "$value": "{components.input.action.hover}" } },
       "radius": { "$type": "dimension", "$value": "{components.input.radius}" },
       "gap": { "$type": "dimension", "$value": "{components.input.gap}" },
       "size": {

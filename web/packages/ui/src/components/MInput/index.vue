@@ -32,7 +32,13 @@ const formItem = inject(formItemKey, null)
 const isError = computed(() => props.status === 'error' || !!formItem?.error.value)
 const isDisabled = computed(() => props.disabled || (formItem?.disabled.value ?? false))
 const width = computed(() => typeof props.width === 'number' ? `${props.width}px` : props.width)
-const value = computed({ get: () => props.modelValue, set: (nextValue: string) => { formItem?.invalidate(); emit('update:modelValue', nextValue) } })
+const value = computed({
+  get: () => props.modelValue,
+  set: (nextValue: string) => {
+    formItem?.invalidate()
+    emit('update:modelValue', nextValue)
+  }
+})
 
 // 输入类型改变时恢复密码隐藏状态
 watch(() => props.type, () => { passwordVisible.value = false })

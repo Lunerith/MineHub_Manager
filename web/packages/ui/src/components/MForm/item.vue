@@ -24,6 +24,8 @@ const rules = computed(() => props.path ? form?.rules(props.path) ?? [] : [])
 const required = computed(() => props.required ?? rules.value.some((rule) => rule.required))
 const labelStyle = computed(() => form?.labelPlacement.value === 'left' && form.labelWidth.value ? { width: form.labelWidth.value } : undefined)
 watch(() => props.path ? (form?.model() as Record<string, unknown> | undefined)?.[props.path] : undefined, () => { validationVersion++ }, { flush: 'sync' })
+watch(() => props.path, () => { validationVersion++ }, { flush: 'sync' })
+watch(rules, () => { validationVersion++ }, { deep: true, flush: 'sync' })
 
 // 校验当前字段并忽略过期的异步结果
 async function validate(trigger?: MFormTrigger): Promise<string> {

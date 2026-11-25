@@ -39,6 +39,11 @@ defineSlots<{ default?: () => unknown; prefix?: () => unknown }>()
   }
 
   &__prefix { display: inline-flex; flex: none; align-items: center; }
-  &__label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  &__label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }
 </style>

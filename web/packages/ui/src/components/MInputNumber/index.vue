@@ -96,11 +96,17 @@ function handleFocus(event: FocusEvent) {
 // 失焦时整理数值并触发表单校验
 function handleBlur(event: FocusEvent) {
   if (validConfig.value) {
-    const value = text.value.trim() ? parse(text.value) : null
-    const next = value === null && text.value.trim() ? modelValue.value : value === null ? null : normalize(value)
+    const inputText = text.value.trim()
+    const value = inputText ? parse(text.value) : null
+    let next = modelValue.value
+    if (!inputText) next = null
+    else if (value !== null) next = normalize(value)
     text.value = next == null ? '' : String(next)
     update(next)
-    if (!Object.is(next, editStart.value)) { emit('change', next); formItem?.notify('change') }
+    if (!Object.is(next, editStart.value)) {
+      emit('change', next)
+      formItem?.notify('change')
+    }
   } else text.value = modelValue.value === null ? '' : String(modelValue.value)
   emit('blur', event)
   formItem?.notify('blur')
@@ -156,7 +162,10 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
 </script>
 
 <template>
-  <div class="m-input-number" :style="[{ width }, attrs.style]" :class="[`m-input-number--${size}`, { 'is-disabled': isDisabled, 'is-error': isError }, attrs.class]">
+  <div
+    class="m-input-number"
+    :style="[{ width }, attrs.style]"
+    :class="[`m-input-number--${size}`, { 'is-disabled': isDisabled, 'is-error': isError }, attrs.class]">
     <span v-if="$slots.prefix" class="m-input-number__affix"><slot name="prefix" /></span>
     <input
       ref="input"
@@ -221,8 +230,8 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
     color: var(--mh-components-input-number-icon-default);
     border-radius: var(--mh-components-input-number-radius);
 
+    &:hover:not(:disabled) { color: var(--mh-components-input-number-icon-hover); }
     &:disabled { cursor: not-allowed; color: var(--mh-components-input-number-icon-disabled); }
-    &:hover:not(:disabled) { color: var(--mh-components-input-number-icon-hover); background: var(--mh-components-input-number-action-hover); }
   }
 
   &__actions { display: flex; flex: none; flex-direction: column; }

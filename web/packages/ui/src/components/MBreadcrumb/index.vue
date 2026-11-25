@@ -52,9 +52,6 @@ const props = defineProps<MBreadcrumbProps>()
     gap: var(--mh-components-breadcrumb-spacing-snug);
     border-radius: var(--mh-components-breadcrumb-radius-default);
     padding: var(--mh-components-breadcrumb-spacing-compact) var(--mh-components-breadcrumb-spacing-default);
-    @include motion.transition($property: background-color, $duration: var(--mh-components-breadcrumb-motion-duration-fast));
-
-    &:hover { background: var(--mh-components-breadcrumb-color-action-text-background-hover); }
   }
 
   &__separator, &__icon { display: flex; flex-shrink: 0; }

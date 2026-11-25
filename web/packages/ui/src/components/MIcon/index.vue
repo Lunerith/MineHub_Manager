@@ -18,6 +18,7 @@ const props = withDefaults(defineProps<MIconProps>(), {
 
 <template>
   <MorphIcon
+    v-bind="$attrs"
     :icon="props.icon"
     :size="props.size"
     :color="props.color"

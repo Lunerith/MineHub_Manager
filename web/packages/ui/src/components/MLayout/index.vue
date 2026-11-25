@@ -22,7 +22,7 @@ defineOptions({ name: 'MLayout' })
   grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
   grid-template-areas: 'header header' 'sidebar content' 'footer footer';
 
-  & > .m-layout { grid-area: content; }
+  & > .m-layout { grid-area: content; min-height: 0; }
 }
 
 @media (max-width: #{token.$mh-semantic-breakpoint-tablet - 1px}) {
