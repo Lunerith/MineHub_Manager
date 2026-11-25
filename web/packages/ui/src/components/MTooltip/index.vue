@@ -1,10 +1,10 @@
 <script setup lang="ts">
 // 引入依赖
 import type { ComponentPublicInstance } from 'vue'
-import { useFloatingPosition } from '../../composables'
 import { uiConfigKey } from '../MConfigProvider/context'
 import type { MTooltipEmits, MTooltipProps } from './types'
 import { computed, inject, onBeforeUnmount, ref, watch } from 'vue'
+import { useFloatingPosition, useOverlayOpen  } from '../../composables'
 
 // 定义组件名称
 defineOptions({ name: 'MTooltip' })
@@ -21,11 +21,12 @@ const props = withDefaults(defineProps<MTooltipProps>(), {
 const emit = defineEmits<MTooltipEmits>()
 
 // 定义提示状态和浮层挂载点
-const internalOpen = ref(false)
-const isOpen = computed(() => props.open ?? internalOpen.value)
-const isPresent = ref(isOpen.value)
+const { isOpen, setOpen } = useOverlayOpen(() => props.open, (open) => emit('update:open', open))
+const visible = computed(() => isOpen.value && !props.disabled)
+const isPresent = ref(visible.value)
 const config = inject(uiConfigKey, null)
-const portalTarget = computed(() => config?.providerElement.value ?? null)
+if (!config) throw new Error('MTooltip 必须在 MConfigProvider 内使用')
+const portalTarget = computed(() => config.providerElement.value)
 const { reference, floating, floatingStyles, isPositioned, placement } = useFloatingPosition({ open: isPresent, placement: () => props.placement })
 let timer: ReturnType<typeof setTimeout> | undefined
 
@@ -38,13 +39,6 @@ function setReference(element: Element | ComponentPublicInstance | null) {
 function clearTimer() {
   if (timer !== undefined) clearTimeout(timer)
   timer = undefined
-}
-
-// 更新提示状态并通知调用方
-function setOpen(open: boolean) {
-  if (open === isOpen.value) return
-  if (props.open === undefined) internalOpen.value = open
-  emit('update:open', open)
 }
 
 // 按配置延迟更新提示状态
@@ -72,28 +66,28 @@ function handleBeforeLeave(element: Element) {
 
 // 离场完成后释放浮层引用和位置监听
 function handleAfterLeave() {
-  if (isOpen.value) return
+  if (visible.value) return
   isPresent.value = false
   floating.value = null
 }
 
 // 同步外部状态并在禁用或卸载时清理延迟操作
-watch(isOpen, (open) => {
+watch(visible, (open) => {
   clearTimer()
   if (open) isPresent.value = true
   else if (!portalTarget.value) isPresent.value = false
 }, { flush: 'sync' })
 
 // 禁用提示时取消待处理任务并关闭当前浮层
-watch(() => props.disabled, (disabled) => {
+watch([isOpen, () => props.disabled], ([open, disabled]) => {
   if (!disabled) return
   clearTimer()
-  setOpen(false)
-})
+  if (open) setOpen(false)
+}, { immediate: true })
 
 // 挂载目标销毁后清理未打开的浮层状态
 watch(portalTarget, (target) => {
-  if (!target && !isOpen.value) isPresent.value = false
+  if (!target && !visible.value) isPresent.value = false
 })
 
 // 卸载时清理延迟显示或隐藏的计时器
@@ -108,7 +102,7 @@ onBeforeUnmount(clearTimer)
       @after-leave="handleAfterLeave"
       @before-leave="handleBeforeLeave">
       <div
-        v-if="isOpen"
+        v-if="visible"
         ref="floating"
         class="m-tooltip__floating"
         :class="`motion-pop--${placement}`"
@@ -137,6 +131,6 @@ onBeforeUnmount(clearTimer)
   padding: var(--mh-components-tooltip-padding-vertical) var(--mh-components-tooltip-padding-horizontal);
 
   &__trigger { display: inline-flex; }
-  &__floating { z-index: var(--mh-components-tooltip-z-index); }
+  &__floating { pointer-events: auto; z-index: var(--mh-components-tooltip-z-index); }
 }
 </style>

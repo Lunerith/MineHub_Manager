@@ -3,8 +3,9 @@
 import { MIcon } from '../MIcon'
 import { MEmpty } from '../MEmpty'
 import { ChevronDown } from 'lucide'
-import { computed, inject, ref, watch } from 'vue'
+import { computed, inject, watch } from 'vue'
 import { useFloatingPosition } from '../../composables'
+import { useOverlayOpen } from '../../composables/modules/useOverlayLifecycle'
 import { uiConfigKey } from '../MConfigProvider/context'
 import type { MDropdownEmits, MDropdownItem, MDropdownProps } from './types'
 
@@ -22,18 +23,12 @@ const props = withDefaults(defineProps<MDropdownProps>(), {
 const emit = defineEmits<MDropdownEmits>()
 
 // 定义菜单显示状态和浮层挂载点
-const internalOpen = ref(false)
 const config = inject(uiConfigKey, null)
-const isOpen = computed(() => props.open ?? internalOpen.value)
-const portalTarget = computed(() => config?.providerElement.value ?? null)
-const { reference, floating, floatingStyles, isPositioned, placement } = useFloatingPosition({ open: isOpen, placement: () => props.placement })
-
-// 更新菜单显示状态并通知调用方
-function setOpen(open: boolean) {
-  if (open === isOpen.value) return
-  if (props.open === undefined) internalOpen.value = open
-  emit('update:open', open)
-}
+if (!config) throw new Error('MDropdown 必须在 MConfigProvider 内使用')
+const { isOpen, setOpen } = useOverlayOpen(() => props.open, (open) => emit('update:open', open))
+const visible = computed(() => isOpen.value && !props.disabled)
+const portalTarget = computed(() => config.providerElement.value)
+const { reference, floating, floatingStyles, isPositioned, placement } = useFloatingPosition({ open: visible, placement: () => props.placement })
 
 // 点击触发器时切换菜单
 function toggleOpen() {
@@ -42,13 +37,13 @@ function toggleOpen() {
 
 // 选择可用菜单项并关闭菜单
 function selectItem(item: MDropdownItem) {
-  if (item.disabled) return
+  if (props.disabled || item.disabled) return
   emit('select', item)
   setOpen(false)
 }
 
 // 菜单打开时监听外部点击并在关闭或卸载时清理
-watch([isOpen, reference, floating], ([open, triggerElement, floatingElement], _, onCleanup) => {
+watch([visible, reference, floating], ([open, triggerElement, floatingElement], _, onCleanup) => {
   if (!open || !triggerElement || !floatingElement) return
   const ownerDocument = triggerElement.ownerDocument
   const handlePointerDown = (event: PointerEvent) => {
@@ -60,20 +55,22 @@ watch([isOpen, reference, floating], ([open, triggerElement, floatingElement], _
 }, { immediate: true, flush: 'post' })
 
 // 禁用组件时关闭已打开的菜单
-watch(() => props.disabled, (disabled) => { if (disabled) setOpen(false) })
+watch([isOpen, () => props.disabled], ([open, disabled]) => {
+  if (open && disabled) setOpen(false)
+}, { immediate: true })
 </script>
 
 <template>
   <div ref="reference" class="m-dropdown__trigger" :class="{ 'is-disabled': props.disabled }" @click="toggleOpen">
     <slot />
-    <span class="m-dropdown__arrow motion-rotate" :class="{ 'motion-rotate--active': isOpen }">
+    <span class="m-dropdown__arrow motion-rotate" :class="{ 'motion-rotate--active': visible }">
       <MIcon :icon="ChevronDown" />
     </span>
   </div>
   <Teleport v-if="portalTarget" :to="portalTarget">
     <Transition name="motion-pop">
       <div
-        v-if="isOpen"
+        v-if="visible"
         ref="floating"
         class="m-dropdown__floating"
         :class="`motion-pop--${placement}`"
@@ -126,14 +123,6 @@ watch(() => props.disabled, (disabled) => { if (disabled) setOpen(false) })
   }
 
   &__item {
-    white-space: nowrap;
-    box-sizing: border-box;
-    font-size: var(--mh-components-dropdown-item-font-size);
-    line-height: var(--mh-components-dropdown-item-line-height);
-    padding: var(--mh-components-dropdown-item-padding-vertical) var(--mh-components-dropdown-item-padding-horizontal);
-  }
-
-  &__item {
     border: 0;
     width: 100%;
     display: flex;
@@ -142,6 +131,11 @@ watch(() => props.disabled, (disabled) => { if (disabled) setOpen(false) })
     align-items: center;
     font-family: inherit;
     background: transparent;
+    white-space: nowrap;
+    box-sizing: border-box;
+    font-size: var(--mh-components-dropdown-item-font-size);
+    line-height: var(--mh-components-dropdown-item-line-height);
+    padding: var(--mh-components-dropdown-item-padding-vertical) var(--mh-components-dropdown-item-padding-horizontal);
     gap: var(--mh-components-dropdown-item-gap);
     color: var(--mh-components-dropdown-item-text-default);
     border-radius: var(--mh-components-dropdown-item-radius);
@@ -157,6 +151,6 @@ watch(() => props.disabled, (disabled) => { if (disabled) setOpen(false) })
 
   &__icon { flex-shrink: 0; }
   &__arrow { display: inline-flex; }
-  &__floating { z-index: var(--mh-components-dropdown-z-index); }
+  &__floating { pointer-events: auto; z-index: var(--mh-components-dropdown-z-index); }
 }
 </style>

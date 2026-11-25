@@ -4,8 +4,9 @@ import { MIcon } from '../MIcon'
 import { MEmpty } from '../MEmpty'
 import { ChevronDown, Check } from 'lucide'
 import { formItemKey } from '../MForm/context'
-import { computed, inject, ref, watch } from 'vue'
+import { computed, inject, watch } from 'vue'
 import { useFloatingPosition } from '../../composables'
+import { useOverlayOpen } from '../../composables/modules/useOverlayLifecycle'
 import { uiConfigKey } from '../MConfigProvider/context'
 import type { MSelectEmits, MSelectOption, MSelectProps } from './types'
 
@@ -27,23 +28,17 @@ const props = withDefaults(defineProps<MSelectProps>(), {
 const emit = defineEmits<MSelectEmits>()
 
 // 定义选中值和浮层状态
-const internalOpen = ref(false)
 const config = inject(uiConfigKey, null)
+if (!config) throw new Error('MSelect 必须在 MConfigProvider 内使用')
 const formItem = inject(formItemKey, null)
-const isOpen = computed(() => props.open ?? internalOpen.value)
-const portalTarget = computed(() => config?.providerElement.value ?? null)
+const { isOpen, setOpen } = useOverlayOpen(() => props.open, (open) => emit('update:open', open))
+const portalTarget = computed(() => config.providerElement.value)
 const isError = computed(() => props.status === 'error' || !!formItem?.error.value)
 const isDisabled = computed(() => props.disabled || (formItem?.disabled.value ?? false))
+const visible = computed(() => isOpen.value && !isDisabled.value)
 const width = computed(() => typeof props.width === 'number' ? `${props.width}px` : props.width)
 const selectedOption = computed(() => props.options.find((option) => option.value === props.modelValue))
-const { reference, floating, floatingStyles, isPositioned, placement } = useFloatingPosition({ open: isOpen, matchReferenceWidth: true })
-
-// 更新浮层显示状态并通知调用方
-function setOpen(open: boolean) {
-  if (open === isOpen.value) return
-  if (props.open === undefined) internalOpen.value = open
-  emit('update:open', open)
-}
+const { reference, floating, floatingStyles, isPositioned, placement } = useFloatingPosition({ open: visible, matchReferenceWidth: true })
 
 // 选择可用选项并关闭浮层
 function selectOption(option: MSelectOption) {
@@ -58,7 +53,7 @@ function selectOption(option: MSelectOption) {
 }
 
 // 浮层打开时监听外部点击并在关闭或卸载时清理
-watch([isOpen, reference, floating], ([open, triggerElement, floatingElement], _, onCleanup) => {
+watch([visible, reference, floating], ([open, triggerElement, floatingElement], _, onCleanup) => {
   if (!open || !triggerElement || !floatingElement) return
   const ownerDocument = triggerElement.ownerDocument
   const handlePointerDown = (event: PointerEvent) => {
@@ -70,7 +65,9 @@ watch([isOpen, reference, floating], ([open, triggerElement, floatingElement], _
 }, { immediate: true, flush: 'post' })
 
 // 禁用时请求关闭浮层
-watch(isDisabled, (disabled) => { if (disabled) setOpen(false) })
+watch([isOpen, isDisabled], ([open, disabled]) => {
+  if (open && disabled) setOpen(false)
+}, { immediate: true })
 </script>
 
 <template>
@@ -79,11 +76,11 @@ watch(isDisabled, (disabled) => { if (disabled) setOpen(false) })
     :class="[`m-select--${size}`, { 'is-error': isError }]" @click="setOpen(!isOpen)">
     <span v-if="$slots.prefix" class="m-select__icon"><slot name="prefix" /></span>
     <span class="m-select__value" :class="{ 'is-placeholder': !selectedOption }">{{ selectedOption?.label ?? placeholder }}</span>
-    <span class="m-select__icon motion-rotate" :class="{ 'motion-rotate--active': isOpen }"><MIcon :icon="ChevronDown" /></span>
+    <span class="m-select__icon motion-rotate" :class="{ 'motion-rotate--active': visible }"><MIcon :icon="ChevronDown" /></span>
   </button>
   <Teleport v-if="portalTarget" :to="portalTarget">
     <Transition name="motion-pop">
-      <div v-if="isOpen" ref="floating" class="m-select__floating" :class="`motion-pop--${placement}`"
+      <div v-if="visible" ref="floating" class="m-select__floating" :class="`motion-pop--${placement}`"
         :style="[floatingStyles, { visibility: isPositioned ? 'visible' : 'hidden' }]">
         <div class="m-select__menu motion-pop__content">
           <MEmpty v-if="!options.length" size="small" title="暂无选项" />
@@ -155,7 +152,7 @@ watch(isDisabled, (disabled) => { if (disabled) setOpen(false) })
     &.is-selected:not(:disabled) { color: var(--mh-components-select-color-brand-foreground); background: var(--mh-components-select-color-brand-wash); }
   }
 
-  &__floating { z-index: var(--mh-components-dropdown-z-index); }
+  &__floating { pointer-events: auto; z-index: var(--mh-components-dropdown-z-index); }
   &.is-error { border-color: var(--mh-components-input-border-error); }
   &:disabled .m-select__icon { color: var(--mh-components-input-icon-disabled); }
   &__value.is-placeholder { color: var(--mh-components-input-text-placeholder); }
