@@ -1,37 +1,26 @@
 <script setup lang="ts">
 // 引入依赖
 import { StatusIndicator } from '@/components'
-import type { MProgressType } from '@minehub/ui'
+import { computed } from 'vue'
+import type { InstanceListItem } from '@/api'
 import type { InstanceControlKey } from '../types'
-import { MButton, MCard, MIcon, MProgress, MTag, MTooltip } from '@minehub/ui'
-import { Boxes, Cpu, MemoryStick, Network, Play, RotateCw, Server, Square, Tag, Users } from 'lucide'
+import { MButton, MCard, MIcon, MTag, MTooltip } from '@minehub/ui'
+import { Boxes, Cpu, Network, Play, RotateCw, Server, Square, Tag } from 'lucide'
 
 
 // 定义卡片属性
-defineProps<{ title: string, onControl: (key: InstanceControlKey) => void }>()
+const props = defineProps<{ instance: InstanceListItem, onControl: (key: InstanceControlKey) => void }>()
 
 // 定义实例页面入口事件
 const emit = defineEmits<{ openConsole: [], openFiles: [] }>()
 
-// 定义实例资源样板
-const metrics = { cpu: 32, memory: 2.4, memoryMax: 8, players: 12, playersMax: 50 }
-
-// 按使用率区分资源状态
-function getProgressType(value: number, max: number): MProgressType {
-  if (!Number.isFinite(value) || !Number.isFinite(max) || max <= 0) return 'primary'
-  const ratio = value / max
-  if (ratio >= 0.9) return 'error'
-  if (ratio >= 0.7) return 'warning'
-  return 'success'
-}
-
-// 定义实例信息样板
-const details = [
-  { key: 'type', value: '单例', icon: Boxes },
-  { key: 'core', value: 'Paper', icon: Cpu },
-  { key: 'port', value: '25565', icon: Network },
-  { key: 'version', value: '1.21.4', icon: Tag }
-]
+// 根据实例配置生成展示信息
+const details = computed(() => [
+  { key: 'type', value: props.instance.type === 0 ? '单例服' : props.instance.type === 1 ? '群组服' : '未知类型', icon: Boxes },
+  { key: 'core', value: props.instance.coreType === 0 ? 'Paper' : props.instance.coreType === 1 ? 'Purpur' : '未知核心', icon: Cpu },
+  { key: 'port', value: String(props.instance.port), icon: Network },
+  { key: 'version', value: props.instance.gameVersion, icon: Tag }
+])
 
 // 定义实例操作项
 const controls = [
@@ -47,12 +36,12 @@ const controls = [
     <div class="instance-card__header">
       <div class="instance-card__identity">
         <span class="instance-card__icon"><MIcon :icon="Server" /></span>
-        <h2 class="instance-card__title">{{ title }}</h2>
+        <h2 class="instance-card__title">{{ instance.name }}</h2>
       </div>
-      <MTag type="success">
+      <MTag>
         <template #prefix>
-          <StatusIndicator status="success" motion="pulse" />
-        </template>运行中
+          <StatusIndicator status="gray" />
+        </template>状态未接入
       </MTag>
     </div>
 
@@ -63,23 +52,7 @@ const controls = [
       </div>
     </div>
 
-    <div class="instance-card__metrics">
-      <MProgress :value="metrics.cpu" :type="getProgressType(metrics.cpu, 100)" size="small">
-        <template #title>
-          <span class="instance-card__metric-title">
-            <MIcon :icon="Cpu" :size="14" />CPU
-          </span>
-        </template>
-      </MProgress>
-      <MProgress :value="metrics.memory" :max="metrics.memoryMax" :type="getProgressType(metrics.memory, metrics.memoryMax)" size="small">
-        <template #title><span class="instance-card__metric-title"><MIcon :icon="MemoryStick" :size="14" />内存</span></template>
-        <template #text>{{ metrics.memory }} / {{ metrics.memoryMax }} GB</template>
-      </MProgress>
-      <MProgress :value="metrics.players" :max="metrics.playersMax" :type="getProgressType(metrics.players, metrics.playersMax)" size="small">
-        <template #title><span class="instance-card__metric-title"><MIcon :icon="Users" :size="14" />在线玩家</span></template>
-        <template #text>{{ metrics.players }} / {{ metrics.playersMax }}</template>
-      </MProgress>
-    </div>
+    <p class="instance-card__metrics">实时资源和在线玩家数据暂未接入</p>
 
     <template #footer>
       <div class="instance-card__actions">
@@ -207,12 +180,11 @@ const controls = [
   }
 
   &__metrics {
-    display: grid;
-    gap: var(--mh-semantic-spacing-relaxed);
+    margin-bottom: 0;
     margin-top: var(--mh-semantic-spacing-comfortable);
+    color: var(--mh-semantic-color-text-secondary);
+    font-size: var(--mh-semantic-font-size-caption);
   }
-
-  &__metric-title { display: inline-flex; align-items: center; gap: var(--mh-semantic-spacing-compact); }
 
   &__actions {
     width: 100%;

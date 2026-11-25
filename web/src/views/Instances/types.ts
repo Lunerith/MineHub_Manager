@@ -12,4 +12,5 @@ export interface InstanceAction {
   label: string
   icon: IconNode
   type?: MButtonType
+  disabled?: boolean
 }
