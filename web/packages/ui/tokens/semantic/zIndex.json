@@ -4,9 +4,9 @@
       "$type": "number",
       "ripple": { "$value": "{core.zIndex.10}" },
       "dropdown": { "$value": "{core.zIndex.60}" },
-      "modal": { "$value": "{core.zIndex.40}" },
+      "modal": { "$value": "{core.zIndex.1000}" },
       "tooltip": { "$value": "{core.zIndex.50}" },
-      "message": { "$value": "{core.zIndex.70}" }
+      "message": { "$value": 1000000 }
     }
   }
 }

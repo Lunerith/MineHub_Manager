@@ -24,6 +24,7 @@ export interface ModalOptions {
 // 定义模态框内部状态
 export interface ModalEntry {
   id: number
+  layer: number
   mask: boolean
   visible: boolean
   content: Component

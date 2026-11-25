@@ -1,19 +1,30 @@
 <script setup lang="ts">
 // 引入依赖
 import type { ModalEntry } from './types'
+import type { UiTheme } from '../MConfigProvider/types'
 import { useFloatingPosition } from '../../composables'
-import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { uiConfigKey } from '../MConfigProvider/context'
+import { computed, inject, nextTick, onBeforeUnmount, provide, ref, watch } from 'vue'
+import { getOverlayTiming, stopOverlayAnimation } from '../../utils/modules/overlayMotion'
 
 // 定义组件属性和事件
 const emit = defineEmits<{ left: [] }>()
-const props = defineProps<{ entry: ModalEntry }>()
+const props = defineProps<{ entry: ModalEntry, theme: UiTheme }>()
 
 // 定义定位引用和动效状态
 const anchored = ref(false)
 const surface = ref<HTMLElement | null>(null)
+const root = ref<HTMLElement | null>(null)
+const config = inject(uiConfigKey, null)
+const layerStyle = computed(() => ({ zIndex: `calc(var(--mh-components-modal-z-index-modal) + ${config?.layers.zIndex(props.entry.layer) ?? 0})` }))
+if (config) provide(uiConfigKey, { ...config, providerElement: root })
 const backdrop = ref<HTMLElement | null>(null)
 const positioning = computed(() => props.entry.visible && anchored.value)
-const { reference, floating, floatingStyles, isPositioned, update } = useFloatingPosition({ open: positioning, placement: 'top', strategy: 'fixed' })
+const { reference, floating, floatingStyles, isPositioned, update } = useFloatingPosition({
+  open: positioning,
+  placement: 'top',
+  strategy: 'fixed'
+})
 
 let revision = 0
 let animation: Animation | undefined
@@ -42,23 +53,11 @@ function getOffset(element: HTMLElement) {
   if (!trigger) return { x: 0, y: 12, scale: 0.98 }
   const source = trigger.getBoundingClientRect()
   const target = (element.parentElement ?? element).getBoundingClientRect()
-  return { x: source.left + source.width / 2 - target.left - target.width / 2, y: source.top + source.height / 2 - target.top - target.height / 2, scale: 0.96 }
-}
-
-// 根据主题动效变量获取时长和缓动
-function getTiming(element: HTMLElement, entering: boolean) {
-  const style = getComputedStyle(element)
-  const token = style.getPropertyValue(entering ? '--mh-components-modal-motion-duration-default' : '--mh-components-modal-motion-duration-exit').trim()
-  const duration = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : (parseFloat(token) || (entering ? 300 : 180)) * (token.endsWith('ms') ? 1 : 1000)
-  const easing = style.getPropertyValue(entering ? '--mh-components-modal-motion-easing-enter' : '--mh-components-modal-motion-easing-exit').trim() || 'ease'
-  return { duration, easing, fill: 'both' as const }
-}
-
-// 将当前动画状态固定到元素以支持入场中途关闭
-function stopAnimation(current: Animation | undefined) {
-  if (!current) return
-  if (current.playState !== 'idle') current.commitStyles()
-  current.cancel()
+  return {
+    x: source.left + source.width / 2 - target.left - target.width / 2,
+    y: source.top + source.height / 2 - target.top - target.height / 2,
+    scale: 0.96
+  }
 }
 
 // 等待首次浮层定位, 防止定位前闪动
@@ -68,8 +67,15 @@ async function waitForPosition() {
   update()
   if (isPositioned.value) return
   await new Promise<void>((resolve) => {
-    const stop = watch(isPositioned, (ready) => { if (ready) { stop(); resolve() } }, { flush: 'post' })
-    requestAnimationFrame(() => { stop(); resolve() })
+    const stop = watch(isPositioned, (ready) => {
+      if (!ready) return
+      stop()
+      resolve()
+    }, { flush: 'post' })
+    requestAnimationFrame(() => {
+      stop()
+      resolve()
+    })
   })
 }
 
@@ -80,42 +86,64 @@ async function enter(_: Element, done: () => void) {
   if (current !== revision || !surface.value) return
   const element = surface.value
   const offset = getOffset(element)
-  const timing = getTiming(element, true)
+  const timing = getOverlayTiming(element, 'modal', true)
   element.style.visibility = 'visible'
   animation = element.animate([
     { opacity: 0, transform: `translate(${offset.x}px, ${offset.y}px) scale(${offset.scale})` },
     { opacity: 1, transform: 'translate(0, 0) scale(1)' }
   ], timing)
   if (backdrop.value) maskAnimation = backdrop.value.animate([{ opacity: 0 }, { opacity: 1 }], timing)
-  animation.finished.then(() => { if (current === revision) { animation?.cancel(); maskAnimation?.cancel(); animation = undefined; maskAnimation = undefined; done() } }).catch(() => {})
+  animation.finished.then(() => {
+    if (current !== revision) return
+    animation?.cancel()
+    maskAnimation?.cancel()
+    animation = undefined
+    maskAnimation = undefined
+    done()
+  }).catch(() => {})
 }
 
 // 从当前显示位置播放离场并在完成后卸载
-function leave(root: Element, done: () => void) {
+function leave(rootElement: Element, done: () => void) {
   const current = ++revision
-  const element = root.querySelector<HTMLElement>('.m-modal__content')
-  const mask = root.querySelector<HTMLElement>('.m-modal__mask')
+  const element = rootElement.querySelector<HTMLElement>('.m-modal__content')
+  const mask = rootElement.querySelector<HTMLElement>('.m-modal__mask')
   if (!element) { done(); return }
-  stopAnimation(animation)
-  stopAnimation(maskAnimation)
+  stopOverlayAnimation(animation)
+  stopOverlayAnimation(maskAnimation)
   const offset = getOffset(element)
-  const timing = getTiming(element, false)
+  const timing = getOverlayTiming(element, 'modal', false)
   element.style.visibility = 'visible'
   animation = element.animate([
     { opacity: getComputedStyle(element).opacity, transform: getComputedStyle(element).transform },
     { opacity: 0, transform: `translate(${offset.x}px, ${offset.y}px) scale(${offset.scale})` }
   ], timing)
   if (mask) maskAnimation = mask.animate([{ opacity: getComputedStyle(mask).opacity }, { opacity: 0 }], timing)
-  animation.finished.then(() => { if (current === revision) { animation = undefined; maskAnimation = undefined; done() } }).catch(() => {})
+  animation.finished.then(() => {
+    if (current !== revision) return
+    animation = undefined
+    maskAnimation = undefined
+    done()
+  }).catch(() => {})
 }
 
 // 取消未完成的定位和动效
-onBeforeUnmount(() => { revision++; animation?.cancel(); maskAnimation?.cancel() })
+onBeforeUnmount(() => {
+  revision++
+  animation?.cancel()
+  maskAnimation?.cancel()
+})
 </script>
 
 <template>
   <Transition appear :css="false" @enter="enter" @leave="leave" @after-leave="emit('left')">
-    <div v-if="entry.visible" class="m-modal" :class="{ 'm-modal--unmasked': !entry.mask }">
+    <div
+      v-if="entry.visible"
+      ref="root"
+      class="m-modal"
+      :data-theme="theme"
+      :style="layerStyle"
+      :class="{ 'm-modal--unmasked': !entry.mask }">
       <div v-if="entry.mask" ref="backdrop" class="m-modal__mask" />
       <div
         class="m-modal__position"
