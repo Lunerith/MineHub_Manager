@@ -2,16 +2,16 @@
 // 引入依赖
 import { computed } from 'vue'
 import { Search } from 'lucide'
-import type { InstanceLayoutMode } from '../types'
+import type { InstanceLayoutMode } from '@/types'
 import { MIcon, MInput, MSelect, MSegmented } from '@minehub/ui'
 import type { MSelectOption, MSelectValue, MSegmentedOption, MSegmentedValue } from '@minehub/ui'
 
 // 定义工具栏选项
 const props = defineProps<{
-  statusOptions: MSelectOption[]
-  instanceTypeOptions: MSelectOption[]
-  coreTypeOptions: MSelectOption[]
-  layoutOptions: MSegmentedOption[]
+  statusOptions: readonly MSelectOption[]
+  instanceTypeOptions: readonly MSelectOption[]
+  coreTypeOptions: readonly MSelectOption[]
+  layoutOptions: readonly MSegmentedOption[]
 }>()
 
 // 定义变量

@@ -3,7 +3,7 @@
 import { PageLayout } from '@/layouts'
 import { RefreshCw, Settings2 } from 'lucide'
 import { MButton, MTable } from '@minehub/ui'
-import type { JavaEnvironment } from '@/api'
+import type { JavaEnvironment } from '@/types'
 import type { MTableColumn } from '@minehub/ui'
 
 const javaEnvironmentColumns: MTableColumn<JavaEnvironment>[] = [

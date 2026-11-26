@@ -1,7 +1,6 @@
 <script setup lang="ts">
 // 引入依赖
 import { useRouter } from 'vue-router'
-import { instanceRunStatuses } from './types'
 import { computed, h, onMounted, ref } from 'vue'
 import { InstanceLayout, PageLayout } from '@/layouts'
 import InstanceCard from './components/InstanceCard.vue'
@@ -9,11 +8,13 @@ import InstanceActions from './components/InstanceActions.vue'
 import InstanceToolbar from './components/InstanceToolbar.vue'
 import InstanceCreateForm from './components/InstanceCreateForm.vue'
 import { MButton, MEmpty, MSpin, useMessage, useDrawer } from '@minehub/ui'
-import { LayoutGrid, Orbit, Plus, RefreshCw, Settings, Upload } from 'lucide'
-import type { MSegmentedOption, MSelectOption, MSelectValue } from '@minehub/ui'
+import { Plus, RefreshCw, Settings, Upload } from 'lucide'
+import type { MSelectOption, MSelectValue } from '@minehub/ui'
 import { createInstance, getCores, getInstances, getJavaEnvironments } from '@/api'
-import type { Core, InstanceCreate, InstanceListItem, JavaEnvironment } from '@/api'
-import type { InstanceAction, InstanceControlKey, InstanceLayoutMode } from './types'
+import { coreTypeOptions, instanceLayoutOptions, instanceStatusOptions, instanceTypeOptions } from '@/constants'
+import type { Core, InstanceCreate, InstanceListItem, JavaEnvironment } from '@/types'
+import type { InstanceLayoutMode } from '@/types'
+import type { InstanceAction, InstanceControlKey } from './types'
 
 // 定义页面筛选和展示模式
 const keyword = ref('')
@@ -179,32 +180,6 @@ const actions: InstanceAction[] = [
   { key: 'create', label: '创建实例', icon: Plus, type: 'primary' }
 ]
 
-// 定义实例类型选项
-const instanceTypeOptions: MSelectOption[] = [
-  { value: 'all', label: '全部' },
-  { value: 0, label: '单例服' },
-  { value: 1, label: '群组服' }
-]
-
-// 定义核心类型选项
-const coreTypeOptions: MSelectOption[] = [
-  { value: 'all', label: '全部' },
-  { value: 0, label: 'Paper' },
-  { value: 1, label: 'Purpur' }
-]
-
-// 定义布局选项
-const layoutOptions: MSegmentedOption[] = [
-  { value: 'grid', label: '卡片', icon: LayoutGrid },
-  { value: 'plain', label: '星图', icon: Orbit, disabled: true }
-]
-
-// 定义实例状态选项
-const statusOptions: MSelectOption[] = [
-  { value: 'all', label: '全部' },
-  ...instanceRunStatuses.map(({ value, label }) => ({ value, label }))
-]
-
 // 挂载数据
 onMounted(loadInstances)
 </script>
@@ -222,10 +197,10 @@ onMounted(loadInstances)
         v-model:core-type="coreType"
         v-model:instance-type="instanceType"
         v-model:status="status"
-        :status-options="statusOptions"
+        :status-options="instanceStatusOptions"
         :instance-type-options="instanceTypeOptions"
         :core-type-options="coreTypeOptions"
-        :layout-options="layoutOptions"
+        :layout-options="instanceLayoutOptions"
       />
     </template>
 

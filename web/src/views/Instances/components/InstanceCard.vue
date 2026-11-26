@@ -2,8 +2,8 @@
 // 引入依赖
 import { computed } from 'vue'
 import { StatusIndicator } from '@/components'
-import type { InstanceListItem } from '@/api'
-import { instanceRunStatuses } from '../types'
+import type { InstanceListItem } from '@/types'
+import { instanceRunStatuses } from '@/constants'
 import type { InstanceControlKey } from '../types'
 import { MButton, MCard, MIcon, MTag, MTooltip } from '@minehub/ui'
 import { Boxes, Cpu, Network, Play, RotateCw, Server, Square, Tag } from 'lucide'

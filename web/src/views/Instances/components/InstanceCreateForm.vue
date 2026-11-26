@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // 引入依赖
-import type { InstanceCreate } from '@/api'
+import type { InstanceCreate } from '@/types'
 import { computed, reactive, ref } from 'vue'
 import type { MSelectOption } from '@minehub/ui'
 import { ChevronDown, Plus, Server, Trash2 } from 'lucide'

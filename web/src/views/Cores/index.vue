@@ -3,7 +3,7 @@
 import { PageLayout } from '@/layouts'
 import { RefreshCw, Upload } from 'lucide'
 import { MButton, MTable } from '@minehub/ui'
-import type { Core } from '@/api'
+import type { Core } from '@/types'
 import type { MTableColumn } from '@minehub/ui'
 
 const coreColumns: MTableColumn<Core>[] = [
