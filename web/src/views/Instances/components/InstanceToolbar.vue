@@ -18,6 +18,7 @@ const props = defineProps<{
 const keyword = defineModel<string>('keyword', { required: true })
 const coreType = defineModel<MSelectValue>('coreType', { required: true })
 const instanceType = defineModel<MSelectValue>('instanceType', { required: true })
+const status = defineModel<MSelectValue>('status', { required: true })
 const layout = defineModel<InstanceLayoutMode>('layout', { required: true })
 
 // 定义布局设置
@@ -34,7 +35,7 @@ const selectedLayout = computed<MSegmentedValue>({
       <MInput v-model="keyword" placeholder="搜索实例名称" :width="200">
         <template #suffix><MIcon :icon="Search" /></template>
       </MInput>
-      <MSelect :options="props.statusOptions" placeholder="状态未接入" :width="140" disabled />
+      <MSelect v-model="status" :options="props.statusOptions" placeholder="实例状态" :width="140" />
       <MSelect v-model="instanceType" :options="props.instanceTypeOptions" placeholder="实例类型" :width="140" />
       <MSelect v-model="coreType" :options="props.coreTypeOptions" placeholder="核心类型" :width="140" />
     </div>

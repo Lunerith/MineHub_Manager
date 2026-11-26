@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // 引入依赖
 import { useRouter } from 'vue-router'
+import { instanceRunStatuses } from './types'
 import { computed, h, onMounted, ref } from 'vue'
 import { InstanceLayout, PageLayout } from '@/layouts'
 import InstanceCard from './components/InstanceCard.vue'
@@ -19,6 +20,7 @@ const keyword = ref('')
 const drawer = useDrawer()
 const router = useRouter()
 const message = useMessage()
+const status = ref<MSelectValue>('all')
 const coreType = ref<MSelectValue>('all')
 const instanceType = ref<MSelectValue>('all')
 const layout = ref<InstanceLayoutMode>('grid')
@@ -56,6 +58,7 @@ const filteredInstances = computed(() => {
     return (!query || instance.name.toLowerCase().includes(query))
       && (coreType.value === 'all' || instance.coreType === coreType.value)
       && (instanceType.value === 'all' || instance.type === instanceType.value)
+      && (status.value === 'all' || instance.runStatus === status.value)
   })
 })
 
@@ -170,22 +173,22 @@ function handleControl(title: string, key: InstanceControlKey) {
 
 // 定义页面操作项
 const actions: InstanceAction[] = [
-  { key: 'settings', label: '实例配置（未开放）', icon: Settings, type: 'text', disabled: true },
+  { key: 'settings', label: '实例配置', icon: Settings, type: 'text', disabled: true },
   { key: 'refresh', label: '刷新列表', icon: RefreshCw, type: 'text' },
-  { key: 'import', label: '导入实例（未开放）', icon: Upload, type: 'info', disabled: true },
+  { key: 'import', label: '导入实例', icon: Upload, type: 'info', disabled: true },
   { key: 'create', label: '创建实例', icon: Plus, type: 'primary' }
 ]
 
 // 定义实例类型选项
 const instanceTypeOptions: MSelectOption[] = [
-  { value: 'all', label: '全部实例类型' },
+  { value: 'all', label: '全部' },
   { value: 0, label: '单例服' },
   { value: 1, label: '群组服' }
 ]
 
 // 定义核心类型选项
 const coreTypeOptions: MSelectOption[] = [
-  { value: 'all', label: '全部核心类型' },
+  { value: 'all', label: '全部' },
   { value: 0, label: 'Paper' },
   { value: 1, label: 'Purpur' }
 ]
@@ -193,11 +196,14 @@ const coreTypeOptions: MSelectOption[] = [
 // 定义布局选项
 const layoutOptions: MSegmentedOption[] = [
   { value: 'grid', label: '卡片', icon: LayoutGrid },
-  { value: 'plain', label: '星图（未开放）', icon: Orbit, disabled: true }
+  { value: 'plain', label: '星图', icon: Orbit, disabled: true }
 ]
 
 // 定义实例状态选项
-const statusOptions: MSelectOption[] = []
+const statusOptions: MSelectOption[] = [
+  { value: 'all', label: '全部' },
+  ...instanceRunStatuses.map(({ value, label }) => ({ value, label }))
+]
 
 // 挂载数据
 onMounted(loadInstances)
@@ -215,6 +221,7 @@ onMounted(loadInstances)
         v-model:keyword="keyword"
         v-model:core-type="coreType"
         v-model:instance-type="instanceType"
+        v-model:status="status"
         :status-options="statusOptions"
         :instance-type-options="instanceTypeOptions"
         :core-type-options="coreTypeOptions"

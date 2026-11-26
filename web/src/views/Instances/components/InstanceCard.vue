@@ -1,8 +1,9 @@
 <script setup lang="ts">
 // 引入依赖
-import { StatusIndicator } from '@/components'
 import { computed } from 'vue'
+import { StatusIndicator } from '@/components'
 import type { InstanceListItem } from '@/api'
+import { instanceRunStatuses } from '../types'
 import type { InstanceControlKey } from '../types'
 import { MButton, MCard, MIcon, MTag, MTooltip } from '@minehub/ui'
 import { Boxes, Cpu, Network, Play, RotateCw, Server, Square, Tag } from 'lucide'
@@ -10,6 +11,7 @@ import { Boxes, Cpu, Network, Play, RotateCw, Server, Square, Tag } from 'lucide
 
 // 定义卡片属性
 const props = defineProps<{ instance: InstanceListItem, onControl: (key: InstanceControlKey) => void }>()
+const runStatus = computed(() => instanceRunStatuses.find(({ value }) => value === props.instance.runStatus) ?? { label: '未知状态', indicator: 'gray' as const })
 
 // 定义实例页面入口事件
 const emit = defineEmits<{ openConsole: [], openFiles: [] }>()
@@ -40,8 +42,8 @@ const controls = [
       </div>
       <MTag>
         <template #prefix>
-          <StatusIndicator status="gray" />
-        </template>状态未接入
+          <StatusIndicator :status="runStatus.indicator" />
+        </template>{{ runStatus.label }}
       </MTag>
     </div>
 

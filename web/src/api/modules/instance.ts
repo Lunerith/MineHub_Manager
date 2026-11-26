@@ -2,6 +2,16 @@
 import { request } from '@/utils'
 import type { ApiResponse } from '@/utils'
 
+// 实例运行状态编码
+export const INSTANCE_RUN_STATUS = {
+  STOPPED: 0,
+  STARTING: 1,
+  RUNNING: 2,
+  STOPPING: 3,
+  FAILED: 4
+} as const
+export type InstanceRunStatus = typeof INSTANCE_RUN_STATUS[keyof typeof INSTANCE_RUN_STATUS]
+
 // 定义实例请求类型
 export interface InstanceSave {
   name: string
@@ -33,7 +43,7 @@ export interface InstanceListItem {
   maxMemoryMb: number
   port: number
   maxPlayers: number
-  runStatus: number
+  runStatus: InstanceRunStatus
 }
 
 export interface InstanceDetail extends InstanceListItem {
