@@ -31,19 +31,24 @@ defineSlots<{ default?: () => unknown; prefix?: () => unknown }>()
   border: 1px solid var(--mh-components-tag-default-border);
   padding: var(--mh-components-tag-padding-vertical) var(--mh-components-tag-padding-horizontal);
 
+  &__prefix {
+    flex: none;
+    align-items: center;
+    display: inline-flex;
+  }
+
+  &__label {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
   @each $type in primary, success, warning, error, info {
     &--#{$type} {
       border-color: var(--mh-components-tag-#{$type}-border);
       background: var(--mh-components-tag-#{$type}-background);
     }
-  }
-
-  &__prefix { display: inline-flex; flex: none; align-items: center; }
-  &__label {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
 }
 </style>
