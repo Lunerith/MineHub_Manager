@@ -6,6 +6,7 @@ import { ChevronDown } from 'lucide'
 import { computed, inject, watch } from 'vue'
 import { uiConfigKey } from '../MConfigProvider/context'
 import { useFloatingPosition, useOverlayOpen } from '../../composables'
+import { useOutsidePointerDismiss } from '../../composables/modules/useOutsidePointerDismiss'
 import type { MDropdownEmits, MDropdownItem, MDropdownProps } from './types'
 
 // 定义组件名称
@@ -41,17 +42,7 @@ function selectItem(item: MDropdownItem) {
   setOpen(false)
 }
 
-// 菜单打开时监听外部点击并在关闭或卸载时清理
-watch([visible, reference, floating], ([open, triggerElement, floatingElement], _, onCleanup) => {
-  if (!open || !triggerElement || !floatingElement) return
-  const ownerDocument = triggerElement.ownerDocument
-  const handlePointerDown = (event: PointerEvent) => {
-    const path = event.composedPath()
-    if (!path.includes(triggerElement) && !path.includes(floatingElement)) setOpen(false)
-  }
-  ownerDocument.addEventListener('pointerdown', handlePointerDown, true)
-  onCleanup(() => { ownerDocument.removeEventListener('pointerdown', handlePointerDown, true) })
-}, { immediate: true, flush: 'post' })
+useOutsidePointerDismiss(visible, reference, floating, () => setOpen(false))
 
 // 禁用组件时关闭已打开的菜单
 watch([isOpen, () => props.disabled], ([open, disabled]) => {

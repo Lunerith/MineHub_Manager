@@ -18,17 +18,13 @@ const props = withDefaults(defineProps<MFormProps>(), {
 // 定义变量
 const fields = new Set<FormField>()
 
-// 按路径片段整理规则
-const ruleEntries = computed(() => Object.entries(props.rules ?? {}).map(([key, value]) => ({
-  segments: key.split('.'),
-  rules: Array.isArray(value) ? value : [value]
-})))
-
 // 按字段路径查找规则
 function getRules(path: MFormPath): MFormRule[] {
-  const segments = getPathSegments(path)
-  const entry = ruleEntries.value.find((item) => item.segments.length === segments.length && item.segments.every((segment, index) => segment === String(segments[index])))
-  return entry?.rules ?? []
+  const segments = getPathSegments(path).map(String)
+  const rules = props.rules?.[JSON.stringify(segments)]
+    ?? props.rules?.[segments.join('.')]
+  if (!rules) return []
+  return Array.isArray(rules) ? rules : [rules]
 }
 
 // 向表单项提供共享配置和字段注册能力
@@ -61,7 +57,10 @@ async function validateFields(path?: MFormPath): Promise<MFormResult> {
     return fieldPath !== undefined && (path === undefined || isSamePath(fieldPath, path))
   })
 
-  if (path !== undefined && !selected.length) console.warn(`[MForm] 未找到字段: ${getPathKey(path)}`)
+  if (path !== undefined && !selected.length) {
+    const key = getPathKey(path)
+    return { valid: false, errors: { [key]: '未找到字段' } }
+  }
   const results = await Promise.all(selected.map(async (field) => ({ field, error: await field.validate() })))
   for (const { field, error } of results) {
     const fieldPath = field.path()

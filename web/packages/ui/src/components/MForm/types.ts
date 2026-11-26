@@ -7,7 +7,7 @@ export type MFormPath = FormPath
 // 定义校验触发时机
 export type MFormTrigger = 'change' | 'blur'
 
-// 定义字段规则集合
+// 普通嵌套路径使用点号, 键名包含点号时将路径片段 JSON 编码为规则键, 例如 JSON.stringify(["user.name"])
 export type MFormRules = Record<string, MFormRule | MFormRule[]>
 
 // 定义单条校验规则

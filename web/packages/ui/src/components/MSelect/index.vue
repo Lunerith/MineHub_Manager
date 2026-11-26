@@ -7,6 +7,7 @@ import { formItemKey } from '../MForm/context'
 import { computed, inject, watch } from 'vue'
 import { useFloatingPosition } from '../../composables'
 import { useOverlayOpen } from '../../composables/modules/useOverlayLifecycle'
+import { useOutsidePointerDismiss } from '../../composables/modules/useOutsidePointerDismiss'
 import { uiConfigKey } from '../MConfigProvider/context'
 import type { MSelectEmits, MSelectOption, MSelectProps } from './types'
 
@@ -52,17 +53,7 @@ function selectOption(option: MSelectOption) {
   setOpen(false)
 }
 
-// 浮层打开时监听外部点击并在关闭或卸载时清理
-watch([visible, reference, floating], ([open, triggerElement, floatingElement], _, onCleanup) => {
-  if (!open || !triggerElement || !floatingElement) return
-  const ownerDocument = triggerElement.ownerDocument
-  const handlePointerDown = (event: PointerEvent) => {
-    const path = event.composedPath()
-    if (!path.includes(triggerElement) && !path.includes(floatingElement)) setOpen(false)
-  }
-  ownerDocument.addEventListener('pointerdown', handlePointerDown, true)
-  onCleanup(() => { ownerDocument.removeEventListener('pointerdown', handlePointerDown, true) })
-}, { immediate: true, flush: 'post' })
+useOutsidePointerDismiss(visible, reference, floating, () => setOpen(false))
 
 // 禁用时请求关闭浮层
 watch([isOpen, isDisabled], ([open, disabled]) => {

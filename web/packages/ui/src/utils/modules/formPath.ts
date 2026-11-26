@@ -25,5 +25,7 @@ export function isSamePath(left: FormPath, right: FormPath): boolean {
 
 // 生成错误汇总使用的字段键
 export function getPathKey(path: FormPath): string {
-  return Array.isArray(path) ? path.join('.') : path
+  if (!Array.isArray(path)) return path
+  const segments = path.map(String)
+  return segments.some((segment) => segment.includes('.')) ? JSON.stringify(segments) : segments.join('.')
 }
