@@ -1,0 +1,21 @@
+{
+  "components": {
+    "table": {
+      "fontSize": { "$type": "dimension", "$value": "{semantic.fontSize.body}" },
+      "motionDurationFast": { "$type": "duration", "$value": "{semantic.motion.duration.fast}" },
+      "headerHeight": { "$type": "dimension", "$value": "{core.spacing.20}" },
+      "headerFontWeight": { "$type": "fontWeight", "$value": 600 },
+      "headerBackground": { "$type": "color", "$value": "{semantic.color.surface.muted}" },
+      "headerText": { "$type": "color", "$value": "{semantic.color.text.secondary}" },
+      "text": { "$type": "color", "$value": "{semantic.color.text.primary}" },
+      "border": { "$type": "color", "$value": "{semantic.color.border.default}" },
+      "focus": { "$type": "color", "$value": "{semantic.color.focus}" },
+      "cellPaddingVertical": { "$type": "dimension", "$value": "{semantic.spacing.snug}" },
+      "cellPaddingHorizontal": { "$type": "dimension", "$value": "{semantic.spacing.default}" },
+      "emptyHeight": { "$type": "dimension", "$value": "{core.spacing.40}" },
+      "rowBackground": {
+        "hover": { "$type": "color", "$value": "{semantic.color.action.text.background.hover}" }
+      }
+    }
+  }
+}

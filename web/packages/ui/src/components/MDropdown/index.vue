@@ -86,17 +86,10 @@ watch([isOpen, () => props.disabled], ([open, disabled]) => {
 
 <style scoped lang="scss">
 @use '../../styles/modules/motion' as motion;
+@use '../../styles/modules/_menu' as dropdown-menu;
 
 .m-dropdown {
-  display: flex;
-  box-sizing: border-box;
-  flex-direction: column;
-  gap: var(--mh-components-dropdown-menu-gap);
-  padding: var(--mh-components-dropdown-padding);
-  box-shadow: var(--mh-components-dropdown-shadow);
-  border-radius: var(--mh-components-dropdown-radius);
-  border: 1px solid var(--mh-components-dropdown-border);
-  background-color: var(--mh-components-dropdown-background);
+  @include dropdown-menu.surface;
 
   &__trigger {
     cursor: pointer;
@@ -113,34 +106,11 @@ watch([isOpen, () => props.disabled], ([open, disabled]) => {
   }
 
   &__item {
-    border: 0;
-    width: 100%;
-    display: flex;
-    cursor: pointer;
-    text-align: left;
-    align-items: center;
-    white-space: nowrap;
-    font-family: inherit;
-    box-sizing: border-box;
-    background: transparent;
-    gap: var(--mh-components-dropdown-item-gap);
-    color: var(--mh-components-dropdown-item-text-default);
-    font-size: var(--mh-components-dropdown-item-font-size);
-    border-radius: var(--mh-components-dropdown-item-radius);
-    line-height: var(--mh-components-dropdown-item-line-height);
-    padding: var(--mh-components-dropdown-item-padding-vertical) var(--mh-components-dropdown-item-padding-horizontal);
-    @include motion.transition($property: background-color, $duration: var(--mh-components-dropdown-motion-duration-fast));
-
-    &.is-danger { color: var(--mh-components-dropdown-item-text-danger); }
-    &:disabled { color: var(--mh-components-dropdown-item-text-disabled); cursor: not-allowed; }
-    &:hover:not(:disabled) { background-color: var(--mh-components-dropdown-item-background-hover); }
-    &:active:not(:disabled) { background-color: var(--mh-components-dropdown-item-background-active); }
-    &.is-danger:hover:not(:disabled) { background-color: var(--mh-components-dropdown-item-background-danger-hover); }
-
+    @include dropdown-menu.item;
   }
 
-  &__icon { flex-shrink: 0; }
+  &__icon { @include dropdown-menu.icon; }
   &__arrow { display: inline-flex; }
-  &__floating { pointer-events: auto; z-index: var(--mh-components-dropdown-z-index); }
+  &__floating { @include dropdown-menu.floating; }
 }
 </style>
