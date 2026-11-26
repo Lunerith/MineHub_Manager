@@ -1,32 +1,55 @@
 <script setup lang="ts">
 // 引入依赖
-import { getInstances } from '@/api'
 import { useRouter } from 'vue-router'
 import { computed, h, onMounted, ref } from 'vue'
-import type { InstanceListItem } from '@/api'
 import { InstanceLayout, PageLayout } from '@/layouts'
 import InstanceCard from './components/InstanceCard.vue'
-import { Plus, RefreshCw, Settings, Upload } from 'lucide'
 import InstanceActions from './components/InstanceActions.vue'
 import InstanceToolbar from './components/InstanceToolbar.vue'
-import InstanceCreateModal from './components/InstanceCreateModal.vue'
+import InstanceCreateForm from './components/InstanceCreateForm.vue'
 import { MButton, MEmpty, MSpin, useMessage, useDrawer } from '@minehub/ui'
-import type { MSelectValue } from '@minehub/ui'
+import { LayoutGrid, Orbit, Plus, RefreshCw, Settings, Upload } from 'lucide'
+import type { MSegmentedOption, MSelectOption, MSelectValue } from '@minehub/ui'
+import { createInstance, getCores, getInstances, getJavaEnvironments } from '@/api'
+import type { Core, InstanceCreate, InstanceListItem, JavaEnvironment } from '@/api'
 import type { InstanceAction, InstanceControlKey, InstanceLayoutMode } from './types'
 
-// 定义页面展示模式和
+// 定义页面筛选和展示模式
+const keyword = ref('')
 const drawer = useDrawer()
 const router = useRouter()
 const message = useMessage()
-const layout = ref<InstanceLayoutMode>('grid')
-const keyword = ref('')
 const coreType = ref<MSelectValue>('all')
 const instanceType = ref<MSelectValue>('all')
+const layout = ref<InstanceLayoutMode>('grid')
+
+// 定义变量
+let refreshAfterLoading = false
 
 // 定义实例列表状态
+const submitError = ref('')
 const isLoading = ref(false)
 const errorMessage = ref('')
+const optionsError = ref('')
+const cores = ref<Core[]>([])
+const submitting = ref(false)
+const loadingOptions = ref(false)
 const instances = ref<InstanceListItem[]>([])
+const javaEnvironments = ref<JavaEnvironment[]>([])
+
+// 计算核心选项
+const coreOptions = computed<MSelectOption[]>(() => cores.value.map((core) => ({
+  value: core.id,
+  label: `${core.name} · ${core.gameVersion} · ${core.coreType === 0 ? 'Paper' : core.coreType === 1 ? 'Purpur' : '未知类型'}`
+})))
+
+// 计算 Java 版本选项
+const javaOptions = computed<MSelectOption[]>(() => javaEnvironments.value.map((java) => ({
+  value: java.id,
+  label: `${java.javaVersion} · ${java.executablePath}`
+})))
+
+// 根据实例名称过滤实例卡片
 const filteredInstances = computed(() => {
   const query = keyword.value.trim().toLowerCase()
   return instances.value.filter((instance) => {
@@ -35,7 +58,6 @@ const filteredInstances = computed(() => {
       && (instanceType.value === 'all' || instance.type === instanceType.value)
   })
 })
-let refreshAfterLoading = false
 
 // 获取实例列表
 async function loadInstances() {
@@ -57,6 +79,63 @@ async function loadInstances() {
   }
 }
 
+// 加载创建表单需要的核心和 Java 选项
+async function loadCreateOptions() {
+  if (loadingOptions.value) return
+  loadingOptions.value = true
+  optionsError.value = ''
+  try {
+    const [coreResponse, javaResponse] = await Promise.all([getCores(), getJavaEnvironments()])
+    if (!Array.isArray(coreResponse.data.data) || !Array.isArray(javaResponse.data.data)) {
+      optionsError.value = '选项数据格式错误'
+      return
+    }
+    cores.value = coreResponse.data.data
+    javaEnvironments.value = javaResponse.data.data
+  } catch (error: unknown) {
+    optionsError.value = error instanceof Error ? error.message : '加载选项失败'
+  } finally {
+    loadingOptions.value = false
+  }
+}
+
+// 创建实例并交由抽屉服务完成成功关闭
+async function submitCreateInstance(data: InstanceCreate, success: () => void) {
+  if (submitting.value) return
+  submitting.value = true
+  submitError.value = ''
+  try {
+    await createInstance(data)
+    success()
+  } catch (error: unknown) {
+    submitError.value = error instanceof Error ? error.message : '创建实例失败'
+  } finally {
+    submitting.value = false
+  }
+}
+
+// 打开创建抽屉并连接页面数据与表单事件
+function openCreateDrawer() {
+  optionsError.value = ''
+  submitError.value = ''
+  void loadCreateOptions()
+  drawer.open({
+    width: '600px',
+    onSuccess: () => { message.success('实例创建成功'); if (isLoading.value) refreshAfterLoading = true; else void loadInstances() },
+    content: ({ close, success }) => h(InstanceCreateForm, {
+      coreOptions: coreOptions.value,
+      javaOptions: javaOptions.value,
+      loadingOptions: loadingOptions.value,
+      optionsError: optionsError.value,
+      submitting: submitting.value,
+      submitError: submitError.value,
+      onCancel: close,
+      onRetryOptions: loadCreateOptions,
+      onSubmit: (data) => submitCreateInstance(data, success)
+    })
+  })
+}
+
 // 处理页面操作
 function handleAction(key: string) {
   switch (key) {
@@ -64,11 +143,7 @@ function handleAction(key: string) {
       void loadInstances()
       break
     case 'create':
-      drawer.open({
-        width: '600px',
-        onSuccess: () => { message.success('实例创建成功'); if (isLoading.value) refreshAfterLoading = true; else void loadInstances() },
-        content: ({ close, success }) => h(InstanceCreateModal, { onClose: close, onSuccess: success })
-      })
+      openCreateDrawer()
       break
   }
 }
@@ -101,6 +176,29 @@ const actions: InstanceAction[] = [
   { key: 'create', label: '创建实例', icon: Plus, type: 'primary' }
 ]
 
+// 定义实例类型选项
+const instanceTypeOptions: MSelectOption[] = [
+  { value: 'all', label: '全部实例类型' },
+  { value: 0, label: '单例服' },
+  { value: 1, label: '群组服' }
+]
+
+// 定义核心类型选项
+const coreTypeOptions: MSelectOption[] = [
+  { value: 'all', label: '全部核心类型' },
+  { value: 0, label: 'Paper' },
+  { value: 1, label: 'Purpur' }
+]
+
+// 定义布局选项
+const layoutOptions: MSegmentedOption[] = [
+  { value: 'grid', label: '卡片', icon: LayoutGrid },
+  { value: 'plain', label: '星图（未开放）', icon: Orbit, disabled: true }
+]
+
+// 定义实例状态选项
+const statusOptions: MSelectOption[] = []
+
 // 挂载数据
 onMounted(loadInstances)
 </script>
@@ -112,7 +210,16 @@ onMounted(loadInstances)
     </template>
 
     <template #toolbar>
-      <InstanceToolbar v-model:layout="layout" v-model:keyword="keyword" v-model:core-type="coreType" v-model:instance-type="instanceType" />
+      <InstanceToolbar
+        v-model:layout="layout"
+        v-model:keyword="keyword"
+        v-model:core-type="coreType"
+        v-model:instance-type="instanceType"
+        :status-options="statusOptions"
+        :instance-type-options="instanceTypeOptions"
+        :core-type-options="coreTypeOptions"
+        :layout-options="layoutOptions"
+      />
     </template>
 
     <MSpin :spinning="isLoading" :delay="200" tip="正在加载实例" fill>

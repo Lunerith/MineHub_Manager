@@ -1,14 +1,26 @@
 <script setup lang="ts">
 // 引入依赖
-import type { Core, JavaEnvironment } from '@/api'
-import { computed, onMounted, reactive, ref } from 'vue'
+import type { InstanceCreate } from '@/api'
+import { computed, reactive, ref } from 'vue'
+import type { MSelectOption } from '@minehub/ui'
 import { ChevronDown, Plus, Server, Trash2 } from 'lucide'
-import { createInstance, getCores, getJavaEnvironments } from '@/api'
 import type { MFormInstance, MFormRule, MFormRules } from '@minehub/ui'
 import { MButton, MCard, MForm, MFormItem, MIcon, MInput, MInputNumber, MSelect, MSwitch } from '@minehub/ui'
 
-// 定义抽屉操作
-const props = defineProps<{ onClose: () => void, onSuccess: () => void }>()
+// 定义表单属性和事件
+const props = defineProps<{
+  coreOptions: MSelectOption[]
+  javaOptions: MSelectOption[]
+  loadingOptions: boolean
+  optionsError: string
+  submitting: boolean
+  submitError: string
+}>()
+const emit = defineEmits<{
+  cancel: []
+  retryOptions: []
+  submit: [data: InstanceCreate]
+}>()
 
 // 定义表单
 const form = reactive({
@@ -25,17 +37,10 @@ const form = reactive({
 })
 
 // 定义变量
-const submitError = ref('')
-const optionsError = ref('')
-const submitting = ref(false)
-const cores = ref<Core[]>([])
 const advancedOpen = ref(false)
-const loadingOptions = ref(true)
 const formRef = ref<MFormInstance>()
-const javaEnvironments = ref<JavaEnvironment[]>([])
-const javaOptions = computed(() => javaEnvironments.value.map(java => ({ value: java.id, label: `${java.javaVersion} · ${java.executablePath}` })))
-const coreOptions = computed(() => cores.value.map(core => ({ value: core.id, label: `${core.name} · ${core.gameVersion} · ${core.coreType === 0 ? 'Paper' : core.coreType === 1 ? 'Purpur' : '未知类型'}` })))
 const argumentIndices = computed(() => Array.from(form.jvmArguments.keys()))
+const canCreate = computed(() => !props.loadingOptions && !props.optionsError && props.coreOptions.length > 0 && props.javaOptions.length > 0)
 
 // 定义通用校验规则
 const integerRule: MFormRule = { validator: (value) => value == null || Number.isInteger(value) || '请输入整数' }
@@ -74,53 +79,26 @@ const rules = computed<MFormRules>(() => ({
   ...Object.fromEntries(form.jvmArguments.map((_, index) => [`jvmArguments.${index}`, argumentRules]))
 }))
 
-// 加载核心和 Java 环境选项
-async function loadOptions() {
-  loadingOptions.value = true
-  optionsError.value = ''
-  try {
-    const [coreResponse, javaResponse] = await Promise.all([getCores(), getJavaEnvironments()])
-    if (!Array.isArray(coreResponse.data.data) || !Array.isArray(javaResponse.data.data)) {
-      optionsError.value = '选项数据格式错误'
-      return
-    }
-    cores.value = coreResponse.data.data
-    javaEnvironments.value = javaResponse.data.data
-  } catch (error: unknown) {
-    optionsError.value = error instanceof Error ? error.message : '加载选项失败'
-  } finally {
-    loadingOptions.value = false
-  }
-}
-
-// 提交实例创建请求
+// 校验表单并向页面提交创建数据
 async function submit() {
-  if (submitting.value) return
-  submitting.value = true
-  submitError.value = ''
+  if (props.submitting || !canCreate.value) return
   const result = await formRef.value?.validate()
   if (!result?.valid) {
-    submitting.value = false
     if (result && Object.keys(result.errors).some((key) => key.startsWith('jvmArguments.'))) advancedOpen.value = true
     return
   }
-  try {
-    await createInstance({
-      name: form.name.trim(),
-      coreId: String(form.coreId),
-      javaEnvironmentId: String(form.javaEnvironmentId),
-      minMemoryMb: form.minMemoryMb!,
-      maxMemoryMb: form.maxMemoryMb!,
-      port: form.port!,
-      maxPlayers: form.maxPlayers!,
-      enableWhitelist: form.enableWhitelist ? 1 : 0, onlineMode: form.onlineMode ? 1 : 0,
-      jvmArguments: [...form.jvmArguments]
-    })
-    props.onSuccess()
-  } catch (error: unknown) {
-    submitError.value = error instanceof Error ? error.message : '创建实例失败'
-    submitting.value = false
-  }
+  emit('submit', {
+    name: form.name.trim(),
+    coreId: String(form.coreId),
+    javaEnvironmentId: String(form.javaEnvironmentId),
+    minMemoryMb: form.minMemoryMb!,
+    maxMemoryMb: form.maxMemoryMb!,
+    port: form.port!,
+    maxPlayers: form.maxPlayers!,
+    enableWhitelist: form.enableWhitelist ? 1 : 0,
+    onlineMode: form.onlineMode ? 1 : 0,
+    jvmArguments: [...form.jvmArguments]
+  })
 }
 
 // 删除参数
@@ -128,35 +106,34 @@ function removeArgument(index: number) {
   form.jvmArguments.splice(index, 1)
 }
 
-onMounted(loadOptions)
 </script>
 
 <template>
-  <MCard title="创建实例" :icon="Server" class="instance-create-modal">
-    <MForm ref="formRef" class="instance-create-modal__form" :model="form" :rules="rules" :disabled="submitting">
-      <div class="instance-create-modal__content">
-        <div v-if="optionsError" class="instance-create-modal__notice">
-          <span>加载选项失败: {{ optionsError }}</span><MButton type="text" @click="loadOptions">重试</MButton>
+  <MCard title="创建实例" :icon="Server" class="instance-create-form">
+    <MForm ref="formRef" class="instance-create-form__form" :model="form" :rules="rules" :disabled="props.submitting">
+      <div class="instance-create-form__content">
+        <div v-if="props.optionsError" class="instance-create-form__notice">
+          <span>加载选项失败: {{ props.optionsError }}</span><MButton type="text" :disabled="props.loadingOptions" @click="emit('retryOptions')">重试</MButton>
         </div>
-        <p v-else-if="loadingOptions" class="instance-create-modal__hint">正在加载核心和 Java 环境...</p>
-        <p v-else-if="!cores.length || !javaEnvironments.length" class="instance-create-modal__hint">请先添加{{ !cores.length && !javaEnvironments.length ? '服务端核心和 Java 环境' : !cores.length ? '服务端核心' : 'Java 环境' }}后再创建实例</p>
+        <p v-else-if="props.loadingOptions" class="instance-create-form__hint">正在加载核心和 Java 环境...</p>
+        <p v-else-if="!props.coreOptions.length || !props.javaOptions.length" class="instance-create-form__hint">请先添加{{ !props.coreOptions.length && !props.javaOptions.length ? '服务端核心和 Java 环境' : !props.coreOptions.length ? '服务端核心' : 'Java 环境' }}后再创建实例</p>
 
-        <section class="instance-create-modal__section">
+        <section class="instance-create-form__section">
           <h3>基本信息</h3>
           <MFormItem path="name" label="实例名称">
             <MInput v-model="form.name" placeholder="输入实例名称" />
           </MFormItem>
           <MFormItem path="coreId" label="服务端核心">
-            <MSelect v-model="form.coreId" :options="coreOptions" placeholder="选择服务端核心" :disabled="loadingOptions" />
+            <MSelect v-model="form.coreId" :options="props.coreOptions" placeholder="选择服务端核心" :disabled="props.loadingOptions" />
           </MFormItem>
           <MFormItem path="javaEnvironmentId" label="Java 环境">
-            <MSelect v-model="form.javaEnvironmentId" :options="javaOptions" placeholder="选择 Java 环境" :disabled="loadingOptions" />
+            <MSelect v-model="form.javaEnvironmentId" :options="props.javaOptions" placeholder="选择 Java 环境" :disabled="props.loadingOptions" />
           </MFormItem>
         </section>
 
-        <section class="instance-create-modal__section">
+        <section class="instance-create-form__section">
           <h3>服务端配置</h3>
-          <div class="instance-create-modal__grid">
+          <div class="instance-create-form__grid">
             <MFormItem path="minMemoryMb" label="最小内存 (MB)">
               <MInputNumber v-model="form.minMemoryMb" :min="1" :precision="0" />
             </MFormItem>
@@ -170,32 +147,32 @@ onMounted(loadOptions)
               <MInputNumber v-model="form.maxPlayers" :min="1" :precision="0" />
             </MFormItem>
           </div>
-          <div class="instance-create-modal__switches">
+          <div class="instance-create-form__switches">
             <label>正版验证 <MSwitch v-model="form.onlineMode" /></label>
             <label>白名单 <MSwitch v-model="form.enableWhitelist" /></label>
           </div>
         </section>
 
-        <section class="instance-create-modal__section instance-create-modal__advanced">
-          <button type="button" class="instance-create-modal__advanced-toggle" @click="advancedOpen = !advancedOpen">
-            <span class="instance-create-modal__chevron motion-rotate" :class="{ 'motion-rotate--active': advancedOpen }"><MIcon :icon="ChevronDown" /></span>
+        <section class="instance-create-form__section instance-create-form__advanced">
+          <button type="button" class="instance-create-form__advanced-toggle" @click="advancedOpen = !advancedOpen">
+            <span class="instance-create-form__chevron motion-rotate" :class="{ 'motion-rotate--active': advancedOpen }"><MIcon :icon="ChevronDown" /></span>
             高级设置
           </button>
-          <div class="instance-create-modal__panel" :class="{ 'is-collapsed': !advancedOpen }">
-            <div class="instance-create-modal__panel-clip">
-              <div class="instance-create-modal__panel-content">
-                <div class="instance-create-modal__argument-heading">
+          <div class="instance-create-form__panel" :class="{ 'is-collapsed': !advancedOpen }">
+            <div class="instance-create-form__panel-clip">
+              <div class="instance-create-form__panel-content">
+                <div class="instance-create-form__argument-heading">
                   <span>JVM 参数</span>
-                  <MButton type="text" :icon="Plus" :disabled="submitting || form.jvmArguments.length >= 100" @click="form.jvmArguments.push('')">添加参数</MButton>
+                  <MButton type="text" :icon="Plus" :disabled="props.submitting || form.jvmArguments.length >= 100" @click="form.jvmArguments.push('')">添加参数</MButton>
                 </div>
-                <p class="instance-create-modal__hint">每行一个参数, 内存参数请使用上方的内存设置</p>
-                <div v-for="index in argumentIndices" :key="index" class="instance-create-modal__argument">
+                <p class="instance-create-form__hint">每行一个参数, 内存参数请使用上方的内存设置</p>
+                <div v-for="index in argumentIndices" :key="index" class="instance-create-form__argument">
                   <MFormItem :path="['jvmArguments', index]">
-                    <div class="instance-create-modal__argument-control">
-                      <div class="instance-create-modal__argument-input">
+                    <div class="instance-create-form__argument-control">
+                      <div class="instance-create-form__argument-input">
                         <MInput v-model="form.jvmArguments[index]" placeholder="例如 -XX:+UseG1GC" />
                       </div>
-                      <MButton type="text" :icon="Trash2" :disabled="submitting" @click="removeArgument(index)">删除</MButton>
+                      <MButton type="text" :icon="Trash2" :disabled="props.submitting" @click="removeArgument(index)">删除</MButton>
                     </div>
                   </MFormItem>
                 </div>
@@ -203,18 +180,18 @@ onMounted(loadOptions)
             </div>
           </div>
         </section>
-        <p v-if="submitError" class="instance-create-modal__error">{{ submitError }}</p>
+        <p v-if="props.submitError" class="instance-create-form__error">{{ props.submitError }}</p>
       </div>
     </MForm>
     <template #footer>
-      <MButton type="text" :disabled="submitting" @click="onClose">取消</MButton>
-      <MButton type="primary" :loading="submitting" :disabled="loadingOptions || !!optionsError || !cores.length || !javaEnvironments.length" @click="submit">创建实例</MButton>
+      <MButton type="text" :disabled="props.submitting" @click="emit('cancel')">取消</MButton>
+      <MButton type="primary" :loading="props.submitting" :disabled="!canCreate" @click="submit">创建实例</MButton>
     </template>
   </MCard>
 </template>
 
 <style scoped lang="scss">
-.instance-create-modal {
+.instance-create-form {
   border: 0;
   width: 100%;
   height: 100%;
@@ -371,7 +348,7 @@ onMounted(loadOptions)
 }
 
 @media (max-width: 480px) {
-  .instance-create-modal__grid {
+  .instance-create-form__grid {
     grid-template-columns: 1fr;
   }
 }
