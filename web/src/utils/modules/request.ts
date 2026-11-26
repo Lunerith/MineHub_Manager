@@ -1,13 +1,6 @@
 // 引入依赖
 import axios from 'axios'
-
-// 定义响应类型
-export interface ApiResponse<T> {
-  code: number
-  message: string
-  data?: T
-  timestamp: number
-}
+import type { ApiResponse } from '@/types'
 
 // 创建请求实例
 const request = axios.create({

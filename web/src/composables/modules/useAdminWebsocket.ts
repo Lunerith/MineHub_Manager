@@ -65,6 +65,8 @@ function createClient() {
   // 客户端断开连接回调
   stompClient.onStompError = (frame) => {
     settleConnection(new Error(frame.headers.message || 'STOMP 连接失败'))
+    status.value = stompClient.active ? 'reconnecting' : 'disconnected'
+    if (stompClient.active) stompClient.forceDisconnect()
   }
 
   return stompClient

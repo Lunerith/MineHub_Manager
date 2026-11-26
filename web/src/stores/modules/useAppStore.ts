@@ -1,11 +1,12 @@
 // 引入依赖
 import { defineStore } from 'pinia'
+import type { AppTheme } from '@/types'
 
 // 定义应用状态
 export const useAppStore = defineStore('app', {
   state: () => ({
     isSidebarCollapsed: false,
-    theme: 'light' as 'light' | 'dark'
+    theme: 'light' as AppTheme
   }),
 
   actions: {

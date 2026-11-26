@@ -1,25 +1,6 @@
 // 引入依赖
 import { request } from '@/utils'
-import type { ApiResponse } from '@/utils'
-
-// 定义核心请求和响应类型
-export interface CoreSave {
-  name: string
-  coreType: 0 | 1
-  gameVersion: string
-  description?: string
-}
-
-export interface Core {
-  id: string
-  name: string
-  coreType: number
-  gameVersion: string
-  filePath: string
-  description: string | null
-  createTime: string
-  updateTime: string
-}
+import type { ApiResponse, Core, CoreSave } from '@/types'
 
 // 查询核心列表和详情
 export const getCores = () => request.get<ApiResponse<Core[]>>('/api/cores')

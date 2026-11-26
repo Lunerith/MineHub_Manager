@@ -1,18 +1,6 @@
 // 引入依赖
 import { request } from '@/utils'
-import type { ApiResponse } from '@/utils'
-
-// 定义 Java 环境请求和响应类型
-export interface JavaEnvironmentSave {
-  javaVersion: string
-  executablePath: string
-}
-
-export interface JavaEnvironment extends JavaEnvironmentSave {
-  id: string
-  createTime: string
-  updateTime: string
-}
+import type { ApiResponse, JavaEnvironment, JavaEnvironmentSave } from '@/types'
 
 // 查询 Java 环境列表和详情
 export const getJavaEnvironments = () => request.get<ApiResponse<JavaEnvironment[]>>('/api/java-environments')

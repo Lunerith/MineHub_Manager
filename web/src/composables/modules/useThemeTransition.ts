@@ -1,13 +1,11 @@
 // 引入依赖
 import { ref, type Ref } from 'vue'
-
-// 定义主题类型
-export type ProjectTheme = 'light' | 'dark'
+import type { AppTheme } from '@/types'
 
 // 定义主题切换参数
 export interface ThemeTransitionOptions {
-  theme: Ref<ProjectTheme>
-  setTheme?: (theme: ProjectTheme) => void
+  theme: Ref<AppTheme>
+  setTheme?: (theme: AppTheme) => void
 }
 
 // 创建主题切换动效
@@ -17,7 +15,7 @@ export function useThemeTransition(options: ThemeTransitionOptions) {
   // 切换主题并从点击位置展开圆弧扫描
   async function toggleTheme(event?: MouseEvent) {
     if (isTransitioning.value) return
-    const nextTheme: ProjectTheme = options.theme.value === 'light' ? 'dark' : 'light'
+    const nextTheme: AppTheme = options.theme.value === 'light' ? 'dark' : 'light'
     const applyTheme = () => {
       if (options.setTheme) options.setTheme(nextTheme)
       else options.theme.value = nextTheme
