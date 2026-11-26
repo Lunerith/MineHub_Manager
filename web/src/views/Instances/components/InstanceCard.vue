@@ -73,13 +73,12 @@ const controls = [
 </template>
 
 <style scoped lang="scss">
+@use '@minehub/ui/motion/mixins' as motion;
+
 .instance-card {
   position: relative;
   isolation: isolate;
-  transition:
-    transform var(--mh-semantic-motion-duration-default) var(--mh-semantic-motion-easing-standard),
-    box-shadow var(--mh-semantic-motion-duration-default) var(--mh-semantic-motion-easing-standard),
-    border-color var(--mh-semantic-motion-duration-default) var(--mh-semantic-motion-easing-standard);
+  @include motion.transition($property: (transform, box-shadow, border-color));
 
   &::before {
     inset: 0;
@@ -90,7 +89,7 @@ const controls = [
     pointer-events: none;
     border-radius: inherit;
     background: radial-gradient(ellipse at 15% 0%, var(--mh-semantic-color-brand-subtle), transparent 70%);
-    transition: opacity var(--mh-semantic-motion-duration-default) var(--mh-semantic-motion-easing-standard);
+    @include motion.transition($property: opacity);
   }
 
   &::after {
@@ -106,7 +105,7 @@ const controls = [
     border-radius: var(--mh-semantic-radius-pill);
     background: var(--mh-semantic-color-brand-foreground);
     filter: blur(var(--mh-semantic-spacing-default));
-    transition: opacity var(--mh-semantic-motion-duration-default) var(--mh-semantic-motion-easing-standard);
+    @include motion.transition($property: opacity);
   }
 
   @media (hover: hover) {

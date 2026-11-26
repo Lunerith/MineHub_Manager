@@ -195,6 +195,8 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
 </template>
 
 <style scoped lang="scss">
+@use '../../styles/modules/motion' as motion;
+
 .m-input-number {
   min-width: 0;
   display: flex;
@@ -205,7 +207,11 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
   border-radius: var(--mh-components-input-number-radius);
   background: var(--mh-components-input-number-background-default);
   border: 1px solid var(--mh-components-input-number-border-default);
-  transition: border-color var(--mh-components-input-number-motion-duration) var(--mh-components-input-number-motion-easing);
+  @include motion.transition(
+    $property: border-color,
+    $duration: var(--mh-components-input-number-motion-duration),
+    $easing: var(--mh-components-input-number-motion-easing)
+  );
 
   &__control {
     width: 0;

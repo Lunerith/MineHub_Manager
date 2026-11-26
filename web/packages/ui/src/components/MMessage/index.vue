@@ -102,6 +102,8 @@ onBeforeUnmount(() => { clearTimeout(collapseTimer); transitions.forEach((cleanu
 </template>
 
 <style scoped lang="scss">
+@use '../../styles/modules/motion' as motion;
+
 .m-message {
   top: 16px;
   left: 50%;
@@ -148,7 +150,11 @@ onBeforeUnmount(() => { clearTimeout(collapseTimer); transitions.forEach((cleanu
     max-width: min(480px, calc(100vw - 32px));
     gap: var(--mh-components-message-spacing-default);
     padding: var(--mh-components-message-spacing-relaxed) var(--mh-components-message-spacing-comfortable);
-    transition: opacity var(--mh-components-message-motion-duration-fast) var(--mh-components-message-motion-easing-standard);
+    @include motion.transition(
+      $property: opacity,
+      $duration: var(--mh-components-message-motion-duration-fast),
+      $easing: var(--mh-components-message-motion-easing-standard)
+    );
   }
 
   &__icon {

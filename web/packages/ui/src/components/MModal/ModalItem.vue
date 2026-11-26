@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // 引入依赖
 import type { ModalEntry } from './types'
-import type { UiTheme } from '../MConfigProvider/types'
+import type { UiTheme } from '../MConfigProvider'
 import { useFloatingPosition } from '../../composables'
 import { uiConfigKey } from '../MConfigProvider/context'
 import { computed, inject, nextTick, onBeforeUnmount, provide, ref, watch } from 'vue'
@@ -85,14 +85,25 @@ async function enter(_: Element, done: () => void) {
   await waitForPosition()
   if (current !== revision || !surface.value) return
   const element = surface.value
+  const wasAnimating = animation?.playState === 'running' || animation?.playState === 'paused'
+  stopOverlayAnimation(animation)
+  stopOverlayAnimation(maskAnimation)
+  animation = undefined
+  maskAnimation = undefined
   const offset = getOffset(element)
   const timing = getOverlayTiming(element, 'modal', true)
   element.style.visibility = 'visible'
+  const currentStyle = getComputedStyle(element)
   animation = element.animate([
-    { opacity: 0, transform: `translate(${offset.x}px, ${offset.y}px) scale(${offset.scale})` },
+    wasAnimating
+      ? { opacity: currentStyle.opacity, transform: currentStyle.transform }
+      : { opacity: 0, transform: `translate(${offset.x}px, ${offset.y}px) scale(${offset.scale})` },
     { opacity: 1, transform: 'translate(0, 0) scale(1)' }
   ], timing)
-  if (backdrop.value) maskAnimation = backdrop.value.animate([{ opacity: 0 }, { opacity: 1 }], timing)
+  if (backdrop.value) {
+    const maskOpacity = wasAnimating ? getComputedStyle(backdrop.value).opacity : '0'
+    maskAnimation = backdrop.value.animate([{ opacity: maskOpacity }, { opacity: 1 }], timing)
+  }
   animation.finished.then(() => {
     if (current !== revision) return
     animation?.cancel()

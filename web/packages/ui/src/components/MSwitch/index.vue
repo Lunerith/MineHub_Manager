@@ -41,6 +41,8 @@ function toggle() {
 </template>
 
 <style scoped lang="scss">
+@use '../../styles/modules/motion' as motion;
+
 .m-switch {
   border: 0;
   padding: 0;
@@ -52,7 +54,11 @@ function toggle() {
   box-sizing: border-box;
   border-radius: var(--mh-components-switch-radius);
   background: var(--mh-components-switch-track-off);
-  transition: background-color var(--mh-components-switch-motion-duration) var(--mh-components-switch-motion-easing);
+  @include motion.transition(
+    $property: background-color,
+    $duration: var(--mh-components-switch-motion-duration),
+    $easing: var(--mh-components-switch-motion-easing)
+  );
 
   &__thumb {
     position: absolute;

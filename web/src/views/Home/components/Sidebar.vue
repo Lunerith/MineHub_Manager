@@ -28,6 +28,8 @@ withDefaults(defineProps<{
 </template>
 
 <style scoped lang="scss">
+@use '@minehub/ui/motion/mixins' as motion;
+
 .home-sidebar {
   width: 100%;
   min-width: 0;
@@ -60,9 +62,11 @@ withDefaults(defineProps<{
     overflow: hidden;
     user-select: none;
     white-space: nowrap;
-    transition:
-      width var(--mh-components-sidebar-nav-motion-collapse-duration) var(--mh-components-sidebar-nav-motion-easing),
-      opacity var(--mh-components-sidebar-nav-motion-collapse-duration) var(--mh-components-sidebar-nav-motion-easing);
+    @include motion.transition(
+      $property: (width, opacity),
+      $duration: var(--mh-components-sidebar-nav-motion-collapse-duration),
+      $easing: var(--mh-components-sidebar-nav-motion-easing)
+    );
   }
 }
 

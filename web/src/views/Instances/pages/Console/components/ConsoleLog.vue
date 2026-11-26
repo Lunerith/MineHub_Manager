@@ -1,8 +1,8 @@
 <script setup lang="ts">
 // 引入依赖
 import { Terminal } from 'lucide'
-import { MCard, MEmpty } from '@minehub/ui'
 import { nextTick, onMounted, ref, watch } from 'vue'
+import { MCard, MEmpty, prefersReducedMotion } from '@minehub/ui'
 
 // 定义日志数据
 const props = defineProps<{ logs: readonly string[] }>()
@@ -24,7 +24,7 @@ async function scrollToBottom(smooth = false) {
   await nextTick()
   const element = logViewport.value
   if (!element) { isScrollingToLatest = false; return }
-  if (!smooth || window.matchMedia('(prefers-reduced-motion: reduce)').matches || element.scrollHeight - element.clientHeight - element.scrollTop <= 2) {
+  if (!smooth || prefersReducedMotion() || element.scrollHeight - element.clientHeight - element.scrollTop <= 2) {
     element.scrollTop = element.scrollHeight
     isScrollingToLatest = false
     return

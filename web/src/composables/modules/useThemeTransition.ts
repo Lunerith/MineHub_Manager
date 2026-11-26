@@ -1,6 +1,7 @@
 // 引入依赖
 import { ref, type Ref } from 'vue'
 import type { AppTheme } from '@/types'
+import { prefersReducedMotion } from '@minehub/ui'
 
 // 定义主题切换参数
 export interface ThemeTransitionOptions {
@@ -21,7 +22,7 @@ export function useThemeTransition(options: ThemeTransitionOptions) {
       else options.theme.value = nextTheme
     }
     const transitionDocument = typeof document === 'undefined' ? undefined : document
-    if (!transitionDocument || typeof transitionDocument.startViewTransition !== 'function' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (!transitionDocument || typeof transitionDocument.startViewTransition !== 'function' || prefersReducedMotion()) {
       applyTheme()
       return
     }

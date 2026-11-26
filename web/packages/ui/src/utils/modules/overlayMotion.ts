@@ -1,3 +1,6 @@
+// 引入依赖
+import { prefersReducedMotion } from './motion'
+
 // 根据浮层动效变量获取时长和缓动
 export function getOverlayTiming(element: HTMLElement, component: 'modal' | 'drawer', entering: boolean) {
   const style = getComputedStyle(element)
@@ -11,7 +14,7 @@ export function getOverlayTiming(element: HTMLElement, component: 'modal' | 'dra
     : fallbackDuration
 
   return {
-    duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : duration,
+    duration: prefersReducedMotion() ? 0 : duration,
     easing,
     fill: 'both' as const
   }

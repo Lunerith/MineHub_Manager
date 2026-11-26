@@ -68,6 +68,8 @@ watch(options, syncElements, { flush: 'post', deep: true })
 </template>
 
 <style scoped lang="scss">
+@use '../../styles/modules/motion' as motion;
+
 .m-segmented {
   min-width: 0;
   flex-shrink: 0;
@@ -112,9 +114,11 @@ watch(options, syncElements, { flush: 'post', deep: true })
     border-radius: var(--mh-components-segmented-item-radius);
     line-height: var(--mh-components-segmented-item-line-height);
     font-weight: var(--mh-components-segmented-item-font-weight);
-    transition:
-      color var(--mh-components-segmented-motion-duration-fast) var(--mh-components-segmented-motion-easing-standard),
-      background-color var(--mh-components-segmented-motion-duration-fast) var(--mh-components-segmented-motion-easing-standard);
+    @include motion.transition(
+      $property: (color, background-color),
+      $duration: var(--mh-components-segmented-motion-duration-fast),
+      $easing: var(--mh-components-segmented-motion-easing-standard)
+    );
 
     &.is-selected { color: var(--mh-components-segmented-item-text-selected); }
     &:disabled { cursor: not-allowed; color: var(--mh-components-segmented-item-text-disabled); }

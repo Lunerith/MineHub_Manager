@@ -1,5 +1,7 @@
+@use '@minehub/ui/motion/mixins' as motion;
+
 // 定义主题切换快照动画
-@keyframes theme-transition-reveal {
+@include motion.keyframes(theme-transition-reveal) {
   from { clip-path: circle(0 at var(--theme-transition-x) var(--theme-transition-y)); }
   to { clip-path: circle(var(--theme-transition-radius) at var(--theme-transition-x) var(--theme-transition-y)); }
 }
@@ -10,5 +12,9 @@
 }
 
 ::view-transition-new(root) {
-  animation: theme-transition-reveal var(--mh-semantic-motion-duration-ripple) var(--mh-semantic-motion-easing-standard) both;
+  @include motion.animation(
+    $name: theme-transition-reveal,
+    $easing: var(--mh-semantic-motion-easing-standard),
+    $duration: var(--mh-semantic-motion-duration-ripple)
+  );
 }

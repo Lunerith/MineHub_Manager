@@ -1,6 +1,7 @@
 // 引入依赖
 import type { MessageEntry } from './types'
 import type { ComponentPublicInstance, CSSProperties } from 'vue'
+import { prefersReducedMotion } from '../../utils/modules/motion'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 // 根据独立的自然尺寸计算堆叠和展开布局
@@ -40,7 +41,7 @@ export function useMessageLayout(props: { items: MessageEntry[]; expanded: boole
       return node ? [{ id: item.id, node }] : []
     })
     nodes.forEach(({ id }) => { animations.get(id)?.cancel(); animations.delete(id) })
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (prefersReducedMotion()) return
     const targets = nodes.map(({ id, node }) => ({ id, node, rectangle: node.getBoundingClientRect() }))
     const timing = targets[0] ? getComputedStyle(targets[0].node) : undefined
     const durationToken = timing?.getPropertyValue('--mh-components-message-motion-duration-default').trim() ?? '300ms'

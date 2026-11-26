@@ -86,6 +86,7 @@ watch([isOpen, isDisabled], ([open, disabled]) => {
 </template>
 
 <style scoped lang="scss">
+@use '../../styles/modules/motion' as motion;
 @use '../../styles/modules/_menu' as dropdown-menu;
 
 .m-select {
@@ -101,9 +102,11 @@ watch([isOpen, isDisabled], ([open, disabled]) => {
   border-radius: var(--mh-components-input-radius);
   background: var(--mh-components-input-background-default);
   border: 1px solid var(--mh-components-input-border-default);
-  transition:
-    border-color var(--mh-components-select-motion-duration-default) var(--mh-components-select-motion-easing-standard),
-    background-color var(--mh-components-select-motion-duration-default) var(--mh-components-select-motion-easing-standard);
+  @include motion.transition(
+    $property: (border-color, background-color),
+    $duration: var(--mh-components-select-motion-duration-default),
+    $easing: var(--mh-components-select-motion-easing-standard)
+  );
 
   &__menu {
     @include dropdown-menu.surface;
@@ -113,7 +116,10 @@ watch([isOpen, isDisabled], ([open, disabled]) => {
 
   &__option {
     @include dropdown-menu.item;
-    &.is-selected:not(:disabled) { color: var(--mh-components-select-color-brand-foreground); background: var(--mh-components-select-color-brand-wash); }
+    &.is-selected:not(:disabled) {
+      background: var(--mh-components-select-color-brand-wash);
+      color: var(--mh-components-select-color-brand-foreground);
+    }
   }
 
   &__floating { @include dropdown-menu.floating; }

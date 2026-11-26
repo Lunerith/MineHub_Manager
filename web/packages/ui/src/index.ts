@@ -5,6 +5,7 @@ import './styles/index.scss'
 export * from './types'
 export * from './components'
 export * from './composables'
+export { prefersReducedMotion } from './utils/modules/motion'
 
 // 导出插件
 export { MineHubUi } from './plugin'

@@ -89,6 +89,8 @@ defineExpose({
 </template>
 
 <style scoped lang="scss">
+@use '../../styles/modules/motion' as motion;
+
 .m-input {
   width: 100%;
   min-width: 0;
@@ -101,9 +103,11 @@ defineExpose({
   border-radius: var(--mh-components-input-radius);
   background: var(--mh-components-input-background-default);
   border: 1px solid var(--mh-components-input-border-default);
-  transition:
-    border-color var(--mh-components-input-motion-duration-default) var(--mh-components-input-motion-easing-standard),
-    background-color var(--mh-components-input-motion-duration-default) var(--mh-components-input-motion-easing-standard);
+  @include motion.transition(
+    $property: (border-color, background-color),
+    $duration: var(--mh-components-input-motion-duration-default),
+    $easing: var(--mh-components-input-motion-easing-standard)
+  );
 
   &__affix {
     flex: none;
@@ -146,9 +150,12 @@ defineExpose({
     margin: calc(-1 * var(--mh-components-input-spacing-tight));
     border: 0; border-radius: var(--mh-components-input-radius);
 
-    transition:
-      color var(--mh-components-input-motion-duration-default) var(--mh-components-input-motion-easing-standard),
-      background-color var(--mh-components-input-motion-duration-default) var(--mh-components-input-motion-easing-standard); }
+    @include motion.transition(
+      $property: (color, background-color),
+      $duration: var(--mh-components-input-motion-duration-default),
+      $easing: var(--mh-components-input-motion-easing-standard)
+    );
+  }
 
   &.is-error { border-color: var(--mh-components-input-border-error); }
   &.is-disabled &__affix { color: var(--mh-components-input-icon-disabled); }

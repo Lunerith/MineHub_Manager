@@ -191,6 +191,8 @@ function removeArgument(index: number) {
 </template>
 
 <style scoped lang="scss">
+@use '@minehub/ui/motion/mixins' as motion;
+
 .instance-create-form {
   border: 0;
   width: 100%;
@@ -266,9 +268,7 @@ function removeArgument(index: number) {
     opacity: 1;
     display: grid;
     grid-template-rows: 1fr;
-    transition:
-      opacity var(--mh-semantic-motion-duration-default) var(--mh-semantic-motion-easing-standard),
-      grid-template-rows var(--mh-semantic-motion-duration-default) var(--mh-semantic-motion-easing-standard);
+    @include motion.transition($property: (opacity, grid-template-rows));
   }
 
   &__panel.is-collapsed {
