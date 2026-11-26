@@ -5,8 +5,7 @@ import { MEmpty } from '../MEmpty'
 import { ChevronDown } from 'lucide'
 import { computed, inject, watch } from 'vue'
 import { uiConfigKey } from '../MConfigProvider/context'
-import { useFloatingPosition, useOverlayOpen } from '../../composables'
-import { useOutsidePointerDismiss } from '../../composables/modules/useOutsidePointerDismiss'
+import { useFloatingPosition, useOverlayOpen, useOutsidePointerDismiss } from '../../composables'
 import type { MDropdownEmits, MDropdownItem, MDropdownProps } from './types'
 
 // 定义组件名称

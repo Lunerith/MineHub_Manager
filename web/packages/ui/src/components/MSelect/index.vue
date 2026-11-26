@@ -3,13 +3,12 @@
 import { MIcon } from '../MIcon'
 import { MEmpty } from '../MEmpty'
 import { ChevronDown, Check } from 'lucide'
-import { formItemKey } from '../MForm/context'
 import { computed, inject, watch } from 'vue'
-import { useFloatingPosition } from '../../composables'
-import { useOverlayOpen } from '../../composables/modules/useOverlayLifecycle'
-import { useOutsidePointerDismiss } from '../../composables/modules/useOutsidePointerDismiss'
+import { formItemKey } from '../MForm/context'
+import { resolveLayoutSize } from '../../utils'
 import { uiConfigKey } from '../MConfigProvider/context'
 import type { MSelectEmits, MSelectOption, MSelectProps } from './types'
+import { useFloatingPosition, useOverlayOpen, useOutsidePointerDismiss } from '../../composables'
 
 // 定义组件选项
 defineOptions({ name: 'MSelect' })
@@ -30,14 +29,14 @@ const emit = defineEmits<MSelectEmits>()
 
 // 定义选中值和浮层状态
 const config = inject(uiConfigKey, null)
-if (!config) throw new Error('MSelect 必须在 MConfigProvider 内使用')
 const formItem = inject(formItemKey, null)
-const { isOpen, setOpen } = useOverlayOpen(() => props.open, (open) => emit('update:open', open))
+const width = computed(() => resolveLayoutSize(props.width))
+if (!config) throw new Error('MSelect 必须在 MConfigProvider 内使用')
 const portalTarget = computed(() => config.providerElement.value)
+const { isOpen, setOpen } = useOverlayOpen(() => props.open, (open) => emit('update:open', open))
 const isError = computed(() => props.status === 'error' || !!formItem?.error.value)
 const isDisabled = computed(() => props.disabled || (formItem?.disabled.value ?? false))
 const visible = computed(() => isOpen.value && !isDisabled.value)
-const width = computed(() => typeof props.width === 'number' ? `${props.width}px` : props.width)
 const selectedOption = computed(() => props.options.find((option) => option.value === props.modelValue))
 const { reference, floating, floatingStyles, isPositioned, placement } = useFloatingPosition({ open: visible, matchReferenceWidth: true })
 
@@ -87,6 +86,8 @@ watch([isOpen, isDisabled], ([open, disabled]) => {
 </template>
 
 <style scoped lang="scss">
+@use '../../styles/modules/_menu' as dropdown-menu;
+
 .m-select {
   min-width: 0;
   cursor: pointer;
@@ -105,45 +106,17 @@ watch([isOpen, isDisabled], ([open, disabled]) => {
     background-color var(--mh-components-select-motion-duration-default) var(--mh-components-select-motion-easing-standard);
 
   &__menu {
-    display: flex;
+    @include dropdown-menu.surface;
     overflow-y: auto;
     max-height: inherit;
-    box-sizing: border-box;
-    flex-direction: column;
-    gap: var(--mh-components-dropdown-menu-gap);
-    padding: var(--mh-components-dropdown-padding);
-    box-shadow: var(--mh-components-dropdown-shadow);
-    border-radius: var(--mh-components-dropdown-radius);
-    background: var(--mh-components-dropdown-background);
-    border: 1px solid var(--mh-components-dropdown-border);
   }
 
   &__option {
-    border: 0;
-    width: 100%;
-    min-width: 0;
-    display: flex;
-    cursor: pointer;
-    text-align: left;
-    align-items: center;
-    font-family: inherit;
-    box-sizing: border-box;
-    background: transparent;
-    gap: var(--mh-components-dropdown-item-gap);
-    color: var(--mh-components-dropdown-item-text-default);
-    font-size: var(--mh-components-dropdown-item-font-size);
-    border-radius: var(--mh-components-dropdown-item-radius);
-    line-height: var(--mh-components-dropdown-item-line-height);
-    padding: var(--mh-components-dropdown-item-padding-vertical) var(--mh-components-dropdown-item-padding-horizontal);
-
-
-    &:hover:not(:disabled) { background: var(--mh-components-dropdown-item-background-hover); }
-    &:disabled { color: var(--mh-components-dropdown-item-text-disabled); cursor: not-allowed; }
-    &:active:not(:disabled) { background: var(--mh-components-dropdown-item-background-active); }
+    @include dropdown-menu.item;
     &.is-selected:not(:disabled) { color: var(--mh-components-select-color-brand-foreground); background: var(--mh-components-select-color-brand-wash); }
   }
 
-  &__floating { pointer-events: auto; z-index: var(--mh-components-dropdown-z-index); }
+  &__floating { @include dropdown-menu.floating; }
   &.is-error { border-color: var(--mh-components-input-border-error); }
   &:disabled .m-select__icon { color: var(--mh-components-input-icon-disabled); }
   &__value.is-placeholder { color: var(--mh-components-input-text-placeholder); }

@@ -3,6 +3,7 @@
 import { formKey } from './context'
 import { computed, provide } from 'vue'
 import type { FormField } from './context'
+import { resolveLayoutSize } from '../../utils'
 import type { MFormPath, MFormProps, MFormResult, MFormRule } from './types'
 import { getPathKey, getPathSegments, isSamePath } from '../../utils/modules/formPath'
 
@@ -44,7 +45,7 @@ provide(formKey, {
     fields.add(field)
     return () => { fields.delete(field) }
   },
-  labelWidth: computed(() => typeof props.labelWidth === 'number' ? `${props.labelWidth}px` : props.labelWidth),
+  labelWidth: computed(() => props.labelWidth === undefined ? undefined : resolveLayoutSize(props.labelWidth)),
   rules: getRules
 })
 

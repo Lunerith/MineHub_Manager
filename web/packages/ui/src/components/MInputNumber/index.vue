@@ -5,6 +5,7 @@ import { formItemKey } from '../MForm/context'
 import { ChevronDown, ChevronUp } from 'lucide'
 import type { MInputNumberEmits, MInputNumberProps } from './types'
 import { computed, inject, nextTick, ref, useAttrs, watch } from 'vue'
+import { resolveLayoutSize } from '../../utils'
 
 // 定义组件名称
 defineOptions({
@@ -39,8 +40,7 @@ const lastEmitted = ref<number | null>(modelValue.value)
 const text = ref(modelValue.value === null ? '' : String(modelValue.value))
 const isError = computed(() => props.status === 'error' || !!formItem?.error.value)
 const isDisabled = computed(() => props.disabled || (formItem?.disabled.value ?? false))
-const blocked = computed(() => isDisabled.value || props.readonly || !validConfig.value)
-const width = computed(() => typeof props.width === 'number' ? `${props.width}px` : props.width)
+const width = computed(() => resolveLayoutSize(props.width))
 
 // 定义校验配置
 const validConfig = computed(() => (props.min === undefined || Number.isFinite(props.min))
@@ -50,6 +50,8 @@ const validConfig = computed(() => (props.min === undefined || Number.isFinite(p
   && (props.precision === undefined || (Number.isInteger(props.precision)
   && props.precision >= 0 && props.precision <= 15))
 )
+const isUnavailable = computed(() => isDisabled.value || !validConfig.value)
+const blocked = computed(() => isUnavailable.value || props.readonly)
 
 // 识别完整的有限数字
 function parse(value: string): number | null {
@@ -165,7 +167,7 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
   <div
     class="m-input-number"
     :style="[{ width }, attrs.style]"
-    :class="[`m-input-number--${size}`, { 'is-disabled': isDisabled, 'is-error': isError }, attrs.class]">
+    :class="[`m-input-number--${size}`, { 'is-disabled': isUnavailable, 'is-error': isError }, attrs.class]">
     <span v-if="$slots.prefix" class="m-input-number__affix"><slot name="prefix" /></span>
     <input
       ref="input"
@@ -176,7 +178,7 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
       @input="handleInput"
       @focus="handleFocus"
       :readonly="readonly"
-      :disabled="isDisabled"
+      :disabled="isUnavailable"
       v-bind="getInputAttrs()"
       :placeholder="placeholder"
       class="m-input-number__control">

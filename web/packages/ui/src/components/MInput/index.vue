@@ -5,6 +5,7 @@ import MIcon from '../MIcon/index.vue'
 import { formItemKey } from '../MForm/context'
 import type { MInputProps, MInputEmits } from './types'
 import { computed, inject, ref, useAttrs, watch } from 'vue'
+import { resolveLayoutSize } from '../../utils'
 
 // 定义组件选项和插槽
 defineOptions({ name: 'MInput', inheritAttrs: false })
@@ -31,7 +32,7 @@ const input = ref<HTMLInputElement>()
 const formItem = inject(formItemKey, null)
 const isError = computed(() => props.status === 'error' || !!formItem?.error.value)
 const isDisabled = computed(() => props.disabled || (formItem?.disabled.value ?? false))
-const width = computed(() => typeof props.width === 'number' ? `${props.width}px` : props.width)
+const width = computed(() => props.width === undefined ? undefined : resolveLayoutSize(props.width))
 const value = computed({
   get: () => props.modelValue,
   set: (nextValue: string) => {

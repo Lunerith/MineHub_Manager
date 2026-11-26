@@ -1,7 +1,7 @@
 // 引入依赖
 import type { OverlayLayers } from '../MConfigProvider/context'
 import type { DrawerEntry, DrawerOptions, DrawerService } from './types'
-import { useOverlayLifecycle } from '../../composables/modules/useOverlayLifecycle'
+import { useOverlayLifecycle } from '../../composables'
 
 // 管理抽屉实例和层级
 export function useDrawerState(layers: OverlayLayers) {

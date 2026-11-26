@@ -4,10 +4,9 @@ import { MIcon } from '../MIcon'
 import MSpin from '../MSpin/index.vue'
 import MEmpty from '../MEmpty/index.vue'
 import { resolveLayoutSize } from '../../utils'
-import { useFloatingPosition } from '../../composables'
+import { useFloatingPosition, useOutsidePointerDismiss } from '../../composables'
 import { uiConfigKey } from '../MConfigProvider/context'
 import { computed, inject, nextTick, ref, shallowRef, watch } from 'vue'
-import { useOutsidePointerDismiss } from '../../composables/modules/useOutsidePointerDismiss'
 import type { MTableContextMenuAction, MTableContextMenuItem, MTableEmits, MTableProps, MTableRowKey } from './types'
 
 // 定义组件名称
