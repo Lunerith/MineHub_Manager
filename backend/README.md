@@ -31,6 +31,6 @@ java -jar backend/target/minehub-backend-0.1.0-SNAPSHOT.jar
 - `GET /api/instances/{id}`：查询单例服详情
 - `POST /api/instances`：提交字符串 `coreId` 和实例配置，创建实例并复制核心文件
 - `PUT /api/instances/{id}`：更新实例名称、内存、JVM 参数、端口、玩家数、白名单和正版验证配置
-- `DELETE /api/instances/{id}`：删除配置记录；当前保留实例工作目录和核心副本
+- `DELETE /api/instances/{id}`：删除配置记录及实例工作目录（含世界、存档和核心副本）。当前尚未接入进程状态检查，调用前需自行停止相关服务；目录暂存后随事务提交清理，清理失败时接口报错并记录待处理目录，需检查服务端日志
 
 当前默认使用 H2 内存数据库，数据在应用退出后不会保留。

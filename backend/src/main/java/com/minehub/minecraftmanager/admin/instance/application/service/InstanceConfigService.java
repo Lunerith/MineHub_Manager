@@ -4,6 +4,7 @@ import com.minehub.minecraftmanager.admin.instance.application.assembler.Instanc
 import com.minehub.minecraftmanager.admin.instance.application.input.InstanceConfigInput;
 import com.minehub.minecraftmanager.admin.instance.application.output.InstanceConfigOutput;
 import com.minehub.minecraftmanager.admin.instance.application.directory.InstanceCoreFileManager;
+import com.minehub.minecraftmanager.admin.instance.application.directory.InstanceDirectoryDeletionManager;
 import com.minehub.minecraftmanager.admin.core.application.service.CoreService;
 import com.minehub.minecraftmanager.admin.core.domain.model.CoreInfo;
 import com.minehub.minecraftmanager.admin.instance.domain.exception.InstanceConfigNotFoundException;
@@ -34,6 +35,7 @@ public class InstanceConfigService {
     private final CoreService coreService;
     private final JavaEnvironmentService javaEnvironmentService;
     private final InstanceCoreFileManager instanceCoreFileManager;
+    private final InstanceDirectoryDeletionManager instanceDirectoryDeletionManager;
     private final InstanceConfigAssembler instanceConfigAssembler;
     private final InstanceConfigRepository instanceConfigRepository;
 
@@ -86,11 +88,14 @@ public class InstanceConfigService {
     }
 
     /**
-     * 删除单例服配置
+     * 删除单例服配置及工作目录
      *
      * @param id 实例 ID
      */
+    @Transactional
     public void delete(Long id) {
+        instanceConfigRepository.findStandaloneByIdForUpdate(id).orElseThrow(InstanceConfigNotFoundException::new);
+        instanceDirectoryDeletionManager.stageDeletion(id);
         if (!instanceConfigRepository.deleteStandaloneById(id)) throw new InstanceConfigNotFoundException();
     }
 }

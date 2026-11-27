@@ -50,6 +50,22 @@ public class InstanceConfigRepositoryImpl implements InstanceConfigRepository {
     }
 
     /**
+     * 锁定并查询单例服配置
+     *
+     * @param id 实例 ID
+     */
+    @Override
+    public Optional<InstanceConfig> findStandaloneByIdForUpdate(Long id) {
+        InstanceEntity entity = instanceMapper.selectOne(
+                Wrappers.<InstanceEntity>lambdaQuery()
+                        .eq(InstanceEntity::getId, id)
+                        .isNull(InstanceEntity::getGroupId)
+                        .last("FOR UPDATE")
+        );
+        return Optional.ofNullable(entity).map(InstanceConfigPersistenceAdapter::toDomain);
+    }
+
+    /**
      * 新增单例服配置
      *
      * @param instanceConfig 单例服配置

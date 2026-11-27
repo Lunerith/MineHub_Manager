@@ -200,12 +200,12 @@ function handleCardMenu(instance: InstanceListItem, key: string) {
     case 'delete':
       confirm.open({
         title: '删除实例',
-        content: `确定删除实例「${instance.name}」的配置吗？此操作不会停止服务或删除服务器目录。`,
+        content: `确定删除实例「${instance.name}」及其工作目录吗？目录中的世界、存档等数据将被删除，请先自行停止相关服务。`,
         confirmText: '删除',
         danger: true,
         onConfirm: async () => {
           await deleteInstance(instance.id)
-          message.success('实例配置删除成功')
+          message.success('实例删除成功')
           if (isLoading.value) refreshAfterLoading = true
           else void loadInstances()
         }

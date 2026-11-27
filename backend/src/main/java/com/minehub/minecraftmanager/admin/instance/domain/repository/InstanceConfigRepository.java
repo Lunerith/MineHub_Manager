@@ -25,6 +25,13 @@ public interface InstanceConfigRepository {
     Optional<InstanceConfig> findStandaloneById(Long id);
 
     /**
+     * 锁定并查询单例服配置
+     *
+     * @param id 实例 ID
+     */
+    Optional<InstanceConfig> findStandaloneByIdForUpdate(Long id);
+
+    /**
      * 新增单例服配置
      *
      * @param instanceConfig 单例服配置

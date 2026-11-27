@@ -6,6 +6,7 @@ import com.minehub.minecraftmanager.admin.core.domain.enums.CoreType;
 import com.minehub.minecraftmanager.admin.core.domain.model.CoreInfo;
 import com.minehub.minecraftmanager.admin.instance.application.assembler.InstanceConfigAssembler;
 import com.minehub.minecraftmanager.admin.instance.application.directory.InstanceCoreFileManager;
+import com.minehub.minecraftmanager.admin.instance.application.directory.InstanceDirectoryDeletionManager;
 import com.minehub.minecraftmanager.admin.instance.application.service.InstanceConfigService;
 import com.minehub.minecraftmanager.admin.instance.domain.repository.InstanceConfigRepository;
 import com.minehub.minecraftmanager.admin.java.application.service.JavaEnvironmentService;
@@ -55,7 +56,7 @@ class InstanceJavaEnvironmentIntegrationTest {
         CoreService coreService = mock(CoreService.class);
         when(coreService.findById(1L)).thenReturn(new CoreInfo(1L, "core", CoreType.PURPUR, "1.21.1", "core/server.jar", null, null, null));
         InstanceConfigService instanceService = new InstanceConfigService(coreService, javaService,
-                mock(InstanceCoreFileManager.class), assembler, instanceRepository);
+                mock(InstanceCoreFileManager.class), mock(InstanceDirectoryDeletionManager.class), assembler, instanceRepository);
         MockMvc mvc = MockMvcBuilders.standaloneSetup(new InstanceConfigController(instanceService), new JavaEnvironmentController(javaService))
                 .setControllerAdvice(new GlobalExceptionHandler()).build();
 
