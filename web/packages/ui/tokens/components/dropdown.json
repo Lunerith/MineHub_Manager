@@ -22,7 +22,7 @@
         "lineHeight": { "$type": "number", "$value": "{semantic.lineHeight.body}" },
         "paddingVertical": { "$type": "dimension", "$value": "{semantic.spacing.snug}" },
         "paddingHorizontal": { "$type": "dimension", "$value": "{semantic.spacing.comfortable}" },
-        "gap": { "$type": "dimension", "$value": "{semantic.spacing.compact}" },
+        "gap": { "$type": "dimension", "$value": "{semantic.spacing.snug}" },
         "radius": { "$type": "dimension", "$value": "{semantic.radius.default}" },
         "fontSize": { "$type": "dimension", "$value": "{semantic.fontSize.body}" },
         "text": {

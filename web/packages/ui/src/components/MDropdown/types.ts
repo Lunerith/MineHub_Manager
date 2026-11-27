@@ -11,12 +11,19 @@ export interface MDropdownItem {
   disabled?: boolean
 }
 
+// 定义静态或按触发事件生成的菜单项来源
+export type MDropdownItemSource = MDropdownItem[] | ((event: MouseEvent | KeyboardEvent) => MDropdownItem[])
+
+// 定义下拉菜单的触发方式
+export type MDropdownTriggerMode = 'click' | 'contextmenu'
+
 // 定义下拉菜单组件属性
 export interface MDropdownProps {
   open?: boolean
   disabled?: boolean
-  items: MDropdownItem[]
+  items: MDropdownItemSource
   placement?: FloatingPlacement
+  triggerMode?: MDropdownTriggerMode
 }
 
 // 定义下拉菜单组件事件

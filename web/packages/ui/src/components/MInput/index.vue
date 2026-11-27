@@ -2,10 +2,10 @@
 // 引入依赖
 import { Eye, EyeOff } from 'lucide'
 import MIcon from '../MIcon/index.vue'
-import { formItemKey } from '../MForm/context'
 import type { MInputProps, MInputEmits } from './types'
-import { computed, inject, ref, useAttrs, watch } from 'vue'
+import { computed, ref, useAttrs, watch } from 'vue'
 import { resolveLayoutSize } from '../../utils'
+import { useFormItemControl } from '../../composables/modules/useFormItemControl'
 
 // 定义组件选项和插槽
 defineOptions({ name: 'MInput', inheritAttrs: false })
@@ -29,14 +29,15 @@ const emit = defineEmits<MInputEmits>()
 const attrs = useAttrs()
 const passwordVisible = ref(false)
 const input = ref<HTMLInputElement>()
-const formItem = inject(formItemKey, null)
-const isError = computed(() => props.status === 'error' || !!formItem?.error.value)
-const isDisabled = computed(() => props.disabled || (formItem?.disabled.value ?? false))
+const { isError, isDisabled, invalidate, notify } = useFormItemControl({
+  disabled: () => props.disabled,
+  status: () => props.status
+})
 const width = computed(() => props.width === undefined ? undefined : resolveLayoutSize(props.width))
 const value = computed({
   get: () => props.modelValue,
   set: (nextValue: string) => {
-    formItem?.invalidate()
+    invalidate()
     emit('update:modelValue', nextValue)
   }
 })
@@ -73,8 +74,8 @@ defineExpose({
       class="m-input__control"
       :placeholder="placeholder"
       :type="type === 'password' && passwordVisible ? 'text' : type"
-      @focus="emit('focus', $event)" @blur="emit('blur', $event); formItem?.notify('blur')"
-      @change="emit('change', ($event.target as HTMLInputElement).value); formItem?.notify('change')">
+      @focus="emit('focus', $event)" @blur="emit('blur', $event); notify('blur')"
+      @change="emit('change', ($event.target as HTMLInputElement).value); notify('change')">
     <span v-if="$slots.suffix" class="m-input__affix"><slot name="suffix" /></span>
     <button
       type="button"

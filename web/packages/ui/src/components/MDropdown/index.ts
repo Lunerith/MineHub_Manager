@@ -1,3 +1,3 @@
 // 导出组件
 export { default as MDropdown } from './index.vue'
-export type { MDropdownItem, MDropdownProps, MDropdownEmits } from './types'
+export type { MDropdownItem, MDropdownItemSource, MDropdownProps, MDropdownEmits, MDropdownTriggerMode } from './types'

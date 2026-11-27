@@ -1,9 +1,10 @@
 // 引入依赖
-import type { IconNode } from 'lucide'
+import type { MDropdownItem } from '../MDropdown/types'
 
 // 定义表格类型
 export type MTableRowKey = string | number
 export type MTableAlign = 'left' | 'center' | 'right'
+export type MTableContextMenuAction = MDropdownItem
 export type MTableContextMenuItem = MTableContextMenuAction
 export type MTableRowKeySource<TRow extends object> = keyof TRow & string | ((row: TRow) => MTableRowKey)
 export type MTableContextMenuSource<TRow> = MTableContextMenuItem[] | ((row: TRow, index: number) => MTableContextMenuItem[])
@@ -15,15 +16,6 @@ export interface MTableColumn<TRow extends object = Record<string, unknown>> {
   width?: number | string
   minWidth?: number | string
   align?: MTableAlign
-}
-
-// 定义右键菜单项
-export interface MTableContextMenuAction {
-  key: string
-  label: string
-  icon?: IconNode
-  danger?: boolean
-  disabled?: boolean
 }
 
 // 定义表格属性
