@@ -1,35 +1,34 @@
 <script setup lang="ts">
 // 引入依赖
 import { useRouter } from 'vue-router'
+import { PageLayout } from '@/layouts'
 import { computed, h, onMounted, ref } from 'vue'
-import { InstanceLayout, PageLayout } from '@/layouts'
-import InstanceCard from './components/InstanceCard.vue'
-import InstanceActions from './components/InstanceActions.vue'
-import InstanceToolbar from './components/InstanceToolbar.vue'
-import InstanceCreateForm from './components/InstanceCreateForm.vue'
-import { MButton, MEmpty, MSpin, useMessage, useDrawer } from '@minehub/ui'
-import { Plus, RefreshCw, Settings, Upload } from 'lucide'
-import type { MSelectOption, MSelectValue } from '@minehub/ui'
-import { createInstance, getCores, getInstances, getJavaEnvironments } from '@/api'
-import { coreTypeOptions, instanceLayoutOptions, instanceStatusOptions, instanceTypeOptions } from '@/constants'
-import type { Core, InstanceCreate, InstanceListItem, JavaEnvironment } from '@/types'
 import type { InstanceLayoutMode } from '@/types'
-import type { InstanceAction, InstanceControlKey } from './types'
+import { useMessage, useDrawer } from '@minehub/ui'
+import type { InstanceControlKey } from './index.ts'
+import { instanceActions } from './constants/instanceActions'
+import type { MSelectOption, MSelectValue } from '@minehub/ui'
+import InstanceActions from './components/InstanceActions.vue'
+import InstanceContent from './components/InstanceContent.vue'
+import InstanceToolbar from './components/InstanceToolbar.vue'
+import { instanceStatusOptions } from './constants/instanceStatus'
+import InstanceCreateForm from './components/InstanceCreateForm.vue'
+import { createInstance, getCores, getInstances, getJavaEnvironments } from '@/api'
+import type { Core, InstanceCreate, InstanceListItem, JavaEnvironment } from '@/types'
+import { coreTypeOptions, instanceLayoutOptions, instanceTypeOptions } from './constants/instanceOptions'
 
-// 定义页面筛选和展示模式
-const keyword = ref('')
-const drawer = useDrawer()
+// 定义变量
+let refreshAfterLoading = false
 const router = useRouter()
+const drawer = useDrawer()
 const message = useMessage()
+const keyword = ref('')
 const status = ref<MSelectValue>('all')
 const coreType = ref<MSelectValue>('all')
 const instanceType = ref<MSelectValue>('all')
 const layout = ref<InstanceLayoutMode>('grid')
 
-// 定义变量
-let refreshAfterLoading = false
-
-// 定义实例列表状态
+// 定义实例数据状态
 const submitError = ref('')
 const isLoading = ref(false)
 const errorMessage = ref('')
@@ -39,18 +38,6 @@ const submitting = ref(false)
 const loadingOptions = ref(false)
 const instances = ref<InstanceListItem[]>([])
 const javaEnvironments = ref<JavaEnvironment[]>([])
-
-// 计算核心选项
-const coreOptions = computed<MSelectOption[]>(() => cores.value.map((core) => ({
-  value: core.id,
-  label: `${core.name} · ${core.gameVersion} · ${core.coreType === 0 ? 'Paper' : core.coreType === 1 ? 'Purpur' : '未知类型'}`
-})))
-
-// 计算 Java 版本选项
-const javaOptions = computed<MSelectOption[]>(() => javaEnvironments.value.map((java) => ({
-  value: java.id,
-  label: `${java.javaVersion} · ${java.executablePath}`
-})))
 
 // 根据实例名称过滤实例卡片
 const filteredInstances = computed(() => {
@@ -62,6 +49,20 @@ const filteredInstances = computed(() => {
       && (status.value === 'all' || instance.runStatus === status.value)
   })
 })
+
+// 计算核心选项
+const coreOptions = computed<MSelectOption[]>(() => cores.value.map((core) => ({
+  value: core.id,
+  label: `${core.name}
+  · ${core.gameVersion}
+  · ${core.coreType === 0 ? 'Paper' : core.coreType === 1 ? 'Purpur' : '未知类型'}`
+})))
+
+// 计算 Java 版本选项
+const javaOptions = computed<MSelectOption[]>(() => javaEnvironments.value.map((java) => ({
+  value: java.id,
+  label: `${java.javaVersion} · ${java.executablePath}`
+})))
 
 // 获取实例列表
 async function loadInstances() {
@@ -140,16 +141,10 @@ function openCreateDrawer() {
   })
 }
 
-// 处理页面操作
+// 分发页面操作
 function handleAction(key: string) {
-  switch (key) {
-    case 'refresh':
-      void loadInstances()
-      break
-    case 'create':
-      openCreateDrawer()
-      break
-  }
+  if (key === 'refresh') void loadInstances()
+  if (key === 'create') openCreateDrawer()
 }
 
 // 打开指定实例的页面
@@ -172,14 +167,6 @@ function handleControl(title: string, key: InstanceControlKey) {
   }
 }
 
-// 定义页面操作项
-const actions: InstanceAction[] = [
-  { key: 'settings', label: '实例配置', icon: Settings, type: 'text', disabled: true },
-  { key: 'refresh', label: '刷新列表', icon: RefreshCw, type: 'text' },
-  { key: 'import', label: '导入实例', icon: Upload, type: 'info', disabled: true },
-  { key: 'create', label: '创建实例', icon: Plus, type: 'primary' }
-]
-
 // 挂载数据
 onMounted(loadInstances)
 </script>
@@ -187,7 +174,7 @@ onMounted(loadInstances)
 <template>
   <PageLayout>
     <template #actions>
-      <InstanceActions :actions="actions" @select="handleAction"/>
+      <InstanceActions :actions="instanceActions" @select="handleAction" />
     </template>
 
     <template #toolbar>
@@ -204,24 +191,15 @@ onMounted(loadInstances)
       />
     </template>
 
-    <MSpin :spinning="isLoading" :delay="200" tip="正在加载实例" fill>
-      <MEmpty v-if="errorMessage" title="获取实例列表失败" :description="errorMessage">
-        <template #actions><MButton @click="loadInstances">重试</MButton></template>
-      </MEmpty>
-      <div v-else-if="isLoading && !instances.length" />
-      <InstanceLayout v-else-if="!instances.length" :mode="layout" />
-      <MEmpty v-else-if="!filteredInstances.length" title="没有匹配的实例" description="请调整搜索或筛选条件" />
-      <InstanceLayout v-else-if="layout === 'grid'" :mode="layout">
-        <div v-for="(instance, index) in filteredInstances" :key="instance.id" class="motion-stagger-enter" :style="{ '--motion-stagger-index': index }">
-          <InstanceCard
-            :instance="instance"
-            :on-control="(key) => handleControl(instance.name, key)"
-            @open-files="openInstancePage(instance.id, 'instanceFiles')"
-            @open-console="openInstancePage(instance.id, 'instanceConsole')"
-          />
-        </div>
-      </InstanceLayout>
-      <MEmpty v-else title="星图尚未开放" description="请切换到卡片布局查看实例" />
-    </MSpin>
+    <InstanceContent
+      :instances="instances"
+      :filtered-instances="filteredInstances"
+      :is-loading="isLoading"
+      :error-message="errorMessage"
+      :layout="layout"
+      @refresh="loadInstances"
+      @open-page="openInstancePage"
+      @control="handleControl"
+    />
   </PageLayout>
 </template>

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // 引入依赖
 import { MButton } from '@minehub/ui'
-import type { InstanceAction } from '../types.ts'
+import type { InstanceAction } from '../index.ts'
 
 // 定义组件属性
 defineProps<{ actions: readonly InstanceAction[] }>()

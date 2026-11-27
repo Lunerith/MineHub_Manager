@@ -3,11 +3,11 @@
 import { computed } from 'vue'
 import { StatusIndicator } from '@/components'
 import type { InstanceListItem } from '@/types'
-import { instanceRunStatuses } from '@/constants'
-import type { InstanceControlKey } from '../types'
-import { MButton, MCard, MIcon, MTag, MTooltip } from '@minehub/ui'
-import { Boxes, Cpu, Network, Play, RotateCw, Server, Square, Tag } from 'lucide'
-
+import type { InstanceControlKey } from '../index.ts'
+import { instanceCardContextMenuItems, instanceCardControls } from '../constants/instanceCardActions'
+import { instanceRunStatuses } from '../constants/instanceStatus'
+import { MButton, MCard, MDropdown, MIcon, MTag, MTooltip } from '@minehub/ui'
+import { Boxes, Cpu, MemoryStick, Network, Server, Tag } from 'lucide'
 
 // 定义卡片属性
 const props = defineProps<{ instance: InstanceListItem, onControl: (key: InstanceControlKey) => void }>()
@@ -24,52 +24,65 @@ const details = computed(() => [
   { key: 'version', value: props.instance.gameVersion, icon: Tag }
 ])
 
-// 定义实例操作项
-const controls = [
-  { key: 'start', label: '启动', icon: Play, disabled: false },
-  { key: 'stop', label: '停止', icon: Square, disabled: false },
-  { key: 'restart', label: '重启', icon: RotateCw, disabled: false }
-] as const
+// 按 MB 精度展示内存配置
+function formatMemory(memoryMb: number) {
+  if (memoryMb < 1024) return `${memoryMb} MB`
+  return `${Number((memoryMb / 1024).toFixed(3))} GB`
+}
 
 </script>
 
 <template>
-  <MCard class="instance-card">
-    <div class="instance-card__header">
-      <div class="instance-card__identity">
-        <span class="instance-card__icon"><MIcon :icon="Server" /></span>
-        <h2 class="instance-card__title">{{ instance.name }}</h2>
-      </div>
-      <MTag>
-        <template #prefix>
-          <StatusIndicator :status="runStatus.indicator" />
-        </template>{{ runStatus.label }}
-      </MTag>
-    </div>
-
-    <div class="instance-card__details">
-      <div v-for="detail in details" :key="detail.key" class="instance-card__detail">
-        <MIcon :icon="detail.icon" :size="20" />
-        <span class="instance-card__detail-value">{{ detail.value }}</span>
-      </div>
-    </div>
-
-    <p class="instance-card__metrics">实时资源和在线玩家数据暂未接入</p>
-
-    <template #footer>
-      <div class="instance-card__actions">
-        <div class="instance-card__action-group">
-          <MButton type="text" size="small" @click="emit('openConsole')">控制台</MButton>
-          <MButton type="text" size="small" @click="emit('openFiles')">文件管理</MButton>
+  <MDropdown trigger-mode="contextmenu" :items="instanceCardContextMenuItems">
+    <MCard class="instance-card">
+      <div class="instance-card__header">
+        <div class="instance-card__identity">
+          <span class="instance-card__icon"><MIcon :icon="Server" /></span>
+          <h2 class="instance-card__title">{{ instance.name }}</h2>
         </div>
-        <div class="instance-card__action-group">
-          <MTooltip v-for="control in controls" :key="control.key" :content="control.label">
-            <MButton class="instance-card__control" type="text" size="small" :icon="control.icon" :disabled="control.disabled" @click="onControl(control.key)" />
-          </MTooltip>
+        <MTag>
+          <template #prefix>
+            <StatusIndicator :status="runStatus.indicator" />
+          </template>{{ runStatus.label }}
+        </MTag>
+      </div>
+
+      <div class="instance-card__details">
+        <div v-for="detail in details" :key="detail.key" class="instance-card__detail">
+          <MIcon :icon="detail.icon" :size="20" />
+          <span class="instance-card__detail-value">{{ detail.value }}</span>
         </div>
       </div>
-    </template>
-  </MCard>
+
+      <div class="instance-card__memory">
+        <div class="instance-card__memory-label">
+          <MIcon :icon="MemoryStick" :size="18" />
+          <span>内存配置</span>
+        </div>
+        <div class="instance-card__memory-range">
+          <span>最小 {{ formatMemory(instance.minMemoryMb) }}</span>
+          <span class="instance-card__memory-separator" aria-hidden="true">·</span>
+          <span>最大 {{ formatMemory(instance.maxMemoryMb) }}</span>
+        </div>
+      </div>
+
+      <p class="instance-card__metrics">实时资源和在线玩家数据暂未接入</p>
+
+      <template #footer>
+        <div class="instance-card__actions">
+          <div class="instance-card__action-group">
+            <MButton type="text" size="small" @click="emit('openConsole')">控制台</MButton>
+            <MButton type="text" size="small" @click="emit('openFiles')">文件管理</MButton>
+          </div>
+          <div class="instance-card__action-group">
+            <MTooltip v-for="control in instanceCardControls" :key="control.key" :content="control.label">
+              <MButton class="instance-card__control" type="text" size="small" :icon="control.icon" :disabled="control.disabled" @click="onControl(control.key)" />
+            </MTooltip>
+          </div>
+        </div>
+      </template>
+    </MCard>
+  </MDropdown>
 </template>
 
 <style scoped lang="scss">
@@ -93,18 +106,18 @@ const controls = [
   }
 
   &::after {
-    left: var(--mh-semantic-spacing-wide);
-    right: var(--mh-semantic-spacing-wide);
-    bottom: calc(-1 * var(--mh-semantic-spacing-compact));
-    height: var(--mh-semantic-spacing-default);
     z-index: -1;
     content: '';
     opacity: 0.3;
     position: absolute;
     pointer-events: none;
+    left: var(--mh-semantic-spacing-wide);
+    right: var(--mh-semantic-spacing-wide);
+    height: var(--mh-semantic-spacing-default);
     border-radius: var(--mh-semantic-radius-pill);
-    background: var(--mh-semantic-color-brand-foreground);
     filter: blur(var(--mh-semantic-spacing-default));
+    bottom: calc(-1 * var(--mh-semantic-spacing-compact));
+    background: var(--mh-semantic-color-brand-foreground);
     @include motion.transition($property: opacity);
   }
 
@@ -180,11 +193,46 @@ const controls = [
     font-size: var(--mh-semantic-font-size-caption);
   }
 
+  &__memory {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--mh-semantic-spacing-default);
+    padding: var(--mh-semantic-spacing-default);
+    margin-top: var(--mh-semantic-spacing-default);
+    border-radius: var(--mh-semantic-radius-default);
+    border: 1px solid color-mix(in srgb, var(--mh-semantic-color-border-default) 65%, transparent);
+    background: color-mix(in srgb, var(--mh-semantic-color-surface-muted) 35%, transparent);
+  }
+
+  &__memory-label,
+  &__memory-range {
+    display: flex;
+    align-items: center;
+    gap: var(--mh-semantic-spacing-compact);
+    font-size: var(--mh-semantic-font-size-caption);
+  }
+
+  &__memory-label {
+    flex: none;
+    color: var(--mh-semantic-color-text-secondary);
+  }
+
+  &__memory-range {
+    min-width: 0;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    color: var(--mh-semantic-color-text-primary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__memory-separator { color: var(--mh-semantic-color-text-secondary); }
+
   &__metrics {
     margin-bottom: 0;
-    margin-top: var(--mh-semantic-spacing-comfortable);
     color: var(--mh-semantic-color-text-secondary);
     font-size: var(--mh-semantic-font-size-caption);
+    margin-top: var(--mh-semantic-spacing-comfortable);
   }
 
   &__actions {

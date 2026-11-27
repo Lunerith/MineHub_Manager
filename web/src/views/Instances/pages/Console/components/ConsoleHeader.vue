@@ -3,7 +3,7 @@
 import { ChevronLeft, Server } from 'lucide'
 import { MButton, MIcon } from '@minehub/ui'
 import { StatusIndicator } from '@/components'
-import type { InstanceAction } from '../../../types'
+import type { InstanceAction } from '../../../index.ts'
 import type { StatusIndicatorStatus } from '@/components'
 
 // 定义实例信息

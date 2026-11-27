@@ -4,7 +4,7 @@ import { useMessage } from '@minehub/ui'
 import { ConsoleLayout } from "@/layouts"
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import type { InstanceAction } from '../../types'
+import type { InstanceAction } from '../../index.ts'
 import ConsoleLog from './components/ConsoleLog.vue'
 import ConsoleHeader from './components/ConsoleHeader.vue'
 import ConsoleCommand from './components/ConsoleCommand.vue'

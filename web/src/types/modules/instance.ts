@@ -1,4 +1,4 @@
-import type { INSTANCE_RUN_STATUS } from '@/constants'
+import type { INSTANCE_RUN_STATUS } from '@/views/Instances/constants/instanceStatus'
 
 // 定义实例运行状态类型
 export type InstanceRunStatus = typeof INSTANCE_RUN_STATUS[keyof typeof INSTANCE_RUN_STATUS]
