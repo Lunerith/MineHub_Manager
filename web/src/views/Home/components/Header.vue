@@ -50,7 +50,7 @@ const emit = defineEmits<{
       <MBreadcrumb :items="breadcrumbItems" />
     </div>
     <div class="home-header__right">
-      <StatusIndicator class="home-header__status" :status="webSocketStatus.indicator" motion="breath">{{ webSocketStatus.label }}</StatusIndicator>
+      <StatusIndicator class="home-header__status" :status="webSocketStatus.indicator" motion="pulse">{{ webSocketStatus.label }}</StatusIndicator>
       <MTooltip
         v-for="action in actions"
         :key="action.key"
