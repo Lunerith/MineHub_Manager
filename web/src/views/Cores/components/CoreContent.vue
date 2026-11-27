@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // 引入依赖
 import { computed } from 'vue'
+import { Boxes } from 'lucide'
 import type { Core } from '@/types'
 import { MButton, MEmpty, MTable } from '@minehub/ui'
 import { getCoreTypeLabel } from '@/views/Cores/constants/coreTypes'
@@ -43,5 +44,13 @@ const tableCores = computed<CoreTableRow[]>(() => props.cores.map((core) => ({
     :context-menu="coreContextMenu"
     @context-menu-select="(item, row) => emit('menuSelect', item.key, row.id)"
   >
+    <template #empty>
+      <MEmpty
+        size="small"
+        :icon="Boxes"
+        title="暂无核心"
+        description="上传服务端核心后即可在这里管理"
+      />
+    </template>
   </MTable>
 </template>
