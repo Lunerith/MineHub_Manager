@@ -1,9 +1,11 @@
 <script setup lang="ts">
 // 引入依赖
-import { PanelLeftClose, PanelLeftOpen } from 'lucide'
-import { MBreadcrumb, MButton, MDropdown, MTooltip } from '@minehub/ui'
-import type { MBreadcrumbItem, MDropdownItem } from '@minehub/ui'
 import type { IconNode } from 'lucide'
+import { StatusIndicator } from '@/components'
+import { PanelLeftClose, PanelLeftOpen } from 'lucide'
+import type { StatusIndicatorStatus } from '@/components'
+import type { MBreadcrumbItem, MDropdownItem } from '@minehub/ui'
+import { MBreadcrumb, MButton, MDropdown, MTooltip } from '@minehub/ui'
 
 // 定义头部操作项
 interface HomeHeaderAction {
@@ -13,9 +15,25 @@ interface HomeHeaderAction {
   disabled?: boolean
 }
 
-// 定义组件属性和事件
-defineProps<{ breadcrumbItems: MBreadcrumbItem[], userName: string, menuItems: MDropdownItem[], sidebarCollapsed: boolean, actions: HomeHeaderAction[] }>()
-const emit = defineEmits<{ select: [item: MDropdownItem], toggleSidebar: [], action: [key: string, event: MouseEvent] }>()
+// 定义组件属性
+defineProps<{
+  breadcrumbItems: MBreadcrumbItem[],
+  userName: string,
+  menuItems: MDropdownItem[],
+  sidebarCollapsed: boolean,
+  actions: HomeHeaderAction[],
+  webSocketStatus: {
+    label: string,
+    indicator: StatusIndicatorStatus
+  }
+}>()
+
+// 定义组件事件
+const emit = defineEmits<{
+  select: [item: MDropdownItem],
+  toggleSidebar: [],
+  action: [key: string, event: MouseEvent]
+}>()
 </script>
 
 <template>
@@ -32,6 +50,7 @@ const emit = defineEmits<{ select: [item: MDropdownItem], toggleSidebar: [], act
       <MBreadcrumb :items="breadcrumbItems" />
     </div>
     <div class="home-header__right">
+      <StatusIndicator class="home-header__status" :status="webSocketStatus.indicator" motion="breath">{{ webSocketStatus.label }}</StatusIndicator>
       <MTooltip
         v-for="action in actions"
         :key="action.key"
@@ -62,8 +81,7 @@ const emit = defineEmits<{ select: [item: MDropdownItem], toggleSidebar: [], act
   gap: var(--mh-semantic-spacing-default);
 }
 
-.home-header__left,
-.home-header__right {
+.home-header__left, .home-header__right {
   min-width: 0;
   display: flex;
   align-items: center;
@@ -77,5 +95,9 @@ const emit = defineEmits<{ select: [item: MDropdownItem], toggleSidebar: [], act
 .home-header__right {
   flex-shrink: 0;
   gap: var(--mh-semantic-spacing-compact);
+}
+
+.home-header__status {
+  margin-right: var(--mh-semantic-spacing-default);
 }
 </style>
