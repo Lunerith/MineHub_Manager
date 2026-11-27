@@ -3,16 +3,22 @@
 import { computed } from 'vue'
 import type { Core } from '@/types'
 import { MButton, MEmpty, MTable } from '@minehub/ui'
-import { coreColumns, type CoreTableRow } from '@/views/Cores/constants/coreColumns'
 import { getCoreTypeLabel } from '@/views/Cores/constants/coreTypes'
+import { coreContextMenu } from '@/views/Cores/constants/coreContextMenu'
+import { coreColumns, type CoreTableRow } from '@/views/Cores/constants/coreColumns'
 
-// 定义组件属性和事件
+// 定义组件属性
 const props = defineProps<{
   cores: Core[]
   isLoading: boolean
   errorMessage: string
 }>()
-const emit = defineEmits<{ retry: [] }>()
+
+// 定义组件事件
+const emit = defineEmits<{
+  retry: [],
+  menuSelect: [key: string, id: string]
+}>()
 
 // 转换核心类型编码为展示名称
 const tableCores = computed<CoreTableRow[]>(() => props.cores.map((core) => ({
@@ -34,5 +40,8 @@ const tableCores = computed<CoreTableRow[]>(() => props.cores.map((core) => ({
     :data="tableCores"
     :columns="coreColumns"
     :loading="props.isLoading"
-  />
+    :context-menu="coreContextMenu"
+    @context-menu-select="(item, row) => emit('menuSelect', item.key, row.id)"
+  >
+  </MTable>
 </template>

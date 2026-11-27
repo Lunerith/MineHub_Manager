@@ -2,12 +2,13 @@
 // 引入依赖
 import { h, onMounted, ref } from 'vue'
 import type { Core, CoreSave } from '@/types'
-import { createCore, getCores } from '@/api'
+import { createCore, deleteCore, getCores } from '@/api'
 import { PageLayout } from '@/layouts'
-import { useDrawer, useMessage } from '@minehub/ui'
+import { useConfirm, useDrawer, useMessage } from '@minehub/ui'
 import CoreContent from './components/CoreContent.vue'
 import CoreActions from './components/CoreActions.vue'
 import CoreUploadDrawer from './components/CoreUploadDrawer.vue'
+import CoreDetailsDrawer from './components/CoreDetailsDrawer.vue'
 import { coreActions } from '@/views/Cores/constants/coreActions'
 
 // 定义变量
@@ -19,6 +20,7 @@ const uploadProgress = ref<number | null>(null)
 const uploadError = ref('')
 const drawer = useDrawer()
 const message = useMessage()
+const confirm = useConfirm()
 let refreshAfterLoading = false
 
 // 获取核心列表
@@ -102,6 +104,30 @@ function handleAction(key: string) {
   }
 }
 
+// 处理指定核心的右键菜单操作
+function handleCoreMenu(key: string, id: string) {
+  const core = cores.value.find((item) => item.id === id)
+  if (!core) return
+  if (key === 'details') {
+    drawer.open({
+      width: '600px',
+      content: ({ close }) => h(CoreDetailsDrawer, { id, onClose: close })
+    })
+  } else if (key === 'delete') {
+    confirm.open({
+      title: '删除核心',
+      content: `确定删除核心「${core.name}」及其核心库文件吗？已创建的实例保留独立的核心文件。`,
+      confirmText: '删除',
+      danger: true,
+      onConfirm: async () => {
+        await deleteCore(id)
+        message.success('核心删除成功')
+        void loadCores()
+      }
+    })
+  }
+}
+
 // 页面挂载时加载核心列表
 onMounted(loadCores)
 </script>
@@ -112,6 +138,12 @@ onMounted(loadCores)
       <CoreActions :actions="coreActions" @select="handleAction" />
     </template>
 
-    <CoreContent :cores="cores" :is-loading="isLoading" :error-message="errorMessage" @retry="loadCores" />
+    <CoreContent
+      :cores="cores"
+      @retry="loadCores"
+      :is-loading="isLoading"
+      :error-message="errorMessage"
+      @menu-select="handleCoreMenu"
+    />
   </PageLayout>
 </template>
