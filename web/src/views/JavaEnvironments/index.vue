@@ -115,13 +115,17 @@ function handleEnvironmentMenu(key: string, id: string) {
     case 'delete':
       confirm.open({
         title: '删除 Java 版本',
-        content: `确定删除 Java 版本「${environment.javaVersion}」的环境记录吗？已被实例引用的环境无法删除。`,
+        content: `确定删除 Java 版本「${environment.javaVersion}」的环境记录吗？`,
         confirmText: '删除',
         danger: true,
         onConfirm: async () => {
-          await deleteJavaEnvironment(id)
-          message.success('Java 环境删除成功')
-          void loadJavaEnvironments()
+          try {
+            await deleteJavaEnvironment(id)
+            message.success('Java 环境删除成功')
+            void loadJavaEnvironments()
+          } catch (error: unknown) {
+            message.error(error instanceof Error ? error.message : '删除 Java 环境失败')
+          }
         }
       })
       break
