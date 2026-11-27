@@ -1,17 +1,22 @@
 <script setup lang="ts">
 // 引入依赖
-import { computed, reactive, ref } from 'vue'
-import type { JavaEnvironmentSave } from '@/types'
 import { Settings2 } from 'lucide'
+import { computed, reactive, ref } from 'vue'
 import type { MFormInstance, MFormRules } from '@minehub/ui'
+import type { JavaEnvironment, JavaEnvironmentSave } from '@/types'
 import { MButton, MCard, MForm, MFormItem, MInput } from '@minehub/ui'
 
-// 定义组件属性和事件
+// 定义组件名称
 defineOptions({ name: 'JavaEnvironmentConfigDrawer' })
+
+// 定义组件属性
 const props = defineProps<{
+  environment?: JavaEnvironment
   submitting: boolean
   submitError: string
 }>()
+
+// 定义组件事件
 const emit = defineEmits<{
   close: []
   submit: [data: JavaEnvironmentSave]
@@ -19,8 +24,8 @@ const emit = defineEmits<{
 
 // 定义表单
 const form = reactive<JavaEnvironmentSave>({
-  javaVersion: '',
-  executablePath: ''
+  javaVersion: props.environment?.javaVersion ?? '',
+  executablePath: props.environment?.executablePath ?? ''
 })
 
 // 定义表单校验
@@ -56,10 +61,10 @@ async function submit() {
 </script>
 
 <template>
-  <MCard title="配置环境" :icon="Settings2" class="java-environment-config-drawer">
+  <MCard :title="props.environment ? '编辑版本' : '配置环境'" :icon="Settings2" class="java-environment-config-drawer">
     <MForm ref="formRef" class="java-environment-config-drawer__form" :model="form" :rules="rules" :disabled="props.submitting">
       <div class="java-environment-config-drawer__content">
-        <p class="java-environment-config-drawer__hint">添加服务端可调用的 Java 运行时，供创建实例时选择。</p>
+        <p class="java-environment-config-drawer__hint">{{ props.environment ? '修改服务端 Java 运行时信息，已引用此环境的实例也会受到影响。' : '添加服务端可调用的 Java 运行时，供创建实例时选择。' }}</p>
         <p v-if="props.submitError" class="java-environment-config-drawer__error" role="alert">{{ props.submitError }}</p>
 
         <section class="java-environment-config-drawer__section">
@@ -114,8 +119,8 @@ async function submit() {
   &__content {
     flex: 1;
     min-height: 0;
-    overflow-y: auto;
     display: flex;
+    overflow-y: auto;
     flex-direction: column;
     gap: var(--mh-semantic-spacing-default);
   }
@@ -125,16 +130,14 @@ async function submit() {
     gap: var(--mh-semantic-spacing-default);
   }
 
-  &__hint,
-  &__error,
-  &__path-hint {
+  &__hint, &__error, &__path-hint {
     margin: 0;
     font-size: var(--mh-components-form-font-size-caption);
   }
 
   &__hint { color: var(--mh-semantic-color-text-secondary); }
-  &__path-hint { margin: 0; color: var(--mh-semantic-color-text-secondary); }
   &__error { color: var(--mh-components-form-color-feedback-error-text); }
+  &__path-hint { margin: 0; color: var(--mh-semantic-color-text-secondary); }
 
   &__footer {
     width: 100%;

@@ -2,23 +2,26 @@
 // 引入依赖
 import { PageLayout } from '@/layouts'
 import { h, onMounted, ref } from 'vue'
-import { useDrawer, useMessage } from '@minehub/ui'
-import { createJavaEnvironment, getJavaEnvironments } from '@/api'
+import { useConfirm, useDrawer, useMessage } from '@minehub/ui'
 import type { JavaEnvironment, JavaEnvironmentSave } from '@/types'
 import { javaEnvironmentActions } from './constants/javaEnvironmentActions'
 import JavaEnvironmentContent from './components/JavaEnvironmentContent.vue'
 import JavaEnvironmentActions from './components/JavaEnvironmentActions.vue'
 import JavaEnvironmentConfigDrawer from './components/JavaEnvironmentConfigDrawer.vue'
+import JavaEnvironmentDetailsDrawer from './components/JavaEnvironmentDetailsDrawer.vue'
+import { createJavaEnvironment, deleteJavaEnvironment, getJavaEnvironments, updateJavaEnvironment } from '@/api'
+
+let refreshAfterLoading = false
 
 // 定义变量
 const drawer = useDrawer()
+const submitError = ref('')
+const confirm = useConfirm()
 const message = useMessage()
 const isLoading = ref(false)
 const errorMessage = ref('')
-const javaEnvironments = ref<JavaEnvironment[]>([])
 const isSubmitting = ref(false)
-const submitError = ref('')
-let refreshAfterLoading = false
+const javaEnvironments = ref<JavaEnvironment[]>([])
 
 // 获取 Java 环境列表
 async function loadJavaEnvironments() {
@@ -47,14 +50,15 @@ async function loadJavaEnvironments() {
   }
 }
 
-// 创建 Java 环境并在成功后刷新列表
-async function submitJavaEnvironment(data: JavaEnvironmentSave, success: () => void) {
+// 保存 Java 环境并在成功后刷新列表
+async function submitJavaEnvironment(data: JavaEnvironmentSave, success: () => void, id?: string) {
   if (isSubmitting.value) return
   isSubmitting.value = true
   submitError.value = ''
 
   try {
-    await createJavaEnvironment(data)
+    if (id) await updateJavaEnvironment(id, data)
+    else await createJavaEnvironment(data)
     success()
   } catch (error: unknown) {
     submitError.value = error instanceof Error ? error.message : '保存 Java 环境失败'
@@ -64,19 +68,20 @@ async function submitJavaEnvironment(data: JavaEnvironmentSave, success: () => v
 }
 
 // 打开 Java 环境配置抽屉
-function openConfigDrawer() {
+function openConfigDrawer(environment?: JavaEnvironment) {
   submitError.value = ''
   drawer.open({
     width: '600px',
     onSuccess: () => {
-      message.success('Java 环境保存成功')
+      message.success(environment ? 'Java 环境更新成功' : 'Java 环境保存成功')
       void loadJavaEnvironments()
     },
     content: ({ close, success }) => h(JavaEnvironmentConfigDrawer, {
+      environment,
       submitting: isSubmitting.value,
       submitError: submitError.value,
       onClose: close,
-      onSubmit: (data) => { void submitJavaEnvironment(data, success) }
+      onSubmit: (data) => { void submitJavaEnvironment(data, success, environment?.id) }
     })
   })
 }
@@ -89,6 +94,36 @@ function handleAction(key: string) {
       break
     case 'configure':
       openConfigDrawer()
+      break
+  }
+}
+
+// 处理指定 Java 环境的右键菜单操作
+function handleEnvironmentMenu(key: string, id: string) {
+  const environment = javaEnvironments.value.find((item) => item.id === id)
+  if (!environment) return
+  switch (key) {
+    case 'details':
+      drawer.open({
+        width: '600px',
+        content: ({ close }) => h(JavaEnvironmentDetailsDrawer, { id, onClose: close })
+      })
+      break
+    case 'edit':
+      openConfigDrawer(environment)
+      break
+    case 'delete':
+      confirm.open({
+        title: '删除 Java 版本',
+        content: `确定删除 Java 版本「${environment.javaVersion}」的环境记录吗？已被实例引用的环境无法删除。`,
+        confirmText: '删除',
+        danger: true,
+        onConfirm: async () => {
+          await deleteJavaEnvironment(id)
+          message.success('Java 环境删除成功')
+          void loadJavaEnvironments()
+        }
+      })
       break
   }
 }
@@ -110,6 +145,7 @@ onMounted(loadJavaEnvironments)
       :is-loading="isLoading"
       :error-message="errorMessage"
       @retry="loadJavaEnvironments"
+      @menu-select="handleEnvironmentMenu"
       :java-environments="javaEnvironments"
     />
   </PageLayout>

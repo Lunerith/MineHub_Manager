@@ -3,14 +3,20 @@
 import type { JavaEnvironment } from '@/types'
 import { MButton, MEmpty, MTable } from '@minehub/ui'
 import { javaEnvironmentColumns } from '@/views/JavaEnvironments/constants/javaEnvironmentColumns'
+import { javaEnvironmentContextMenu } from '@/views/JavaEnvironments/constants/javaEnvironmentContextMenu'
 
-// 定义组件属性和事件
+// 定义组件事件
 const props = defineProps<{
   javaEnvironments: JavaEnvironment[]
   isLoading: boolean
   errorMessage: string
 }>()
-const emit = defineEmits<{ retry: [] }>()
+
+// 定义组件事件
+const emit = defineEmits<{
+  retry: [],
+  menuSelect: [key: string, id: string]
+}>()
 </script>
 
 <template>
@@ -23,8 +29,10 @@ const emit = defineEmits<{ retry: [] }>()
   <MTable
     v-else
     row-key="id"
+    :loading="props.isLoading"
     :data="props.javaEnvironments"
     :columns="javaEnvironmentColumns"
-    :loading="props.isLoading"
+    :context-menu="javaEnvironmentContextMenu"
+    @context-menu-select="(item, row) => emit('menuSelect', item.key, row.id)"
   />
 </template>
