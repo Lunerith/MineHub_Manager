@@ -4,17 +4,17 @@ import { computed } from 'vue'
 import { StatusIndicator } from '@/components'
 import type { InstanceListItem } from '@/types'
 import type { InstanceControlKey } from '../index.ts'
-import { instanceCardContextMenuItems, instanceCardControls } from '../constants/instanceCardActions'
 import { instanceRunStatuses } from '../constants/instanceStatus'
-import { MButton, MCard, MDropdown, MIcon, MTag, MTooltip } from '@minehub/ui'
 import { Boxes, Cpu, MemoryStick, Network, Server, Tag } from 'lucide'
+import { MButton, MCard, MDropdown, MIcon, MTag, MTooltip } from '@minehub/ui'
+import { instanceCardContextMenuItems, instanceCardControls } from '../constants/instanceCardActions'
 
 // 定义卡片属性
 const props = defineProps<{ instance: InstanceListItem, onControl: (key: InstanceControlKey) => void }>()
 const runStatus = computed(() => instanceRunStatuses.find(({ value }) => value === props.instance.runStatus) ?? { label: '未知状态', indicator: 'gray' as const })
 
 // 定义实例页面入口事件
-const emit = defineEmits<{ openConsole: [], openFiles: [] }>()
+const emit = defineEmits<{ openConsole: [], openFiles: [], menuSelect: [key: string] }>()
 
 // 根据实例配置生成展示信息
 const details = computed(() => [
@@ -29,11 +29,10 @@ function formatMemory(memoryMb: number) {
   if (memoryMb < 1024) return `${memoryMb} MB`
   return `${Number((memoryMb / 1024).toFixed(3))} GB`
 }
-
 </script>
 
 <template>
-  <MDropdown trigger-mode="contextmenu" :items="instanceCardContextMenuItems">
+  <MDropdown trigger-mode="contextmenu" :items="instanceCardContextMenuItems" @select="emit('menuSelect', $event.key)">
     <MCard class="instance-card">
       <div class="instance-card__header">
         <div class="instance-card__identity">
@@ -222,8 +221,8 @@ function formatMemory(memoryMb: number) {
     min-width: 0;
     flex-wrap: wrap;
     justify-content: flex-end;
-    color: var(--mh-semantic-color-text-primary);
     font-variant-numeric: tabular-nums;
+    color: var(--mh-semantic-color-text-primary);
   }
 
   &__memory-separator { color: var(--mh-semantic-color-text-secondary); }

@@ -11,7 +11,7 @@ export const instanceCardControls = [
 
 // 定义实例卡片右键菜单项
 export const instanceCardContextMenuItems: MDropdownItem[] = [
-  { key: 'edit', label: '编辑', icon: Pencil },
-  { key: 'delete', label: '删除', icon: Trash2, danger: true },
-  { key: 'details', label: '详情', icon: Info }
+  { key: 'edit', label: '编辑配置', icon: Pencil },
+  { key: 'details', label: '查看详情', icon: Info },
+  { key: 'delete', label: '删除实例', icon: Trash2, danger: true },
 ]

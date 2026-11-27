@@ -20,6 +20,7 @@ const emit = defineEmits<{
   refresh: []
   openPage: [instanceId: string, name: 'instanceConsole' | 'instanceFiles']
   control: [title: string, key: InstanceControlKey]
+  menuSelect: [instance: InstanceListItem, key: string]
 }>()
 </script>
 
@@ -36,6 +37,7 @@ const emit = defineEmits<{
         <InstanceCard
           :instance="instance"
           :on-control="(key) => emit('control', instance.name, key)"
+          @menu-select="emit('menuSelect', instance, $event)"
           @open-files="emit('openPage', instance.id, 'instanceFiles')"
           @open-console="emit('openPage', instance.id, 'instanceConsole')"
         />

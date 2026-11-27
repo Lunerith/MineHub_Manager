@@ -4,25 +4,29 @@ import { useRouter } from 'vue-router'
 import { PageLayout } from '@/layouts'
 import { computed, h, onMounted, ref } from 'vue'
 import type { InstanceLayoutMode } from '@/types'
-import { useMessage, useDrawer } from '@minehub/ui'
 import type { InstanceControlKey } from './index.ts'
 import { instanceActions } from './constants/instanceActions'
 import type { MSelectOption, MSelectValue } from '@minehub/ui'
 import InstanceActions from './components/InstanceActions.vue'
 import InstanceContent from './components/InstanceContent.vue'
 import InstanceToolbar from './components/InstanceToolbar.vue'
+import { useMessage, useDrawer, useConfirm } from '@minehub/ui'
 import { instanceStatusOptions } from './constants/instanceStatus'
 import InstanceCreateForm from './components/InstanceCreateForm.vue'
-import { createInstance, getCores, getInstances, getJavaEnvironments } from '@/api'
+import InstanceEditDrawer from './components/InstanceEditDrawer.vue'
+import InstanceDetailsDrawer from './components/InstanceDetailsDrawer.vue'
 import type { Core, InstanceCreate, InstanceListItem, JavaEnvironment } from '@/types'
+import { createInstance, deleteInstance, getCores, getInstances, getJavaEnvironments } from '@/api'
 import { coreTypeOptions, instanceLayoutOptions, instanceTypeOptions } from './constants/instanceOptions'
 
-// 定义变量
 let refreshAfterLoading = false
+
+// 定义变量
+const keyword = ref('')
 const router = useRouter()
 const drawer = useDrawer()
 const message = useMessage()
-const keyword = ref('')
+const confirm = useConfirm()
 const status = ref<MSelectValue>('all')
 const coreType = ref<MSelectValue>('all')
 const instanceType = ref<MSelectValue>('all')
@@ -126,7 +130,11 @@ function openCreateDrawer() {
   void loadCreateOptions()
   drawer.open({
     width: '600px',
-    onSuccess: () => { message.success('实例创建成功'); if (isLoading.value) refreshAfterLoading = true; else void loadInstances() },
+    onSuccess: () => {
+      message.success('实例创建成功');
+      if (isLoading.value) refreshAfterLoading = true;
+      else void loadInstances()
+    },
     content: ({ close, success }) => h(InstanceCreateForm, {
       coreOptions: coreOptions.value,
       javaOptions: javaOptions.value,
@@ -141,15 +149,75 @@ function openCreateDrawer() {
   })
 }
 
-// 分发页面操作
-function handleAction(key: string) {
-  if (key === 'refresh') void loadInstances()
-  if (key === 'create') openCreateDrawer()
-}
-
 // 打开指定实例的页面
 function openInstancePage(instanceId: string, name: 'instanceConsole' | 'instanceFiles') {
   void router.push({ name, params: { instanceId } })
+}
+
+// 打开指定实例的详情抽屉
+function openDetailsDrawer(instance: InstanceListItem) {
+  drawer.open({
+    width: '600px',
+    content: ({ close }) => h(InstanceDetailsDrawer, {
+      instance,
+      onClose: close
+    })
+  })
+}
+
+// 打开指定实例的配置抽屉
+function openEditDrawer(instance: InstanceListItem) {
+  drawer.open({
+    width: '600px',
+    onSuccess: () => {
+      message.success('实例配置保存成功')
+      if (isLoading.value) refreshAfterLoading = true
+      else void loadInstances()
+    },
+    content: ({ close, success }) => h(InstanceEditDrawer, {
+      instance,
+      onClose: close,
+      onSuccess: success
+    })
+  })
+}
+
+// 分发页面操作
+function handleAction(key: string) {
+  switch (key) {
+    case 'refresh':
+      void loadInstances()
+      break
+    case 'create':
+      openCreateDrawer()
+      break
+  }
+}
+
+// 分发指定实例的右键菜单操作
+function handleCardMenu(instance: InstanceListItem, key: string) {
+  switch (key) {
+    case 'delete':
+      confirm.open({
+        title: '删除实例',
+        content: `确定删除实例「${instance.name}」的配置吗？此操作不会停止服务或删除服务器目录。`,
+        confirmText: '删除',
+        danger: true,
+        onConfirm: async () => {
+          await deleteInstance(instance.id)
+          message.success('实例配置删除成功')
+          if (isLoading.value) refreshAfterLoading = true
+          else void loadInstances()
+        }
+      })
+      break
+    case 'details':
+      openDetailsDrawer(instance)
+      break
+    case 'edit':
+      openEditDrawer(instance)
+      break
+  }
 }
 
 // 分发指定实例的操作提示
@@ -179,27 +247,28 @@ onMounted(loadInstances)
 
     <template #toolbar>
       <InstanceToolbar
+        v-model:status="status"
         v-model:layout="layout"
         v-model:keyword="keyword"
         v-model:core-type="coreType"
         v-model:instance-type="instanceType"
-        v-model:status="status"
-        :status-options="instanceStatusOptions"
-        :instance-type-options="instanceTypeOptions"
         :core-type-options="coreTypeOptions"
         :layout-options="instanceLayoutOptions"
+        :status-options="instanceStatusOptions"
+        :instance-type-options="instanceTypeOptions"
       />
     </template>
 
     <InstanceContent
-      :instances="instances"
-      :filtered-instances="filteredInstances"
-      :is-loading="isLoading"
-      :error-message="errorMessage"
       :layout="layout"
+      :instances="instances"
+      :is-loading="isLoading"
       @refresh="loadInstances"
-      @open-page="openInstancePage"
       @control="handleControl"
+      @open-page="openInstancePage"
+      @menu-select="handleCardMenu"
+      :error-message="errorMessage"
+      :filtered-instances="filteredInstances"
     />
   </PageLayout>
 </template>
