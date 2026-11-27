@@ -3,6 +3,7 @@
 import { computed } from 'vue'
 import { Boxes } from 'lucide'
 import type { Core } from '@/types'
+import { formatTime } from '@/utils'
 import { MButton, MEmpty, MTable } from '@minehub/ui'
 import { getCoreTypeLabel } from '@/views/Cores/constants/coreTypes'
 import { coreContextMenu } from '@/views/Cores/constants/coreContextMenu'
@@ -21,10 +22,10 @@ const emit = defineEmits<{
   menuSelect: [key: string, id: string]
 }>()
 
-// 转换核心类型编码为展示名称
-const tableCores = computed<CoreTableRow[]>(() => props.cores.map((core) => ({
-  ...core,
-  coreType: getCoreTypeLabel(core.coreType)
+// 转换核心列表展示字段
+const tableCores = computed<CoreTableRow[]>(() => props.cores.map((core) => Object.assign({}, core, {
+  coreType: getCoreTypeLabel(core.coreType),
+  updateTime: formatTime(core.updateTime)
 })))
 </script>
 

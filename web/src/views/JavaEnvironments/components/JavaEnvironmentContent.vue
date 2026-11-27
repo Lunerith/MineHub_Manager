@@ -1,6 +1,8 @@
 <script setup lang="ts">
 // 引入依赖
+import { computed } from 'vue'
 import { Coffee } from 'lucide'
+import { formatTime } from '@/utils'
 import type { JavaEnvironment } from '@/types'
 import { MButton, MEmpty, MTable } from '@minehub/ui'
 import { javaEnvironmentColumns } from '@/views/JavaEnvironments/constants/javaEnvironmentColumns'
@@ -18,6 +20,11 @@ const emit = defineEmits<{
   retry: [],
   menuSelect: [key: string, id: string]
 }>()
+
+// 转换 Java 环境列表展示时间
+const tableEnvironments = computed(() => props.javaEnvironments.map((environment) => Object.assign({}, environment, {
+  updateTime: formatTime(environment.updateTime)
+})))
 </script>
 
 <template>
@@ -30,8 +37,8 @@ const emit = defineEmits<{
   <MTable
     v-else
     row-key="id"
+    :data="tableEnvironments"
     :loading="props.isLoading"
-    :data="props.javaEnvironments"
     :columns="javaEnvironmentColumns"
     :context-menu="javaEnvironmentContextMenu"
     @context-menu-select="(item, row) => emit('menuSelect', item.key, row.id)"

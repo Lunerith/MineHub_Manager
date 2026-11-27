@@ -3,6 +3,7 @@
 import { Info } from 'lucide'
 import { getCore } from '@/api'
 import type { Core } from '@/types'
+import { formatTime } from '@/utils'
 import { computed, onMounted, ref } from 'vue'
 import { getCoreTypeLabel } from '../constants/coreTypes'
 import { MButton, MCard, MEmpty, MSpin } from '@minehub/ui'
@@ -15,12 +16,6 @@ const props = defineProps<{ id: string }>()
 const loadError = ref('')
 const loading = ref(false)
 const detail = ref<Core | null>(null)
-
-// 格式化时间
-function formatTime(value: string) {
-  const date = new Date(value)
-  return value && !Number.isNaN(date.getTime()) ? date.toLocaleString('zh-CN', { hour12: false }) : '暂无'
-}
 
 // 整理核心详情字段
 const fields = computed(() => {

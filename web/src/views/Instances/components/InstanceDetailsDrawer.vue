@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // 引入依赖
 import { getInstance } from '@/api'
+import { formatTime } from '@/utils'
 import { computed, onMounted, ref } from 'vue'
 import type { InstanceDetail, InstanceListItem } from '@/types'
 import { Folder, Info, Server, Settings2, Terminal } from 'lucide'
@@ -14,13 +15,6 @@ const emit = defineEmits<{ close: [] }>()
 const loadError = ref('')
 const loading = ref(false)
 const detail = ref<InstanceDetail | null>(null)
-
-// 格式化配置时间和开关状态
-function formatTime(value: string) {
-  if (!value) return '暂无'
-  const date = new Date(value)
-  return Number.isNaN(date.getTime()) ? '暂无' : date.toLocaleString('zh-CN', { hour12: false })
-}
 
 // 格式化开关组件值映射
 function formatSwitch(value: number) {

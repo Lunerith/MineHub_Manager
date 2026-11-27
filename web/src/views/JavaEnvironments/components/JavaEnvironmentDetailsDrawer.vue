@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // 引入依赖
 import { Info } from 'lucide'
+import { formatTime } from '@/utils'
 import { getJavaEnvironment } from '@/api'
 import type { JavaEnvironment } from '@/types'
 import { computed, onMounted, ref } from 'vue'
@@ -14,12 +15,6 @@ const props = defineProps<{ id: string }>()
 const loadError = ref('')
 const loading = ref(false)
 const detail = ref<JavaEnvironment | null>(null)
-
-// 格式化时间
-function formatTime(value: string) {
-  const date = new Date(value)
-  return value && !Number.isNaN(date.getTime()) ? date.toLocaleString('zh-CN', { hour12: false }) : '暂无'
-}
 
 // 整理 Java 环境详情字段
 const fields = computed(() => {
