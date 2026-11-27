@@ -1,5 +1,6 @@
 <script setup lang="ts">
 // 引入依赖
+import { Coffee } from 'lucide'
 import type { JavaEnvironment } from '@/types'
 import { MButton, MEmpty, MTable } from '@minehub/ui'
 import { javaEnvironmentColumns } from '@/views/JavaEnvironments/constants/javaEnvironmentColumns'
@@ -34,5 +35,14 @@ const emit = defineEmits<{
     :columns="javaEnvironmentColumns"
     :context-menu="javaEnvironmentContextMenu"
     @context-menu-select="(item, row) => emit('menuSelect', item.key, row.id)"
-  />
+  >
+    <template #empty>
+      <MEmpty
+        size="small"
+        :icon="Coffee"
+        title="暂无 Java 环境"
+        description="配置 Java 环境后即可在这里管理"
+      />
+    </template>
+  </MTable>
 </template>
