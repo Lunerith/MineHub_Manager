@@ -206,6 +206,25 @@ function openModal(event: MouseEvent) {
 
 内容调用 `success()` 时触发 `onSuccess` 并关闭当前实例; 调用 `close()` 或句柄的 `close()` 仅关闭。离场动画完成且内容卸载后触发一次 `onClose`。可同时打开多个模态框, 后打开的位于上层。内容继承最近的 Provider 上下文, 不继承调用组件与 Provider 之间的局部 provide, 需要的数据应通过 props 传入。
 
+## 确认框
+
+`useConfirm` 在 `MConfigProvider` 内使用, 基于模态框打开确认提示。`title`、`content` 和 `onConfirm` 为必填项; `confirmText`、`cancelText` 和 `danger` 可调整按钮文字和危险操作样式。
+
+```ts
+import { useConfirm } from '@minehub/ui'
+
+const confirm = useConfirm()
+confirm.open({
+  title: '删除项目',
+  content: '确定删除这个项目吗？',
+  confirmText: '删除',
+  danger: true,
+  onConfirm: async () => { await deleteItem() }
+})
+```
+
+确认操作支持同步函数和 Promise。执行期间按钮禁用; 成功后关闭, 失败时保留确认框并显示错误, 可重试或取消。`open` 返回模态框关闭句柄, 调用方主动关闭不会取消正在执行的操作。
+
 ## 下拉菜单
 
 `MDropdown` 使用默认插槽作为触发区域, 接收 `items`、`disabled` 和 `placement`, 并在选择菜单项时触发 `select`。使用时需要位于 `MConfigProvider` 内; 可通过 `v-model:open` 控制显示状态, 未传入时由组件内部管理。菜单项支持 `key`、`label`、`icon`、`disabled` 和 `danger`, 当前仅提供结构与交互逻辑。

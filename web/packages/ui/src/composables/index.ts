@@ -1,5 +1,6 @@
 // 统一导出函数
 export { useModal } from './modules/useModal'
+export { useConfirm } from './modules/useConfirm'
 export { useDrawer } from './modules/useDrawer'
 export { useMessage } from './modules/useMessage'
 export { useMotionSlider } from './modules/useMotionSlider'
