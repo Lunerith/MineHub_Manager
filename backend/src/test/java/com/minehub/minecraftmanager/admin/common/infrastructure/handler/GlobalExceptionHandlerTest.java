@@ -52,12 +52,12 @@ class GlobalExceptionHandlerTest {
         assertResponse(mvc.perform(get("/api/instances/3")).andReturn(), 404, "单例服配置不存在");
     }
 
-    /** 请求体未知字段保留具体校验提示 */
+    /** 请求体格式错误返回参数错误 */
     @Test
-    void preservesWrappedValidationMessage() throws Exception {
+    void handlesMalformedRequestBody() throws Exception {
         MvcResult result = mvc.perform(post("/api/instances").contentType(MediaType.APPLICATION_JSON)
-                .content("{\"unknown\":true}")).andReturn();
-        assertResponse(result, 400, "不支持的实例配置字段: unknown");
+                .content("{")).andReturn();
+        assertResponse(result, 400, ResultCode.BAD_REQUEST.getMessage());
     }
 
     /**

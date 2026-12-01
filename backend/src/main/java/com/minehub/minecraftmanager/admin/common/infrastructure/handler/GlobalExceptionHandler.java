@@ -77,18 +77,9 @@ public class GlobalExceptionHandler {
         return failure(ResultCode.BAD_REQUEST, exception.getMessage());
     }
 
-    /**
-     * 处理请求体解析异常
-     *
-     * @param exception 请求体解析异常
-     */
+    /** 处理请求体解析异常 */
     @ExceptionHandler(HttpMessageNotReadableException.class)
-    public ResponseEntity<Result<Void>> handleHttpMessageNotReadable(HttpMessageNotReadableException exception) {
-        Throwable cause = exception.getCause();
-        while (cause != null) {
-            if (cause instanceof BusinessException businessException) return handleBusinessException(businessException);
-            cause = cause.getCause();
-        }
+    public ResponseEntity<Result<Void>> handleHttpMessageNotReadable() {
         return failure(ResultCode.BAD_REQUEST, ResultCode.BAD_REQUEST.getMessage());
     }
 
