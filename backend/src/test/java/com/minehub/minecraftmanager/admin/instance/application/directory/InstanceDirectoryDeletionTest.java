@@ -45,7 +45,7 @@ class InstanceDirectoryDeletionTest {
         Files.createDirectories(root.resolve("instances/456"));
         Files.writeString(root.resolve("instances/456/keep.txt"), "keep");
         repository = mock(InstanceConfigRepository.class);
-        service = new InstanceConfigService(null, null, null, null, repository, new MinehubProperties(root));
+        service = new InstanceConfigService(null, new MinehubProperties(root), null, null, null, repository);
     }
 
     /** 删除完整目录且不影响其他实例 */

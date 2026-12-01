@@ -1,7 +1,6 @@
 package com.minehub.minecraftmanager.admin.instance.application.service;
 
 import com.minehub.minecraftmanager.admin.instance.application.assembler.InstanceConfigAssembler;
-import com.minehub.minecraftmanager.admin.instance.application.directory.InstanceCoreFileManager;
 import com.minehub.minecraftmanager.admin.common.infrastructure.config.MineHubConfig;
 import com.minehub.minecraftmanager.admin.common.infrastructure.properties.MinehubProperties;
 import com.minehub.minecraftmanager.admin.core.application.service.CoreService;
@@ -51,7 +50,7 @@ public class InstanceConfigService {
     private final CoreService coreService;
     private final MinehubProperties properties;
     private final JavaEnvironmentService javaEnvironmentService;
-    private final InstanceCoreFileManager instanceCoreFileManager;
+    private final InstanceCoreService instanceCoreService;
     private final InstanceConfigAssembler instanceConfigAssembler;
     private final InstanceConfigRepository instanceConfigRepository;
 
@@ -101,7 +100,7 @@ public class InstanceConfigService {
         instanceConfig = instanceConfigRepository
             .findStandaloneById(instanceConfig.getId())
             .orElseThrow(() -> new BusinessException(ResultCode.NOT_FOUND, "单例服配置不存在"));
-        instanceCoreFileManager.copyToNewInstance(Path.of(instanceConfig.getWorkingDirectory()), core);
+        instanceCoreService.copyToNewInstance(Path.of(instanceConfig.getWorkingDirectory()), core);
         return InstanceConfigInterfaceAssembler.toDetailVO(
             instanceConfig,
             javaEnvironment.javaVersion(),

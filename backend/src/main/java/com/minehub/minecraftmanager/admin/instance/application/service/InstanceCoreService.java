@@ -1,4 +1,4 @@
-package com.minehub.minecraftmanager.admin.instance.application.directory;
+package com.minehub.minecraftmanager.admin.instance.application.service;
 
 import com.minehub.minecraftmanager.admin.common.infrastructure.results.ResultCode;
 import com.minehub.minecraftmanager.admin.common.domain.exception.BusinessException;
@@ -6,7 +6,7 @@ import com.minehub.minecraftmanager.admin.core.domain.model.CoreInfo;
 import lombok.extern.slf4j.Slf4j;
 import com.minehub.minecraftmanager.admin.common.infrastructure.properties.MinehubProperties;
 import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
@@ -28,9 +28,9 @@ import java.util.concurrent.atomic.AtomicBoolean;
  */
 
 @Slf4j
-@Component
+@Service
 @RequiredArgsConstructor
-public class InstanceCoreFileManager {
+public class InstanceCoreService {
 
     private final MinehubProperties properties;
 

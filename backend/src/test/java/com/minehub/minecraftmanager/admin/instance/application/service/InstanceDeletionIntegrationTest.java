@@ -57,7 +57,7 @@ class InstanceDeletionIntegrationTest {
         assertTrue(repository.update(instance));
         Path directory = Files.createDirectories(root.resolve("instances").resolve(instance.getId().toString()));
         Files.writeString(directory.resolve("world.dat"), "world");
-        var service = new InstanceConfigService(null, null, null, null, repository, new MinehubProperties(root));
+        var service = new InstanceConfigService(null, new MinehubProperties(root), null, null, null, repository);
 
         service.delete(instance.getId());
 
@@ -71,7 +71,7 @@ class InstanceDeletionIntegrationTest {
     void preservesDirectoryWhenRecordIsMissing() throws IOException {
         Path directory = Files.createDirectories(root.resolve("instances/999"));
         Files.writeString(directory.resolve("world.dat"), "world");
-        var service = new InstanceConfigService(null, null, null, null, repository, new MinehubProperties(root));
+        var service = new InstanceConfigService(null, new MinehubProperties(root), null, null, null, repository);
 
         BusinessException error = assertThrows(BusinessException.class, () -> service.delete(999L));
 
