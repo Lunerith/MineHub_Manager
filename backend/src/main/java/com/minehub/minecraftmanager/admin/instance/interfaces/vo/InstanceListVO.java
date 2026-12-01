@@ -24,5 +24,18 @@ import lombok.Builder;
  */
 
 @Builder
-public record InstanceListVO(String id, String coreId, String javaEnvironmentId, String javaVersion, String name,
-        int type, String gameVersion, int coreType, int minMemoryMb, int maxMemoryMb, int port, int maxPlayers, int runStatus) {}
+public record InstanceListVO(
+    String id,
+    String coreId,
+    String javaEnvironmentId,
+    String javaVersion,
+    String name,
+    int type,
+    String gameVersion,
+    int coreType,
+    int minMemoryMb,
+    int maxMemoryMb,
+    int port,
+    int maxPlayers,
+    int runStatus
+) {}

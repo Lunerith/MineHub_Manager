@@ -34,7 +34,25 @@ import java.util.List;
  */
 
 @Builder
-public record InstanceDetailVO(String id, String coreId, String javaEnvironmentId, String javaVersion, String name,
-        int type, String gameVersion, int coreType, String coreName, String workingDirectory, int minMemoryMb,
-        int maxMemoryMb, List<String> jvmArguments, int port, int maxPlayers, int enableWhitelist, int onlineMode,
-        int runStatus, Instant createTime, Instant updateTime) {}
+public record InstanceDetailVO(
+    String id,
+    String coreId,
+    String javaEnvironmentId,
+    String javaVersion,
+    String name,
+    int type,
+    String gameVersion,
+    int coreType,
+    String coreName,
+    String workingDirectory,
+    int minMemoryMb,
+    int maxMemoryMb,
+    List<String> jvmArguments,
+    int port,
+    int maxPlayers,
+    int enableWhitelist,
+    int onlineMode,
+    int runStatus,
+    Instant createTime,
+    Instant updateTime
+) {}
