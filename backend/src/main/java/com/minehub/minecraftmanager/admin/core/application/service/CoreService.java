@@ -1,8 +1,8 @@
 package com.minehub.minecraftmanager.admin.core.application.service;
 
 import com.minehub.minecraftmanager.admin.common.domain.enums.FileType;
-import com.minehub.minecraftmanager.admin.common.Infrastructure.results.ResultCode;
-import com.minehub.minecraftmanager.admin.common.domain.enums.AppDir;
+import com.minehub.minecraftmanager.admin.common.infrastructure.results.ResultCode;
+import com.minehub.minecraftmanager.admin.common.infrastructure.config.MineHubConfig;
 import com.minehub.minecraftmanager.admin.common.application.storage.FileStorageService;
 import com.minehub.minecraftmanager.admin.common.domain.exception.BusinessException;
 import com.minehub.minecraftmanager.admin.core.application.input.CoreInput;
@@ -67,7 +67,7 @@ public class CoreService {
         if (file.isEmpty()) throw new BusinessException(ResultCode.BAD_REQUEST, "核心文件不能为空");
 
         Path path;
-        try { path = fileStorageService.save(file, Path.of(AppDir.CORE.getDirectoryName()), Set.of(FileType.JAR)); }
+        try { path = fileStorageService.save(file, Path.of(MineHubConfig.CORE_DIRECTORY), Set.of(FileType.JAR)); }
         catch (IllegalArgumentException exception) { throw new BusinessException(ResultCode.BAD_REQUEST, exception.getMessage()); }
         catch (IOException exception) { throw new IllegalStateException("保存核心文件失败", exception); }
 

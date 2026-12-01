@@ -1,4 +1,4 @@
-package com.minehub.minecraftmanager.admin.common.Infrastructure.properties;
+package com.minehub.minecraftmanager.admin.common.infrastructure.properties;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 

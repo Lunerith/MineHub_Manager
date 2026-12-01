@@ -1,6 +1,6 @@
 package com.minehub.minecraftmanager.admin.instance.application.directory;
 
-import com.minehub.minecraftmanager.admin.common.Infrastructure.properties.MinehubProperties;
+import com.minehub.minecraftmanager.admin.common.infrastructure.properties.MinehubProperties;
 import com.minehub.minecraftmanager.admin.common.application.directory.ApplicationDataDirectory;
 import com.minehub.minecraftmanager.admin.common.domain.exception.BusinessException;
 import org.junit.jupiter.api.AfterEach;

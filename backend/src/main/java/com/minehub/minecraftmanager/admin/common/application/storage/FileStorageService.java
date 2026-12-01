@@ -2,7 +2,7 @@ package com.minehub.minecraftmanager.admin.common.application.storage;
 
 import com.minehub.minecraftmanager.admin.common.application.directory.ApplicationDataDirectory;
 import com.minehub.minecraftmanager.admin.common.domain.enums.FileType;
-import com.minehub.minecraftmanager.admin.common.Infrastructure.properties.MinehubProperties;
+import com.minehub.minecraftmanager.admin.common.infrastructure.properties.MinehubProperties;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;

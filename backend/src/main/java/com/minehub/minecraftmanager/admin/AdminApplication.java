@@ -1,6 +1,6 @@
 package com.minehub.minecraftmanager.admin;
 
-import com.minehub.minecraftmanager.admin.common.Infrastructure.properties.MinehubProperties;
+import com.minehub.minecraftmanager.admin.common.infrastructure.properties.MinehubProperties;
 import org.springframework.boot.Banner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

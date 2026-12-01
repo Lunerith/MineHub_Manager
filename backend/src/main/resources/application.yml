@@ -32,6 +32,9 @@ spring:
 minehub:
   # 应用数据根目录, 可通过 MINEHUB_DATA_DIR 环境变量覆盖
   data-dir: ${MINEHUB_DATA_DIR:./data}
+  websocket:
+    heartbeat-send: ${MINEHUB_WEBSOCKET_HEARTBEAT_SEND:10000}
+    heartbeat-receive: ${MINEHUB_WEBSOCKET_HEARTBEAT_RECEIVE:10000}
 
 # MyBatis-Plus 配置
 mybatis-plus:

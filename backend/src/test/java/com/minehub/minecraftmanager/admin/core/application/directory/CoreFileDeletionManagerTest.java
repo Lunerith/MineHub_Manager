@@ -1,6 +1,6 @@
 package com.minehub.minecraftmanager.admin.core.application.directory;
 
-import com.minehub.minecraftmanager.admin.common.Infrastructure.properties.MinehubProperties;
+import com.minehub.minecraftmanager.admin.common.infrastructure.properties.MinehubProperties;
 import com.minehub.minecraftmanager.admin.common.application.directory.ApplicationDataDirectory;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;

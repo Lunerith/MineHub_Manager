@@ -1,5 +1,8 @@
-package com.minehub.minecraftmanager.admin.common.Infrastructure.config;
+package com.minehub.minecraftmanager.admin.common.infrastructure.config;
 
+import com.minehub.minecraftmanager.admin.common.infrastructure.properties.WebSocketProperties;
+import lombok.RequiredArgsConstructor;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.messaging.simp.config.MessageBrokerRegistry;
@@ -16,8 +19,12 @@ import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerCo
  */
 
 @Configuration
+@RequiredArgsConstructor
 @EnableWebSocketMessageBroker
+@EnableConfigurationProperties(WebSocketProperties.class)
 public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
+
+    private final WebSocketProperties properties;
 
     /**
      * 注册浏览器和服务端使用的 WebSocket 端点
@@ -26,7 +33,7 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
      */
     @Override
     public void registerStompEndpoints(StompEndpointRegistry registry) {
-        registry.addEndpoint("/ws/web");
+        registry.addEndpoint(MineHubConfig.WEBSOCKET_WEB_ENDPOINT);
     }
 
     /**
@@ -36,9 +43,9 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
      */
     @Override
     public void configureMessageBroker(MessageBrokerRegistry registry) {
-        registry.setApplicationDestinationPrefixes("/app");
-        registry.enableSimpleBroker("/topic", "/queue")
-                .setHeartbeatValue(new long[]{10_000, 10_000})
+        registry.setApplicationDestinationPrefixes(MineHubConfig.WEBSOCKET_APPLICATION_PREFIX);
+        registry.enableSimpleBroker(MineHubConfig.WEBSOCKET_TOPIC_PREFIX, MineHubConfig.WEBSOCKET_QUEUE_PREFIX)
+                .setHeartbeatValue(new long[]{properties.heartbeatSend(), properties.heartbeatReceive()})
                 .setTaskScheduler(stompHeartbeatTaskScheduler());
     }
 
@@ -49,7 +56,7 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
     public ThreadPoolTaskScheduler stompHeartbeatTaskScheduler() {
         ThreadPoolTaskScheduler scheduler = new ThreadPoolTaskScheduler();
         scheduler.setPoolSize(1);
-        scheduler.setThreadNamePrefix("stomp-heartbeat-");
+        scheduler.setThreadNamePrefix(MineHubConfig.STOMP_HEARTBEAT_THREAD_PREFIX);
         return scheduler;
     }
 }

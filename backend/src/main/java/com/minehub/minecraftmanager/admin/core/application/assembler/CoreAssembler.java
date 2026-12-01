@@ -1,6 +1,6 @@
 package com.minehub.minecraftmanager.admin.core.application.assembler;
 
-import com.minehub.minecraftmanager.admin.common.Infrastructure.results.ResultCode;
+import com.minehub.minecraftmanager.admin.common.infrastructure.results.ResultCode;
 import com.minehub.minecraftmanager.admin.common.domain.exception.BusinessException;
 import com.minehub.minecraftmanager.admin.core.application.input.CoreInput;
 import com.minehub.minecraftmanager.admin.core.domain.model.CoreInfo;

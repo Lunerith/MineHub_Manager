@@ -1,6 +1,6 @@
 package com.minehub.minecraftmanager.admin.instance.interfaces.controller;
 
-import com.minehub.minecraftmanager.admin.common.Infrastructure.handler.GlobalExceptionHandler;
+import com.minehub.minecraftmanager.admin.common.infrastructure.handler.GlobalExceptionHandler;
 import com.minehub.minecraftmanager.admin.core.application.service.CoreService;
 import com.minehub.minecraftmanager.admin.core.domain.enums.CoreType;
 import com.minehub.minecraftmanager.admin.core.domain.model.CoreInfo;

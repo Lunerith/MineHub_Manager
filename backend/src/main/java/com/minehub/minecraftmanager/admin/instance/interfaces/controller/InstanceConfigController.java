@@ -1,6 +1,6 @@
 package com.minehub.minecraftmanager.admin.instance.interfaces.controller;
 
-import com.minehub.minecraftmanager.admin.common.Infrastructure.results.Result;
+import com.minehub.minecraftmanager.admin.common.infrastructure.results.Result;
 import com.minehub.minecraftmanager.admin.instance.application.service.InstanceConfigService;
 import com.minehub.minecraftmanager.admin.instance.interfaces.assembler.InstanceConfigInterfaceAssembler;
 import com.minehub.minecraftmanager.admin.instance.interfaces.dto.InstanceSaveDTO;

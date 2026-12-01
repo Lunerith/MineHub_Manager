@@ -1,6 +1,6 @@
 package com.minehub.minecraftmanager.admin.java.interfaces.controller;
 
-import com.minehub.minecraftmanager.admin.common.Infrastructure.handler.GlobalExceptionHandler;
+import com.minehub.minecraftmanager.admin.common.infrastructure.handler.GlobalExceptionHandler;
 import com.minehub.minecraftmanager.admin.java.application.service.JavaEnvironmentService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

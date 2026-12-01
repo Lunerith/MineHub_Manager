@@ -1,6 +1,6 @@
 package com.minehub.minecraftmanager.admin.common.application.directory;
 
-import com.minehub.minecraftmanager.admin.common.Infrastructure.properties.MinehubProperties;
+import com.minehub.minecraftmanager.admin.common.infrastructure.properties.MinehubProperties;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

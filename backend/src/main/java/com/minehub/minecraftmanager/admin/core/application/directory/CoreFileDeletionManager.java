@@ -1,8 +1,8 @@
 package com.minehub.minecraftmanager.admin.core.application.directory;
 
-import com.minehub.minecraftmanager.admin.common.Infrastructure.results.ResultCode;
+import com.minehub.minecraftmanager.admin.common.infrastructure.results.ResultCode;
 import com.minehub.minecraftmanager.admin.common.application.directory.ApplicationDataDirectory;
-import com.minehub.minecraftmanager.admin.common.domain.enums.AppDir;
+import com.minehub.minecraftmanager.admin.common.infrastructure.config.MineHubConfig;
 import com.minehub.minecraftmanager.admin.common.domain.exception.BusinessException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -37,7 +37,7 @@ public class CoreFileDeletionManager {
      */
     public void stageDeletion(String filePath) {
         Path relativePath = Path.of(filePath).normalize();
-        Path coreDirectory = Path.of(AppDir.CORE.getDirectoryName());
+        Path coreDirectory = Path.of(MineHubConfig.CORE_DIRECTORY);
         if (relativePath.isAbsolute() || !relativePath.startsWith(coreDirectory) || relativePath.equals(coreDirectory)) {
             throw new BusinessException(ResultCode.CONFLICT, "核心文件路径无效");
         }

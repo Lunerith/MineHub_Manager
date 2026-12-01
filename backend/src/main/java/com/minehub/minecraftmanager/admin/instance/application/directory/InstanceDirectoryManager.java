@@ -1,7 +1,7 @@
 package com.minehub.minecraftmanager.admin.instance.application.directory;
 
 import com.minehub.minecraftmanager.admin.common.application.directory.ApplicationDataDirectory;
-import com.minehub.minecraftmanager.admin.common.domain.enums.AppDir;
+import com.minehub.minecraftmanager.admin.common.infrastructure.config.MineHubConfig;
 import com.minehub.minecraftmanager.admin.instance.domain.exception.InstanceConfigConflictException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -30,7 +30,7 @@ public class InstanceDirectoryManager {
      * @param id 实例雪花 ID
      */
     public String workingDirectoryForId(Long id) {
-        return dataDirectory.resolve(Path.of(AppDir.INSTANCES.getDirectoryName(), id.toString())).toString();
+        return dataDirectory.resolve(Path.of(MineHubConfig.INSTANCE_DIRECTORY, id.toString())).toString();
     }
 
     /**
@@ -40,7 +40,7 @@ public class InstanceDirectoryManager {
      */
     public void createWorkingDirectory(Long id) {
         try {
-            Path relativeDirectory = Path.of(AppDir.INSTANCES.getDirectoryName(), id.toString());
+            Path relativeDirectory = Path.of(MineHubConfig.INSTANCE_DIRECTORY, id.toString());
             Path directory = dataDirectory.resolve(relativeDirectory);
             Files.createDirectories(directory.getParent());
             dataDirectory.resolve(relativeDirectory);

@@ -1,4 +1,4 @@
-package com.minehub.minecraftmanager.admin.common.Infrastructure.results;
+package com.minehub.minecraftmanager.admin.common.infrastructure.results;
 
 import lombok.Getter;
 

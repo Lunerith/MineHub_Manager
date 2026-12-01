@@ -1,8 +1,8 @@
 package com.minehub.minecraftmanager.admin.instance.application.directory;
 
-import com.minehub.minecraftmanager.admin.common.Infrastructure.results.ResultCode;
+import com.minehub.minecraftmanager.admin.common.infrastructure.results.ResultCode;
 import com.minehub.minecraftmanager.admin.common.application.directory.ApplicationDataDirectory;
-import com.minehub.minecraftmanager.admin.common.domain.enums.AppDir;
+import com.minehub.minecraftmanager.admin.common.infrastructure.config.MineHubConfig;
 import com.minehub.minecraftmanager.admin.common.domain.exception.BusinessException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -42,7 +42,7 @@ public class InstanceDirectoryDeletionManager {
      */
     public void stageDeletion(Long id) {
         if (!TransactionSynchronizationManager.isSynchronizationActive()) throw new IllegalStateException("删除实例需要事务同步");
-        Path relative = Path.of(AppDir.INSTANCES.getDirectoryName(), id.toString());
+        Path relative = Path.of(MineHubConfig.INSTANCE_DIRECTORY, id.toString());
         Path source = dataDirectory.resolve(relative);
         if (Files.notExists(source, LinkOption.NOFOLLOW_LINKS)) return;
         if (!Files.isDirectory(source, LinkOption.NOFOLLOW_LINKS)) throw new BusinessException(ResultCode.CONFLICT, "实例工作目录不可用");

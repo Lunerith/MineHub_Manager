@@ -1,8 +1,8 @@
-package com.minehub.minecraftmanager.admin.common.Infrastructure.handler;
+package com.minehub.minecraftmanager.admin.common.infrastructure.handler;
 
 import com.minehub.minecraftmanager.admin.common.domain.exception.BusinessException;
-import com.minehub.minecraftmanager.admin.common.Infrastructure.results.Result;
-import com.minehub.minecraftmanager.admin.common.Infrastructure.results.ResultCode;
+import com.minehub.minecraftmanager.admin.common.infrastructure.results.Result;
+import com.minehub.minecraftmanager.admin.common.infrastructure.results.ResultCode;
 import com.minehub.minecraftmanager.admin.instance.domain.exception.InstanceConfigConflictException;
 import com.minehub.minecraftmanager.admin.instance.domain.exception.InstanceConfigNotFoundException;
 import com.minehub.minecraftmanager.admin.instance.domain.exception.InstanceConfigValidationException;

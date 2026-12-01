@@ -1,4 +1,4 @@
-package com.minehub.minecraftmanager.admin.common.Infrastructure.handler;
+package com.minehub.minecraftmanager.admin.common.infrastructure.handler;
 
 import com.minehub.minecraftmanager.admin.instance.application.service.InstanceConfigService;
 import com.minehub.minecraftmanager.admin.instance.domain.exception.InstanceConfigConflictException;

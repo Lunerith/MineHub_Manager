@@ -1,8 +1,8 @@
 package com.minehub.minecraftmanager.admin.instance.application.directory;
 
-import com.minehub.minecraftmanager.admin.common.Infrastructure.results.ResultCode;
+import com.minehub.minecraftmanager.admin.common.infrastructure.results.ResultCode;
 import com.minehub.minecraftmanager.admin.common.application.directory.ApplicationDataDirectory;
-import com.minehub.minecraftmanager.admin.common.domain.enums.AppDir;
+import com.minehub.minecraftmanager.admin.common.infrastructure.config.MineHubConfig;
 import com.minehub.minecraftmanager.admin.common.domain.exception.BusinessException;
 import com.minehub.minecraftmanager.admin.core.domain.model.CoreInfo;
 import lombok.RequiredArgsConstructor;
@@ -43,7 +43,7 @@ public class InstanceCoreFileManager {
      */
     public void copyToNewInstance(Long id, CoreInfo core) {
         Path source = resolveCoreFile(core);
-        Path relativeDirectory = Path.of(AppDir.INSTANCES.getDirectoryName(), id.toString());
+        Path relativeDirectory = Path.of(MineHubConfig.INSTANCE_DIRECTORY, id.toString());
         Path relativeTarget = relativeDirectory.resolve(source.getFileName());
 
         instanceDirectoryManager.createWorkingDirectory(id);
@@ -59,7 +59,7 @@ public class InstanceCoreFileManager {
      */
     private Path resolveCoreFile(CoreInfo core) {
         Path sourceRelative = Path.of(core.filePath()).normalize();
-        Path coreDirectory = Path.of(AppDir.CORE.getDirectoryName());
+        Path coreDirectory = Path.of(MineHubConfig.CORE_DIRECTORY);
         if (sourceRelative.isAbsolute() || !sourceRelative.startsWith(coreDirectory) || sourceRelative.equals(coreDirectory)) {
             throw new BusinessException(ResultCode.CONFLICT, "核心文件路径无效");
         }
