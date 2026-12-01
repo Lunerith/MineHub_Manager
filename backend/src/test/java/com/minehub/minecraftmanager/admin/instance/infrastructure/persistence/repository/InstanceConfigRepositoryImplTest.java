@@ -4,8 +4,8 @@ import com.minehub.minecraftmanager.admin.common.domain.enums.EnableStatus;
 import com.minehub.minecraftmanager.admin.core.domain.enums.CoreType;
 import com.minehub.minecraftmanager.admin.instance.domain.model.InstanceConfig;
 import com.minehub.minecraftmanager.admin.instance.domain.repository.InstanceConfigRepository;
-import com.minehub.minecraftmanager.admin.java.infrastructure.persistence.entity.JavaEnvironmentEntity;
-import com.minehub.minecraftmanager.admin.java.infrastructure.persistence.repository.JavaEnvironmentRepository;
+import com.minehub.minecraftmanager.admin.java.domain.model.JavaEnvironmentInfo;
+import com.minehub.minecraftmanager.admin.java.domain.repository.JavaEnvironmentRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -36,14 +36,13 @@ class InstanceConfigRepositoryImplTest {
     @Test
     @Transactional
     void refreshesUpdateTime() {
-        JavaEnvironmentEntity javaEnvironment = new JavaEnvironmentEntity();
-        javaEnvironment.setJavaVersion("21");
-        javaEnvironment.setExecutablePath("/opt/java/bin/java");
-        javaEnvironmentRepository.insert(javaEnvironment);
-        InstanceConfig created = repository.insert(InstanceConfig.create(
-                "timestamp-test", 1L, javaEnvironment.getId(), "1.21.1", CoreType.PURPUR, "server.jar",
-                1024, 2048, List.of(), 25565, 20, EnableStatus.DISABLED, EnableStatus.ENABLED
-        ));
+        JavaEnvironmentInfo javaEnvironment = javaEnvironmentRepository.insert(JavaEnvironmentInfo.builder()
+                .javaVersion("21").executablePath("/opt/java/bin/java").build());
+        InstanceConfig created = repository.insert(InstanceConfig.builder()
+                .name("timestamp-test").coreId(1L).javaEnvironmentId(javaEnvironment.id())
+                .gameVersion("1.21.1").coreType(CoreType.PURPUR).coreName("server.jar")
+                .minMemoryMb(1024).maxMemoryMb(2048).jvmArguments(List.of()).port(25565).maxPlayers(20)
+                .enableWhitelist(EnableStatus.DISABLED).onlineMode(EnableStatus.ENABLED).build());
         Instant originalUpdateTime = created.getUpdateTime();
         created.update("timestamp-test-updated", 1024, 2048, List.of(), 25565, 20, EnableStatus.DISABLED, EnableStatus.ENABLED);
 

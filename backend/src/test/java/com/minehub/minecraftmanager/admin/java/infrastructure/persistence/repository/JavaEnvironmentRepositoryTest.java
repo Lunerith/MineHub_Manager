@@ -1,6 +1,7 @@
 package com.minehub.minecraftmanager.admin.java.infrastructure.persistence.repository;
 
-import com.minehub.minecraftmanager.admin.java.infrastructure.persistence.entity.JavaEnvironmentEntity;
+import com.minehub.minecraftmanager.admin.java.domain.model.JavaEnvironmentInfo;
+import com.minehub.minecraftmanager.admin.java.domain.repository.JavaEnvironmentRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -28,22 +29,18 @@ class JavaEnvironmentRepositoryTest {
     @Test
     @Transactional
     void persistsJavaEnvironment() {
-        JavaEnvironmentEntity entity = new JavaEnvironmentEntity();
-        entity.setJavaVersion("21.0.5");
-        entity.setExecutablePath("/opt/java/bin/java");
+        JavaEnvironmentInfo environment = repository.insert(JavaEnvironmentInfo.builder()
+                .javaVersion("21.0.5").executablePath("/opt/java/bin/java").build());
+        assertNotNull(environment.id());
+        assertNotNull(environment.createTime());
+        assertNotNull(environment.updateTime());
+        assertTrue(repository.findAll().stream().anyMatch(item -> item.id().equals(environment.id())));
+        assertEquals("21.0.5", repository.findById(environment.id()).orElseThrow().javaVersion());
 
-        repository.insert(entity);
-        assertNotNull(entity.getId());
-        assertNotNull(entity.getCreateTime());
-        assertNotNull(entity.getUpdateTime());
-        assertTrue(repository.findAll().stream().anyMatch(item -> item.getId().equals(entity.getId())));
-        assertEquals("21.0.5", repository.findById(entity.getId()).orElseThrow().getJavaVersion());
-
-        entity.setJavaVersion("21.0.6");
-        assertTrue(repository.update(entity));
-        assertEquals("21.0.6", repository.findById(entity.getId()).orElseThrow().getJavaVersion());
-        assertTrue(repository.deleteById(entity.getId()));
-        assertTrue(repository.findById(entity.getId()).isEmpty());
-        assertFalse(repository.deleteById(entity.getId()));
+        assertTrue(repository.update(environment.toBuilder().javaVersion("21.0.6").build()));
+        assertEquals("21.0.6", repository.findById(environment.id()).orElseThrow().javaVersion());
+        assertTrue(repository.deleteById(environment.id()));
+        assertTrue(repository.findById(environment.id()).isEmpty());
+        assertFalse(repository.deleteById(environment.id()));
     }
 }

@@ -1,22 +1,37 @@
 package com.minehub.minecraftmanager.admin.instance.application.service;
 
 import com.minehub.minecraftmanager.admin.instance.application.assembler.InstanceConfigAssembler;
-import com.minehub.minecraftmanager.admin.instance.application.input.InstanceConfigInput;
-import com.minehub.minecraftmanager.admin.instance.application.output.InstanceConfigOutput;
 import com.minehub.minecraftmanager.admin.instance.application.directory.InstanceCoreFileManager;
-import com.minehub.minecraftmanager.admin.instance.application.directory.InstanceDirectoryDeletionManager;
+import com.minehub.minecraftmanager.admin.common.infrastructure.config.MineHubConfig;
+import com.minehub.minecraftmanager.admin.common.infrastructure.properties.MinehubProperties;
 import com.minehub.minecraftmanager.admin.core.application.service.CoreService;
 import com.minehub.minecraftmanager.admin.core.domain.model.CoreInfo;
-import com.minehub.minecraftmanager.admin.instance.domain.exception.InstanceConfigNotFoundException;
+import com.minehub.minecraftmanager.admin.common.domain.exception.BusinessException;
+import com.minehub.minecraftmanager.admin.common.infrastructure.results.ResultCode;
 import com.minehub.minecraftmanager.admin.instance.domain.model.InstanceConfig;
+import com.minehub.minecraftmanager.admin.instance.domain.enums.InstanceRunStatus;
 import com.minehub.minecraftmanager.admin.instance.domain.repository.InstanceConfigRepository;
+import com.minehub.minecraftmanager.admin.instance.interfaces.dto.InstanceCreateDTO;
+import com.minehub.minecraftmanager.admin.instance.interfaces.dto.InstanceSaveDTO;
+import com.minehub.minecraftmanager.admin.instance.interfaces.assembler.InstanceConfigInterfaceAssembler;
+import com.minehub.minecraftmanager.admin.instance.interfaces.vo.InstanceDetailVO;
+import com.minehub.minecraftmanager.admin.instance.interfaces.vo.InstanceListVO;
 import com.minehub.minecraftmanager.admin.java.application.service.JavaEnvironmentService;
-import com.minehub.minecraftmanager.admin.java.infrastructure.persistence.entity.JavaEnvironmentEntity;
+import com.minehub.minecraftmanager.admin.java.domain.model.JavaEnvironmentInfo;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.nio.file.Path;
+import java.nio.file.FileVisitResult;
+import java.nio.file.Files;
+import java.nio.file.LinkOption;
+import java.nio.file.SimpleFileVisitor;
+import java.nio.file.attribute.BasicFileAttributes;
+import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -30,21 +45,28 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class InstanceConfigService {
 
     private final CoreService coreService;
+    private final MinehubProperties properties;
     private final JavaEnvironmentService javaEnvironmentService;
     private final InstanceCoreFileManager instanceCoreFileManager;
-    private final InstanceDirectoryDeletionManager instanceDirectoryDeletionManager;
     private final InstanceConfigAssembler instanceConfigAssembler;
     private final InstanceConfigRepository instanceConfigRepository;
 
     /** 查询全部单例服配置 */
-    public List<InstanceConfigOutput> findAll() {
-        Map<Long, String> versions = javaEnvironmentService.findAll().stream()
-                .collect(Collectors.toMap(JavaEnvironmentEntity::getId, JavaEnvironmentEntity::getJavaVersion));
-        return instanceConfigRepository.findAllStandalone().stream()
-                .map(config -> instanceConfigAssembler.toOutput(config, versions.get(config.getJavaEnvironmentId()))).toList();
+    public List<InstanceListVO> findAll() {
+        Map<Long, String> versions = javaEnvironmentService
+            .findAll()
+            .stream()
+            .collect(Collectors.toMap(JavaEnvironmentInfo::id, JavaEnvironmentInfo::javaVersion));
+        return instanceConfigRepository.findAllStandalone()
+            .stream()
+            .map(config -> InstanceConfigInterfaceAssembler.toListVO(config, versions.get(
+                config.getJavaEnvironmentId()),
+                InstanceRunStatus.STOPPED)
+            ).toList();
     }
 
     /**
@@ -52,39 +74,54 @@ public class InstanceConfigService {
      *
      * @param id 实例 ID
      */
-    public InstanceConfigOutput findById(Long id) {
-        InstanceConfig instanceConfig = instanceConfigRepository.findStandaloneById(id).orElseThrow(InstanceConfigNotFoundException::new);
-        return instanceConfigAssembler.toOutput(instanceConfig, javaEnvironmentService.findById(instanceConfig.getJavaEnvironmentId()).getJavaVersion());
+    public InstanceDetailVO findById(Long id) {
+        InstanceConfig instanceConfig = instanceConfigRepository
+            .findStandaloneById(id)
+            .orElseThrow(() -> new BusinessException(ResultCode.NOT_FOUND, "单例服配置不存在"));
+        String javaVersion = javaEnvironmentService.findById(instanceConfig.getJavaEnvironmentId()).javaVersion();
+        return InstanceConfigInterfaceAssembler.toDetailVO(instanceConfig, javaVersion,
+                properties.dataRoot().resolve(instanceConfig.getWorkingDirectory()).toString(), InstanceRunStatus.STOPPED);
     }
 
     /**
      * 创建单例服配置
      *
-     * @param input 单例服配置输入
-     * @param coreId 所选核心 ID
-     * @param javaEnvironmentId 所选 Java 环境 ID
+     * @param dto 单例服配置请求
      */
     @Transactional
-    public InstanceConfigOutput create(InstanceConfigInput input, Long coreId, Long javaEnvironmentId) {
-        CoreInfo core = coreService.findById(coreId);
-        JavaEnvironmentEntity javaEnvironment = javaEnvironmentService.findByIdForUpdate(javaEnvironmentId);
+    public InstanceDetailVO create(InstanceCreateDTO dto) {
+        CoreInfo core = coreService.findById(Long.valueOf(dto.getCoreId()));
+        Long javaEnvironmentId = Long.valueOf(dto.getJavaEnvironmentId());
+        JavaEnvironmentInfo javaEnvironment = javaEnvironmentService.findById(javaEnvironmentId);
         String coreFileName = Path.of(core.filePath()).getFileName().toString();
-        InstanceConfig instanceConfig = instanceConfigRepository.insert(instanceConfigAssembler.toNewDomain(input, core, javaEnvironmentId, coreFileName));
-        InstanceConfigOutput output = instanceConfigAssembler.toOutput(instanceConfig, javaEnvironment.getJavaVersion());
-        instanceCoreFileManager.copyToNewInstance(instanceConfig.getId(), core);
-        return output;
+        InstanceConfig instanceConfig = instanceConfigRepository.insert(instanceConfigAssembler.toNewDomain(dto, core, javaEnvironmentId, coreFileName));
+        String workingDirectory = MineHubConfig.INSTANCE_DIRECTORY + "/" + instanceConfig.getId();
+        instanceConfig = instanceConfig.toBuilder().workingDirectory(workingDirectory).build();
+        if (!instanceConfigRepository.update(instanceConfig)) throw new BusinessException(ResultCode.NOT_FOUND, "单例服配置不存在");
+        instanceConfig = instanceConfigRepository
+            .findStandaloneById(instanceConfig.getId())
+            .orElseThrow(() -> new BusinessException(ResultCode.NOT_FOUND, "单例服配置不存在"));
+        instanceCoreFileManager.copyToNewInstance(Path.of(instanceConfig.getWorkingDirectory()), core);
+        return InstanceConfigInterfaceAssembler.toDetailVO(
+            instanceConfig,
+            javaEnvironment.javaVersion(),
+            properties.dataRoot().resolve(instanceConfig.getWorkingDirectory()).toString(),
+            InstanceRunStatus.STOPPED
+        );
     }
 
     /**
      * 更新单例服配置
      *
-     * @param id    实例 ID
-     * @param input 单例服配置输入
+     * @param id  实例 ID
+     * @param dto 单例服配置请求
      */
-    public void update(Long id, InstanceConfigInput input) {
-        InstanceConfig instanceConfig = instanceConfigRepository.findStandaloneById(id).orElseThrow(InstanceConfigNotFoundException::new);
-        instanceConfigAssembler.updateDomain(instanceConfig, input);
-        if (!instanceConfigRepository.update(instanceConfig)) throw new InstanceConfigNotFoundException();
+    public void update(Long id, InstanceSaveDTO dto) {
+        InstanceConfig instanceConfig = instanceConfigRepository
+            .findStandaloneById(id)
+            .orElseThrow(() -> new BusinessException(ResultCode.NOT_FOUND, "单例服配置不存在"));
+        instanceConfigAssembler.updateDomain(instanceConfig, dto);
+        if (!instanceConfigRepository.update(instanceConfig)) throw new BusinessException(ResultCode.NOT_FOUND, "单例服配置不存在");
     }
 
     /**
@@ -92,10 +129,33 @@ public class InstanceConfigService {
      *
      * @param id 实例 ID
      */
-    @Transactional
     public void delete(Long id) {
-        instanceConfigRepository.findStandaloneByIdForUpdate(id).orElseThrow(InstanceConfigNotFoundException::new);
-        instanceDirectoryDeletionManager.stageDeletion(id);
-        if (!instanceConfigRepository.deleteStandaloneById(id)) throw new InstanceConfigNotFoundException();
+        InstanceConfig instanceConfig = instanceConfigRepository
+            .findStandaloneById(id)
+            .orElseThrow(() -> new BusinessException(ResultCode.NOT_FOUND, "单例服配置不存在"));
+        if (!instanceConfigRepository.deleteStandaloneById(id)) throw new BusinessException(ResultCode.NOT_FOUND, "单例服配置不存在");
+        Path relativeDirectory = Path.of(instanceConfig.getWorkingDirectory());
+        Path directory = properties.dataRoot().resolve(relativeDirectory);
+        if (Files.notExists(directory, LinkOption.NOFOLLOW_LINKS)) return;
+        if (!Files.isDirectory(directory, LinkOption.NOFOLLOW_LINKS)) throw new BusinessException(ResultCode.CONFLICT, "实例配置已删除, 工作目录不可用");
+        try {
+            Files.walkFileTree(directory, new SimpleFileVisitor<>() {
+                @Override
+                public @NonNull FileVisitResult visitFile(@NonNull Path file, @NonNull BasicFileAttributes attributes) throws IOException {
+                    Files.delete(file);
+                    return FileVisitResult.CONTINUE;
+                }
+
+                @Override
+                public @NonNull FileVisitResult postVisitDirectory(@NonNull Path directory, @Nullable IOException exception) throws IOException {
+                    if (exception != null) throw exception;
+                    Files.delete(directory);
+                    return FileVisitResult.CONTINUE;
+                }
+            });
+        } catch (IOException | RuntimeException exception) {
+            log.error("清理实例工作目录失败: {}", relativeDirectory, exception);
+            throw new BusinessException(ResultCode.INTERNAL_ERROR, "实例配置已删除, 工作目录清理失败, 请检查服务端日志后刷新列表");
+        }
     }
 }

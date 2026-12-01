@@ -1,11 +1,10 @@
 package com.minehub.minecraftmanager.admin.instance.application.directory;
 
 import com.minehub.minecraftmanager.admin.common.infrastructure.properties.MinehubProperties;
-import com.minehub.minecraftmanager.admin.common.application.directory.ApplicationDataDirectory;
 import com.minehub.minecraftmanager.admin.common.domain.exception.BusinessException;
 import com.minehub.minecraftmanager.admin.core.domain.model.CoreInfo;
 import com.minehub.minecraftmanager.admin.core.domain.enums.CoreType;
-import com.minehub.minecraftmanager.admin.instance.domain.exception.InstanceConfigConflictException;
+import com.minehub.minecraftmanager.admin.common.infrastructure.results.ResultCode;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -18,6 +17,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -42,8 +42,7 @@ class InstanceCoreFileManagerTest {
     void setUp() throws IOException {
         Files.createDirectories(root.resolve("core"));
         Files.write(root.resolve("core/test.jar"), new byte[]{1, 2, 3});
-        ApplicationDataDirectory dataDirectory = new ApplicationDataDirectory(new MinehubProperties(root));
-        manager = new InstanceCoreFileManager(dataDirectory, new InstanceDirectoryManager(dataDirectory));
+        manager = new InstanceCoreFileManager(new MinehubProperties(root));
         core = new CoreInfo(1L, "test", CoreType.PURPUR, "1.21.1", "core/test.jar", null, null, null);
         TransactionSynchronizationManager.initSynchronization();
     }
@@ -57,7 +56,7 @@ class InstanceCoreFileManagerTest {
     /** 提交时保留复制后的核心文件 */
     @Test
     void copiesCoreOnCommit() throws IOException {
-        manager.copyToNewInstance(123L, core);
+        manager.copyToNewInstance(Path.of("instances", "123"), core);
         complete(TransactionSynchronization.STATUS_COMMITTED);
         assertArrayEquals(new byte[]{1, 2, 3}, Files.readAllBytes(root.resolve("instances/123/test.jar")));
     }
@@ -65,7 +64,7 @@ class InstanceCoreFileManagerTest {
     /** 回滚时仅清理本次创建的文件和空目录 */
     @Test
     void cleansNewDirectoryOnRollback() {
-        manager.copyToNewInstance(123L, core);
+        manager.copyToNewInstance(Path.of("instances", "123"), core);
         complete(TransactionSynchronization.STATUS_ROLLED_BACK);
         assertFalse(Files.exists(root.resolve("instances/123")));
         assertTrue(Files.exists(root.resolve("core/test.jar")));
@@ -75,7 +74,7 @@ class InstanceCoreFileManagerTest {
     @Test
     void cleansDirectoryWhenSynchronizationIsUnavailable() {
         TransactionSynchronizationManager.clearSynchronization();
-        assertThrows(IllegalStateException.class, () -> manager.copyToNewInstance(123L, core));
+        assertThrows(IllegalStateException.class, () -> manager.copyToNewInstance(Path.of("instances", "123"), core));
         assertFalse(Files.exists(root.resolve("instances/123")));
         assertTrue(Files.exists(root.resolve("core/test.jar")));
     }
@@ -85,7 +84,8 @@ class InstanceCoreFileManagerTest {
     void preservesExistingDirectory() throws IOException {
         Path existing = Files.createDirectories(root.resolve("instances/123"));
         Files.writeString(existing.resolve("keep.txt"), "keep");
-        assertThrows(InstanceConfigConflictException.class, () -> manager.copyToNewInstance(123L, core));
+        BusinessException error = assertThrows(BusinessException.class, () -> manager.copyToNewInstance(Path.of("instances", "123"), core));
+        assertEquals(ResultCode.CONFLICT, error.getResultCode());
         complete(TransactionSynchronization.STATUS_ROLLED_BACK);
         assertTrue(Files.exists(existing.resolve("keep.txt")));
     }
@@ -94,7 +94,7 @@ class InstanceCoreFileManagerTest {
     @Test
     void rejectsMissingCore() throws IOException {
         Files.delete(root.resolve("core/test.jar"));
-        assertThrows(BusinessException.class, () -> manager.copyToNewInstance(123L, core));
+        assertThrows(BusinessException.class, () -> manager.copyToNewInstance(Path.of("instances", "123"), core));
         assertFalse(Files.exists(root.resolve("instances/123")));
     }
 

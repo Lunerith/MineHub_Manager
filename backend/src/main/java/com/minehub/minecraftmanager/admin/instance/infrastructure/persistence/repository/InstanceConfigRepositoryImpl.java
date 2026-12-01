@@ -1,7 +1,8 @@
 package com.minehub.minecraftmanager.admin.instance.infrastructure.persistence.repository;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.minehub.minecraftmanager.admin.instance.domain.exception.InstanceConfigConflictException;
+import com.minehub.minecraftmanager.admin.common.domain.exception.BusinessException;
+import com.minehub.minecraftmanager.admin.common.infrastructure.results.ResultCode;
 import com.minehub.minecraftmanager.admin.instance.domain.model.InstanceConfig;
 import com.minehub.minecraftmanager.admin.instance.domain.repository.InstanceConfigRepository;
 import com.minehub.minecraftmanager.admin.instance.infrastructure.adapter.InstanceConfigPersistenceAdapter;
@@ -50,22 +51,6 @@ public class InstanceConfigRepositoryImpl implements InstanceConfigRepository {
     }
 
     /**
-     * 锁定并查询单例服配置
-     *
-     * @param id 实例 ID
-     */
-    @Override
-    public Optional<InstanceConfig> findStandaloneByIdForUpdate(Long id) {
-        InstanceEntity entity = instanceMapper.selectOne(
-                Wrappers.<InstanceEntity>lambdaQuery()
-                        .eq(InstanceEntity::getId, id)
-                        .isNull(InstanceEntity::getGroupId)
-                        .last("FOR UPDATE")
-        );
-        return Optional.ofNullable(entity).map(InstanceConfigPersistenceAdapter::toDomain);
-    }
-
-    /**
      * 新增单例服配置
      *
      * @param instanceConfig 单例服配置
@@ -76,7 +61,7 @@ public class InstanceConfigRepositoryImpl implements InstanceConfigRepository {
         try {
             instanceMapper.insert(entity);
         } catch (DuplicateKeyException exception) {
-            throw new InstanceConfigConflictException("实例名称或端口已被占用");
+            throw new BusinessException(ResultCode.CONFLICT, "实例名称或端口已被占用");
         }
         return InstanceConfigPersistenceAdapter.toDomain(entity);
     }
@@ -97,7 +82,7 @@ public class InstanceConfigRepositoryImpl implements InstanceConfigRepository {
                             .isNull(InstanceEntity::getGroupId)
             ) > 0;
         } catch (DuplicateKeyException exception) {
-            throw new InstanceConfigConflictException("实例名称或端口已被占用");
+            throw new BusinessException(ResultCode.CONFLICT, "实例名称或端口已被占用");
         }
     }
 

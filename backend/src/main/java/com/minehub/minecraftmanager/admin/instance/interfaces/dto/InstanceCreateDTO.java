@@ -16,11 +16,13 @@ import lombok.Setter;
 @Setter
 public class InstanceCreateDTO extends InstanceSaveDTO {
 
+    // 来源核心 ID
     @NotBlank(message = "请选择核心")
     @Pattern(regexp = "[1-9][0-9]{0,18}", message = "核心 ID 无效")
-    private String coreId; // 来源核心 ID
+    private String coreId;
 
+    // Java 环境 ID
     @NotBlank(message = "请选择 Java 环境")
     @Pattern(regexp = "[1-9][0-9]{0,18}", message = "Java 环境 ID 无效")
-    private String javaEnvironmentId; // Java 环境 ID
+    private String javaEnvironmentId;
 }

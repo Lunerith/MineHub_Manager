@@ -2,7 +2,8 @@ package com.minehub.minecraftmanager.admin.java.application.service;
 
 import com.minehub.minecraftmanager.admin.common.infrastructure.results.ResultCode;
 import com.minehub.minecraftmanager.admin.common.domain.exception.BusinessException;
-import com.minehub.minecraftmanager.admin.java.infrastructure.persistence.entity.JavaEnvironmentEntity;
+import com.minehub.minecraftmanager.admin.java.domain.model.JavaEnvironmentInfo;
+import com.minehub.minecraftmanager.admin.java.interfaces.dto.JavaEnvironmentSaveDTO;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -31,25 +32,25 @@ class JavaEnvironmentServiceTest {
     @Test
     @Transactional
     void managesJavaEnvironment() {
-        JavaEnvironmentEntity input = new JavaEnvironmentEntity();
+        JavaEnvironmentSaveDTO input = new JavaEnvironmentSaveDTO();
         input.setJavaVersion("21.0.5");
         input.setExecutablePath("/opt/java/bin/java");
-        JavaEnvironmentEntity created = service.create(input);
-        assertTrue(service.findAll().stream().anyMatch(item -> item.getId().equals(created.getId())));
-        Instant createTime = service.findById(created.getId()).getCreateTime();
+        JavaEnvironmentInfo created = service.create(input);
+        assertTrue(service.findAll().stream().anyMatch(item -> item.id().equals(created.id())));
+        Instant createTime = service.findById(created.id()).createTime();
 
-        JavaEnvironmentEntity update = new JavaEnvironmentEntity();
+        JavaEnvironmentSaveDTO update = new JavaEnvironmentSaveDTO();
         update.setJavaVersion("21.0.6");
         update.setExecutablePath("/opt/java21/bin/java");
-        service.update(created.getId(), update);
-        JavaEnvironmentEntity result = service.findById(created.getId());
-        assertEquals("21.0.6", result.getJavaVersion());
-        assertEquals("/opt/java21/bin/java", result.getExecutablePath());
-        assertEquals(createTime, result.getCreateTime());
+        service.update(created.id(), update);
+        JavaEnvironmentInfo result = service.findById(created.id());
+        assertEquals("21.0.6", result.javaVersion());
+        assertEquals("/opt/java21/bin/java", result.executablePath());
+        assertEquals(createTime, result.createTime());
 
-        service.delete(created.getId());
-        assertEquals(ResultCode.NOT_FOUND, assertThrows(BusinessException.class, () -> service.findById(created.getId())).getResultCode());
-        assertEquals(ResultCode.NOT_FOUND, assertThrows(BusinessException.class, () -> service.update(created.getId(), update)).getResultCode());
-        assertEquals(ResultCode.NOT_FOUND, assertThrows(BusinessException.class, () -> service.delete(created.getId())).getResultCode());
+        service.delete(created.id());
+        assertEquals(ResultCode.NOT_FOUND, assertThrows(BusinessException.class, () -> service.findById(created.id())).getResultCode());
+        assertEquals(ResultCode.NOT_FOUND, assertThrows(BusinessException.class, () -> service.update(created.id(), update)).getResultCode());
+        assertEquals(ResultCode.NOT_FOUND, assertThrows(BusinessException.class, () -> service.delete(created.id())).getResultCode());
     }
 }

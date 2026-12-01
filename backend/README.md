@@ -11,7 +11,9 @@ java -jar backend/target/minehub-backend-0.1.0-SNAPSHOT.jar
 
 服务默认监听 8083 端口，可通过 Spring Boot 配置调整。
 
-应用数据根目录默认为 `./data`，可通过 `MINEHUB_DATA_DIR` 环境变量调整。实例工作目录创建在该目录的 `instances/<实例 ID>` 下，目录名使用 `MC_INSTANCE.ID` 的雪花 ID。路径由后端推导，不在单例服表中重复存储。上传的核心文件保存在 `core/` 下，文件名由系统生成，数据库记录相对路径。
+应用数据根目录默认为 `./data`，可通过 `MINEHUB_DATA_DIR` 环境变量调整。单例服工作目录创建在该目录的 `instances/<实例 ID>` 下，相对于数据根目录的路径保存在实例表中。上传的核心文件保存在 `core/` 下，保留原文件名，同名文件会被拒绝，数据库记录相对路径。
+
+H2 数据库文件保存在数据根目录下，默认位置为 `./data/minehub.mv.db`。配置 `MINEHUB_DATA_DIR` 时使用绝对路径或以 `./` 开头的相对路径。
 
 WebSocket 的 STOMP 心跳发送和接收间隔默认均为 10000 毫秒，可分别通过 `MINEHUB_WEBSOCKET_HEARTBEAT_SEND` 和 `MINEHUB_WEBSOCKET_HEARTBEAT_RECEIVE` 调整，设为 0 表示禁用对应方向。
 

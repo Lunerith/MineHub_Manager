@@ -7,7 +7,10 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.extension.handlers.Jackson3TypeHandler;
 import com.minehub.minecraftmanager.admin.common.domain.enums.EnableStatus;
 import com.minehub.minecraftmanager.admin.core.domain.enums.CoreType;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.Instant;
@@ -22,6 +25,9 @@ import java.util.List;
 
 @Getter
 @Setter
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 @TableName(value = "MC_INSTANCE", autoResultMap = true)
 public class InstanceEntity {
 
@@ -56,6 +62,10 @@ public class InstanceEntity {
     // 服务端核心文件名称
     @TableField("CORE_NAME")
     private String coreName;
+
+    // 实例工作目录相对路径
+    @TableField("WORKING_DIRECTORY")
+    private String workingDirectory;
 
     // 最小内存, 单位 MB
     @TableField("MIN_MEMORY_MB")

@@ -2,7 +2,6 @@ package com.minehub.minecraftmanager.admin.instance.interfaces.controller;
 
 import com.minehub.minecraftmanager.admin.common.infrastructure.results.Result;
 import com.minehub.minecraftmanager.admin.instance.application.service.InstanceConfigService;
-import com.minehub.minecraftmanager.admin.instance.interfaces.assembler.InstanceConfigInterfaceAssembler;
 import com.minehub.minecraftmanager.admin.instance.interfaces.dto.InstanceSaveDTO;
 import com.minehub.minecraftmanager.admin.instance.interfaces.dto.InstanceCreateDTO;
 import com.minehub.minecraftmanager.admin.instance.interfaces.vo.InstanceDetailVO;
@@ -37,10 +36,7 @@ public class InstanceConfigController {
     /** 查询全部单例服配置 */
     @GetMapping
     public Result<List<InstanceListVO>> findAll() {
-        List<InstanceListVO> instances = instanceConfigService.findAll().stream()
-                .map(InstanceConfigInterfaceAssembler::toListVO)
-                .toList();
-        return Result.success(instances);
+        return Result.success(instanceConfigService.findAll());
     }
 
     /**
@@ -50,7 +46,7 @@ public class InstanceConfigController {
      */
     @GetMapping("/{id}")
     public Result<InstanceDetailVO> findById(@PathVariable Long id) {
-        return Result.success(InstanceConfigInterfaceAssembler.toDetailVO(instanceConfigService.findById(id)));
+        return Result.success(instanceConfigService.findById(id));
     }
 
     /**
@@ -60,10 +56,7 @@ public class InstanceConfigController {
      */
     @PostMapping
     public Result<InstanceDetailVO> create(@Valid @RequestBody InstanceCreateDTO dto) {
-        return Result.success(InstanceConfigInterfaceAssembler.toDetailVO(
-                instanceConfigService.create(InstanceConfigInterfaceAssembler.toInput(dto), Long.valueOf(dto.getCoreId()),
-                        Long.valueOf(dto.getJavaEnvironmentId()))
-        ));
+        return Result.success(instanceConfigService.create(dto));
     }
 
     /**
@@ -74,7 +67,7 @@ public class InstanceConfigController {
      */
     @PutMapping("/{id}")
     public Result<Void> update(@PathVariable Long id, @Valid @RequestBody InstanceSaveDTO dto) {
-        instanceConfigService.update(id, InstanceConfigInterfaceAssembler.toInput(dto));
+        instanceConfigService.update(id, dto);
         return Result.success();
     }
 

@@ -2,8 +2,10 @@ package com.minehub.minecraftmanager.admin.java.application.service;
 
 import com.minehub.minecraftmanager.admin.common.infrastructure.results.ResultCode;
 import com.minehub.minecraftmanager.admin.common.domain.exception.BusinessException;
-import com.minehub.minecraftmanager.admin.java.infrastructure.persistence.entity.JavaEnvironmentEntity;
-import com.minehub.minecraftmanager.admin.java.infrastructure.persistence.repository.JavaEnvironmentRepository;
+import com.minehub.minecraftmanager.admin.java.application.assembler.JavaEnvironmentAssembler;
+import com.minehub.minecraftmanager.admin.java.domain.model.JavaEnvironmentInfo;
+import com.minehub.minecraftmanager.admin.java.domain.repository.JavaEnvironmentRepository;
+import com.minehub.minecraftmanager.admin.java.interfaces.dto.JavaEnvironmentSaveDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
@@ -23,10 +25,11 @@ import java.util.Locale;
 @RequiredArgsConstructor
 public class JavaEnvironmentService {
 
+    private final JavaEnvironmentAssembler javaEnvironmentAssembler;
     private final JavaEnvironmentRepository javaEnvironmentRepository;
 
     /** 查询全部 Java 环境 */
-    public List<JavaEnvironmentEntity> findAll() {
+    public List<JavaEnvironmentInfo> findAll() {
         return javaEnvironmentRepository.findAll();
     }
 
@@ -35,41 +38,30 @@ public class JavaEnvironmentService {
      *
      * @param id Java 环境 ID
      */
-    public JavaEnvironmentEntity findById(Long id) {
+    public JavaEnvironmentInfo findById(Long id) {
         return javaEnvironmentRepository.findById(id)
-                .orElseThrow(() -> new BusinessException(ResultCode.NOT_FOUND, "Java 环境不存在"));
-    }
-
-    /**
-     * 锁定并查询 Java 环境, 调用方需处于事务中
-     *
-     * @param id Java 环境 ID
-     */
-    public JavaEnvironmentEntity findByIdForUpdate(Long id) {
-        return javaEnvironmentRepository.findByIdForUpdate(id)
                 .orElseThrow(() -> new BusinessException(ResultCode.NOT_FOUND, "Java 环境不存在"));
     }
 
     /**
      * 创建 Java 环境
      *
-     * @param entity Java 环境信息
+     * @param dto Java 环境保存请求
      */
-    public JavaEnvironmentEntity create(JavaEnvironmentEntity entity) {
-        return javaEnvironmentRepository.insert(entity);
+    public JavaEnvironmentInfo create(JavaEnvironmentSaveDTO dto) {
+        return javaEnvironmentRepository.insert(javaEnvironmentAssembler.toDomain(dto, null));
     }
 
     /**
      * 更新 Java 环境
      *
-     * @param id     Java 环境 ID
-     * @param entity Java 环境信息
+     * @param id  Java 环境 ID
+     * @param dto Java 环境保存请求
      */
-    public void update(Long id, JavaEnvironmentEntity entity) {
-        JavaEnvironmentEntity existing = findById(id);
-        existing.setJavaVersion(entity.getJavaVersion());
-        existing.setExecutablePath(entity.getExecutablePath());
-        if (!javaEnvironmentRepository.update(existing)) throw new BusinessException(ResultCode.NOT_FOUND, "Java 环境不存在");
+    public void update(Long id, JavaEnvironmentSaveDTO dto) {
+        JavaEnvironmentInfo existing = findById(id);
+        JavaEnvironmentInfo updated = javaEnvironmentAssembler.toDomain(dto, existing);
+        if (!javaEnvironmentRepository.update(updated)) throw new BusinessException(ResultCode.NOT_FOUND, "Java 环境不存在");
     }
 
     /**

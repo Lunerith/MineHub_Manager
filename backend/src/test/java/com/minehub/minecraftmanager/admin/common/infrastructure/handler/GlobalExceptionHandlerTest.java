@@ -1,9 +1,8 @@
 package com.minehub.minecraftmanager.admin.common.infrastructure.handler;
 
 import com.minehub.minecraftmanager.admin.instance.application.service.InstanceConfigService;
-import com.minehub.minecraftmanager.admin.instance.domain.exception.InstanceConfigConflictException;
-import com.minehub.minecraftmanager.admin.instance.domain.exception.InstanceConfigNotFoundException;
-import com.minehub.minecraftmanager.admin.instance.domain.exception.InstanceConfigValidationException;
+import com.minehub.minecraftmanager.admin.common.domain.exception.BusinessException;
+import com.minehub.minecraftmanager.admin.common.infrastructure.results.ResultCode;
 import com.minehub.minecraftmanager.admin.instance.interfaces.controller.InstanceConfigController;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -44,9 +43,9 @@ class GlobalExceptionHandlerTest {
     /** 实例异常返回对应的状态码和提示 */
     @Test
     void handlesInstanceExceptions() throws Exception {
-        when(service.findById(1L)).thenThrow(new InstanceConfigValidationException("配置无效"));
-        when(service.findById(2L)).thenThrow(new InstanceConfigConflictException("配置冲突"));
-        when(service.findById(3L)).thenThrow(new InstanceConfigNotFoundException());
+        when(service.findById(1L)).thenThrow(new BusinessException(ResultCode.BAD_REQUEST, "配置无效"));
+        when(service.findById(2L)).thenThrow(new BusinessException(ResultCode.CONFLICT, "配置冲突"));
+        when(service.findById(3L)).thenThrow(new BusinessException(ResultCode.NOT_FOUND, "单例服配置不存在"));
 
         assertResponse(mvc.perform(get("/api/instances/1")).andReturn(), 400, "配置无效");
         assertResponse(mvc.perform(get("/api/instances/2")).andReturn(), 409, "配置冲突");
@@ -64,8 +63,8 @@ class GlobalExceptionHandlerTest {
     /**
      * 校验状态码和响应中的提示信息
      *
-     * @param result 接口响应
-     * @param status 预期状态码
+     * @param result  接口响应
+     * @param status  预期状态码
      * @param message 预期提示信息
      */
     private void assertResponse(MvcResult result, int status, String message) throws Exception {

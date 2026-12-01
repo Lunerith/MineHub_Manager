@@ -20,24 +20,25 @@ public class InstanceConfigPersistenceAdapter {
      * @param entity 持久化实体
      */
     public InstanceConfig toDomain(InstanceEntity entity) {
-        return InstanceConfig.restore(
-                entity.getId(),
-                entity.getCoreId(),
-                entity.getJavaEnvironmentId(),
-                entity.getName(),
-                entity.getGameVersion(),
-                entity.getCoreType(),
-                entity.getCoreName(),
-                entity.getMinMemoryMb(),
-                entity.getMaxMemoryMb(),
-                entity.getJvmArguments(),
-                entity.getPort(),
-                entity.getMaxPlayers(),
-                entity.getEnableWhitelist(),
-                entity.getOnlineMode(),
-                entity.getCreateTime(),
-                entity.getUpdateTime()
-        );
+        return InstanceConfig.builder()
+                .id(entity.getId())
+                .coreId(entity.getCoreId())
+                .javaEnvironmentId(entity.getJavaEnvironmentId())
+                .name(entity.getName())
+                .gameVersion(entity.getGameVersion())
+                .coreType(entity.getCoreType())
+                .coreName(entity.getCoreName())
+                .workingDirectory(entity.getWorkingDirectory())
+                .minMemoryMb(entity.getMinMemoryMb())
+                .maxMemoryMb(entity.getMaxMemoryMb())
+                .jvmArguments(entity.getJvmArguments())
+                .port(entity.getPort())
+                .maxPlayers(entity.getMaxPlayers())
+                .enableWhitelist(entity.getEnableWhitelist())
+                .onlineMode(entity.getOnlineMode())
+                .createTime(entity.getCreateTime())
+                .updateTime(entity.getUpdateTime())
+                .build();
     }
 
     /**
@@ -46,24 +47,24 @@ public class InstanceConfigPersistenceAdapter {
      * @param instanceConfig 单例服配置
      */
     public InstanceEntity toEntity(InstanceConfig instanceConfig) {
-        InstanceEntity entity = new InstanceEntity();
-        entity.setId(instanceConfig.getId());
-        entity.setGroupId(null);
-        entity.setCoreId(instanceConfig.getCoreId());
-        entity.setJavaEnvironmentId(instanceConfig.getJavaEnvironmentId());
-        entity.setName(instanceConfig.getName());
-        entity.setGameVersion(instanceConfig.getGameVersion());
-        entity.setCoreType(instanceConfig.getCoreType());
-        entity.setCoreName(instanceConfig.getCoreName());
-        entity.setMinMemoryMb(instanceConfig.getMinMemoryMb());
-        entity.setMaxMemoryMb(instanceConfig.getMaxMemoryMb());
-        entity.setJvmArguments(instanceConfig.getJvmArguments());
-        entity.setPort(instanceConfig.getPort());
-        entity.setMaxPlayers(instanceConfig.getMaxPlayers());
-        entity.setEnableWhitelist(instanceConfig.getEnableWhitelist());
-        entity.setOnlineMode(instanceConfig.getOnlineMode());
-        entity.setCreateTime(instanceConfig.getCreateTime());
-        entity.setUpdateTime(instanceConfig.getUpdateTime());
-        return entity;
+        return InstanceEntity.builder()
+                .id(instanceConfig.getId())
+                .coreId(instanceConfig.getCoreId())
+                .javaEnvironmentId(instanceConfig.getJavaEnvironmentId())
+                .name(instanceConfig.getName())
+                .gameVersion(instanceConfig.getGameVersion())
+                .coreType(instanceConfig.getCoreType())
+                .coreName(instanceConfig.getCoreName())
+                .workingDirectory(instanceConfig.getWorkingDirectory())
+                .minMemoryMb(instanceConfig.getMinMemoryMb())
+                .maxMemoryMb(instanceConfig.getMaxMemoryMb())
+                .jvmArguments(instanceConfig.getJvmArguments())
+                .port(instanceConfig.getPort())
+                .maxPlayers(instanceConfig.getMaxPlayers())
+                .enableWhitelist(instanceConfig.getEnableWhitelist())
+                .onlineMode(instanceConfig.getOnlineMode())
+                .createTime(instanceConfig.getCreateTime())
+                .updateTime(instanceConfig.getUpdateTime())
+                .build();
     }
 }

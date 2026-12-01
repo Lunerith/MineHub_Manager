@@ -22,14 +22,10 @@ class MinehubPropertiesBindingTest {
     @Autowired
     private MinehubProperties properties;
 
-    @Autowired
-    private ApplicationDataDirectory directory;
-
-    /** 配置值绑定到配置 Bean 并用于解析数据根目录 */
+    /** 配置值绑定到配置 Bean 并用于获取数据根目录 */
     @Test
     void bindsDataDirectory() {
         assertEquals(Path.of("configured-data"), properties.dataDir().normalize());
         assertEquals(Path.of("./configured-data").toAbsolutePath().normalize(), properties.dataRoot());
-        assertEquals(properties.dataRoot().resolve("core"), directory.resolve(Path.of("core")));
     }
 }

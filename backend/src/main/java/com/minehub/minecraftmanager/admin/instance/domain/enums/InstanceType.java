@@ -19,7 +19,7 @@ public enum InstanceType {
     GROUP(1, "群组服");
 
     @EnumValue
-    private final int code; // 类型编码
-    private final String description; // 类型描述
+    private final int code;             // 类型编码
+    private final String description;   // 类型描述
 
 }

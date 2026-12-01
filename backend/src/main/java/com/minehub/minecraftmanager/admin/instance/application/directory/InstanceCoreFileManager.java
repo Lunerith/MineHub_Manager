@@ -1,12 +1,11 @@
 package com.minehub.minecraftmanager.admin.instance.application.directory;
 
 import com.minehub.minecraftmanager.admin.common.infrastructure.results.ResultCode;
-import com.minehub.minecraftmanager.admin.common.application.directory.ApplicationDataDirectory;
-import com.minehub.minecraftmanager.admin.common.infrastructure.config.MineHubConfig;
 import com.minehub.minecraftmanager.admin.common.domain.exception.BusinessException;
 import com.minehub.minecraftmanager.admin.core.domain.model.CoreInfo;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import com.minehub.minecraftmanager.admin.common.infrastructure.properties.MinehubProperties;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
@@ -14,6 +13,7 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
@@ -32,24 +32,39 @@ import java.util.concurrent.atomic.AtomicBoolean;
 @RequiredArgsConstructor
 public class InstanceCoreFileManager {
 
-    private final ApplicationDataDirectory dataDirectory;
-    private final InstanceDirectoryManager instanceDirectoryManager;
+    private final MinehubProperties properties;
 
     /**
      * 创建实例目录并复制核心文件
      *
-     * @param id 实例 ID
-     * @param core 所选核心信息
+     * @param relativeDirectory 实例工作目录相对路径
+     * @param core              所选核心信息
      */
-    public void copyToNewInstance(Long id, CoreInfo core) {
+    public void copyToNewInstance(Path relativeDirectory, CoreInfo core) {
         Path source = resolveCoreFile(core);
-        Path relativeDirectory = Path.of(MineHubConfig.INSTANCE_DIRECTORY, id.toString());
         Path relativeTarget = relativeDirectory.resolve(source.getFileName());
 
-        instanceDirectoryManager.createWorkingDirectory(id);
+        createWorkingDirectory(relativeDirectory);
         AtomicBoolean created = new AtomicBoolean(false);
         registerRollbackCleanup(relativeDirectory, relativeTarget, created);
         copyCoreFile(source, relativeTarget, created);
+    }
+
+    /**
+     * 创建实例工作目录
+     *
+     * @param relativeDirectory 实例目录相对路径
+     */
+    private void createWorkingDirectory(Path relativeDirectory) {
+        Path directory = properties.dataRoot().resolve(relativeDirectory);
+        try {
+            Files.createDirectories(directory.getParent());
+            Files.createDirectory(directory);
+        } catch (FileAlreadyExistsException exception) {
+            throw new BusinessException(ResultCode.CONFLICT, "实例工作目录已存在");
+        } catch (IOException exception) {
+            throw new IllegalStateException("创建实例工作目录失败", exception);
+        }
     }
 
     /**
@@ -59,11 +74,7 @@ public class InstanceCoreFileManager {
      */
     private Path resolveCoreFile(CoreInfo core) {
         Path sourceRelative = Path.of(core.filePath()).normalize();
-        Path coreDirectory = Path.of(MineHubConfig.CORE_DIRECTORY);
-        if (sourceRelative.isAbsolute() || !sourceRelative.startsWith(coreDirectory) || sourceRelative.equals(coreDirectory)) {
-            throw new BusinessException(ResultCode.CONFLICT, "核心文件路径无效");
-        }
-        Path source = dataDirectory.resolve(sourceRelative);
+        Path source = properties.dataRoot().resolve(sourceRelative);
         if (!Files.isRegularFile(source, LinkOption.NOFOLLOW_LINKS)) {
             throw new BusinessException(ResultCode.CONFLICT, "核心文件不存在或不可用");
         }
@@ -74,8 +85,8 @@ public class InstanceCoreFileManager {
      * 注册事务回滚时的实例目录清理
      *
      * @param relativeDirectory 实例目录相对路径
-     * @param relativeTarget 核心文件相对路径
-     * @param created 是否已创建核心文件
+     * @param relativeTarget    核心文件相对路径
+     * @param created           是否已创建核心文件
      */
     private void registerRollbackCleanup(Path relativeDirectory, Path relativeTarget, AtomicBoolean created) {
         try {
@@ -92,13 +103,13 @@ public class InstanceCoreFileManager {
     /**
      * 复制核心文件到实例目录
      *
-     * @param source 核心库中的源文件
+     * @param source         核心库中的源文件
      * @param relativeTarget 核心文件相对路径
-     * @param created 是否已创建核心文件
+     * @param created        是否已创建核心文件
      */
     private void copyCoreFile(Path source, Path relativeTarget, AtomicBoolean created) {
         try (InputStream input = Files.newInputStream(source, LinkOption.NOFOLLOW_LINKS)) {
-            Path target = dataDirectory.resolve(relativeTarget);
+            Path target = properties.dataRoot().resolve(relativeTarget);
             try (OutputStream output = Files.newOutputStream(target, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE, LinkOption.NOFOLLOW_LINKS)) {
                 created.set(true);
                 input.transferTo(output);
@@ -111,14 +122,14 @@ public class InstanceCoreFileManager {
     /**
      * 删除本次创建的核心文件和空工作目录
      *
-     * @param directory 实例目录相对路径
-     * @param target 核心文件相对路径
+     * @param directory   实例目录相对路径
+     * @param target      核心文件相对路径
      * @param fileCreated 是否已创建核心文件
      */
     private void cleanup(Path directory, Path target, boolean fileCreated) {
         try {
-            if (fileCreated) Files.deleteIfExists(dataDirectory.resolve(target));
-            Files.deleteIfExists(dataDirectory.resolve(directory));
+            if (fileCreated) Files.deleteIfExists(properties.dataRoot().resolve(target));
+            Files.deleteIfExists(properties.dataRoot().resolve(directory));
         } catch (IOException | RuntimeException exception) {
             log.error("清理新建实例目录失败: {}", directory, exception);
         }

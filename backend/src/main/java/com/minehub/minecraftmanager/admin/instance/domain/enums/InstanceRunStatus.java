@@ -22,7 +22,7 @@ public enum InstanceRunStatus {
     FAILED(4, "已宕机");
 
     @EnumValue
-    private final int code; // 运行状态编码
-    private final String description; // 状态描述
+    private final int code;             // 运行状态编码
+    private final String description;   // 状态描述
 
 }

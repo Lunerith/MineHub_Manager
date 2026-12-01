@@ -2,7 +2,7 @@ package com.minehub.minecraftmanager.admin.java.interfaces.controller;
 
 import com.minehub.minecraftmanager.admin.common.infrastructure.results.Result;
 import com.minehub.minecraftmanager.admin.java.application.service.JavaEnvironmentService;
-import com.minehub.minecraftmanager.admin.java.interfaces.assembler.JavaEnvironmentInterfaceAssembler;
+import com.minehub.minecraftmanager.admin.java.interfaces.assembler.JavaEnvironmentAssembler;
 import com.minehub.minecraftmanager.admin.java.interfaces.dto.JavaEnvironmentSaveDTO;
 import com.minehub.minecraftmanager.admin.java.interfaces.vo.JavaEnvironmentVO;
 import jakarta.validation.Valid;
@@ -35,7 +35,7 @@ public class JavaEnvironmentController {
     /** 查询全部 Java 环境 */
     @GetMapping
     public Result<List<JavaEnvironmentVO>> findAll() {
-        return Result.success(javaEnvironmentService.findAll().stream().map(JavaEnvironmentInterfaceAssembler::toVO).toList());
+        return Result.success(javaEnvironmentService.findAll().stream().map(JavaEnvironmentAssembler::toVO).toList());
     }
 
     /**
@@ -45,7 +45,7 @@ public class JavaEnvironmentController {
      */
     @GetMapping("/{id}")
     public Result<JavaEnvironmentVO> findById(@PathVariable Long id) {
-        return Result.success(JavaEnvironmentInterfaceAssembler.toVO(javaEnvironmentService.findById(id)));
+        return Result.success(JavaEnvironmentAssembler.toVO(javaEnvironmentService.findById(id)));
     }
 
     /**
@@ -55,9 +55,7 @@ public class JavaEnvironmentController {
      */
     @PostMapping
     public Result<JavaEnvironmentVO> create(@Valid @RequestBody JavaEnvironmentSaveDTO dto) {
-        return Result.success(JavaEnvironmentInterfaceAssembler.toVO(
-                javaEnvironmentService.create(JavaEnvironmentInterfaceAssembler.toEntity(dto))
-        ));
+        return Result.success(JavaEnvironmentAssembler.toVO(javaEnvironmentService.create(dto)));
     }
 
     /**
@@ -68,7 +66,7 @@ public class JavaEnvironmentController {
      */
     @PutMapping("/{id}")
     public Result<Void> update(@PathVariable Long id, @Valid @RequestBody JavaEnvironmentSaveDTO dto) {
-        javaEnvironmentService.update(id, JavaEnvironmentInterfaceAssembler.toEntity(dto));
+        javaEnvironmentService.update(id, dto);
         return Result.success();
     }
 
