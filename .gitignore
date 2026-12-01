@@ -30,6 +30,7 @@ tmp/
 
 # 本地环境和敏感配置
 /data/
+/backend/data/
 *.local
 .env.local
 .env.*.local

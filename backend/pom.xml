@@ -51,7 +51,7 @@
       <version>${mybatis.version}</version>
     </dependency>
 
-    <!-- 提供内存模式的 H2 数据库驱动 -->
+    <!-- 提供 H2 数据库驱动 -->
     <dependency>
       <groupId>com.h2database</groupId>
       <artifactId>h2</artifactId>

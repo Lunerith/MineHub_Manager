@@ -1,36 +1,23 @@
 # Spring Boot 配置
 spring:
-  # 应用信息
   application:
-    # 应用名称
     name: minehub-admin
-  # 上传文件与请求大小限制
   servlet:
     multipart:
       max-file-size: ${MINEHUB_UPLOAD_MAX_FILE_SIZE:512MB}
       max-request-size: ${MINEHUB_UPLOAD_MAX_REQUEST_SIZE:513MB}
-  # 数据源配置
   datasource:
-    # H2 内存数据库连接地址
-    url: jdbc:h2:mem:minehub;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
-    # H2 JDBC 驱动类
+    url: jdbc:h2:file:${minehub.data-dir}/minehub
     driver-class-name: org.h2.Driver
-    # 数据库用户名
     username: sa
-    # 数据库密码
     password: ""
-    # SQL 初始化配置
   sql:
-    # 数据库初始化配置
     init:
-      # 启动时执行建表脚本
       mode: always
-      # 初始化脚本位置
       schema-locations: classpath:sql/schema.sql
 
 # MineHub 配置
 minehub:
-  # 应用数据根目录, 可通过 MINEHUB_DATA_DIR 环境变量覆盖
   data-dir: ${MINEHUB_DATA_DIR:./data}
   websocket:
     heartbeat-send: ${MINEHUB_WEBSOCKET_HEARTBEAT_SEND:10000}
@@ -38,32 +25,21 @@ minehub:
 
 # MyBatis-Plus 配置
 mybatis-plus:
-  # MyBatis 原生配置项
   configuration:
-    # 将数据库下划线字段名映射为 Java 驼峰属性名
     map-underscore-to-camel-case: true
-  # MyBatis-Plus 全局策略
   global-config:
-    # 关闭启动时打印的 MyBatis-Plus Banner
     banner: false
-    # 数据库相关全局策略
     db-config:
-      # 主键默认使用雪花算法生成
       id-type: ASSIGN_ID
 
 # Web 服务配置
 server:
-  # HTTP 服务端口
   port: 8083
 
 # 日志配置
 logging:
-  # 日志级别配置
   level:
-    # 默认只输出框架和第三方组件的常规日志
     root: INFO
-    # MineHub 后端业务日志保留 DEBUG 级别
     com.minehub.minecraftmanager.admin: DEBUG
-  # 控制台日志输出格式
   pattern:
     console: '%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] %logger{36} : %msg%n%wEx'
