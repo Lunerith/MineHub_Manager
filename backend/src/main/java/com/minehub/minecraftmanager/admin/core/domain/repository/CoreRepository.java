@@ -25,13 +25,6 @@ public interface CoreRepository {
     Optional<CoreInfo> findById(Long id);
 
     /**
-     * 锁定并查询核心信息
-     *
-     * @param id 核心 ID
-     */
-    Optional<CoreInfo> findByIdForUpdate(Long id);
-
-    /**
      * 新增核心信息
      *
      * @param core 核心信息

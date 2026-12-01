@@ -2,7 +2,7 @@ package com.minehub.minecraftmanager.admin.core.infrastructure.persistence.repos
 
 import com.minehub.minecraftmanager.admin.core.domain.model.CoreInfo;
 import com.minehub.minecraftmanager.admin.core.domain.repository.CoreRepository;
-import com.minehub.minecraftmanager.admin.core.infrastructure.adapter.CorePersistenceAdapter;
+import com.minehub.minecraftmanager.admin.core.infrastructure.adapter.CoreAdapter;
 import com.minehub.minecraftmanager.admin.core.infrastructure.persistence.entity.CoreEntity;
 import com.minehub.minecraftmanager.admin.core.infrastructure.persistence.mapper.CoreMapper;
 import lombok.RequiredArgsConstructor;
@@ -27,7 +27,7 @@ public class CoreRepositoryImpl implements CoreRepository {
     /** 查询全部核心信息 */
     @Override
     public List<CoreInfo> findAll() {
-        return coreMapper.selectList(null).stream().map(CorePersistenceAdapter::toDomain).toList();
+        return coreMapper.selectList(null).stream().map(CoreAdapter::toDomain).toList();
     }
 
     /**
@@ -37,17 +37,7 @@ public class CoreRepositoryImpl implements CoreRepository {
      */
     @Override
     public Optional<CoreInfo> findById(Long id) {
-        return Optional.ofNullable(coreMapper.selectById(id)).map(CorePersistenceAdapter::toDomain);
-    }
-
-    /**
-     * 锁定并查询核心信息
-     *
-     * @param id 核心 ID
-     */
-    @Override
-    public Optional<CoreInfo> findByIdForUpdate(Long id) {
-        return Optional.ofNullable(coreMapper.selectForUpdate(id)).map(CorePersistenceAdapter::toDomain);
+        return Optional.ofNullable(coreMapper.selectById(id)).map(CoreAdapter::toDomain);
     }
 
     /**
@@ -57,9 +47,9 @@ public class CoreRepositoryImpl implements CoreRepository {
      */
     @Override
     public CoreInfo insert(CoreInfo core) {
-        CoreEntity entity = CorePersistenceAdapter.toEntity(core);
+        CoreEntity entity = CoreAdapter.toEntity(core);
         coreMapper.insert(entity);
-        return CorePersistenceAdapter.toDomain(entity);
+        return CoreAdapter.toDomain(entity);
     }
 
     /**
@@ -69,7 +59,7 @@ public class CoreRepositoryImpl implements CoreRepository {
      */
     @Override
     public boolean update(CoreInfo core) {
-        CoreEntity entity = CorePersistenceAdapter.toEntity(core);
+        CoreEntity entity = CoreAdapter.toEntity(core);
         return coreMapper.updateById(entity) > 0;
     }
 

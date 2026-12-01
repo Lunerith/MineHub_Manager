@@ -2,7 +2,7 @@ package com.minehub.minecraftmanager.admin.core.interfaces.controller;
 
 import com.minehub.minecraftmanager.admin.common.infrastructure.results.Result;
 import com.minehub.minecraftmanager.admin.core.application.service.CoreService;
-import com.minehub.minecraftmanager.admin.core.interfaces.assembler.CoreInterfaceAssembler;
+import com.minehub.minecraftmanager.admin.core.interfaces.assembler.CoreAssembler;
 import com.minehub.minecraftmanager.admin.core.interfaces.dto.CoreSaveDTO;
 import com.minehub.minecraftmanager.admin.core.interfaces.vo.CoreVO;
 import jakarta.validation.Valid;
@@ -39,7 +39,7 @@ public class CoreController {
     /** 查询全部核心信息 */
     @GetMapping
     public Result<List<CoreVO>> findAll() {
-        return Result.success(coreService.findAll().stream().map(CoreInterfaceAssembler::toVO).toList());
+        return Result.success(coreService.findAll().stream().map(CoreAssembler::toVO).toList());
     }
 
     /**
@@ -49,29 +49,29 @@ public class CoreController {
      */
     @GetMapping("/{id}")
     public Result<CoreVO> findById(@PathVariable Long id) {
-        return Result.success(CoreInterfaceAssembler.toVO(coreService.findById(id)));
+        return Result.success(CoreAssembler.toVO(coreService.findById(id)));
     }
 
     /**
      * 上传文件并创建核心信息
      *
-     * @param dto 核心信息请求
+     * @param dto  核心信息请求
      * @param file 核心文件
      */
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public Result<CoreVO> create(@Valid @ModelAttribute CoreSaveDTO dto, @RequestParam("file") MultipartFile file) {
-        return Result.success(CoreInterfaceAssembler.toVO(coreService.create(CoreInterfaceAssembler.toInput(dto), file)));
+        return Result.success(CoreAssembler.toVO(coreService.create(dto, file)));
     }
 
     /**
      * 更新核心信息
      *
-     * @param id 核心 ID
+     * @param id  核心 ID
      * @param dto 核心信息请求
      */
     @PutMapping("/{id}")
     public Result<Void> update(@PathVariable Long id, @Valid @RequestBody CoreSaveDTO dto) {
-        coreService.update(id, CoreInterfaceAssembler.toInput(dto));
+        coreService.update(id, dto);
         return Result.success();
     }
 

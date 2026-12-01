@@ -1,11 +1,12 @@
 package com.minehub.minecraftmanager.admin.core.domain.enums;
 
 import com.baomidou.mybatisplus.annotation.EnumValue;
+import com.minehub.minecraftmanager.admin.common.domain.exception.BusinessException;
+import com.minehub.minecraftmanager.admin.common.infrastructure.results.ResultCode;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 import java.util.Arrays;
-import java.util.Optional;
 
 /**
  * 定义 Minecraft 服务端核心类型
@@ -25,9 +26,16 @@ public enum CoreType {
     private final int code;             // 核心类型编码
     private final String description;   // 核心类型描述
 
-    /** 根据编码查找服务端核心类型 */
-    public static Optional<CoreType> fromCode(int code) {
-        return Arrays.stream(values()).filter(coreType -> coreType.code == code).findFirst();
+    /**
+     * 根据编码查找服务端核心类型
+     *
+     * @param code 核心类型编码
+     */
+    public static CoreType findCode(Integer code) {
+        if (code == null) throw new BusinessException(ResultCode.BAD_REQUEST, "核心类型无效");
+        return Arrays.stream(values())
+            .filter(coreType -> coreType.code == code).findFirst()
+            .orElseThrow(() -> new BusinessException(ResultCode.BAD_REQUEST, "核心类型无效"));
     }
 
 }

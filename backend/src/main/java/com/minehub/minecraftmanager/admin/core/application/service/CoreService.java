@@ -3,23 +3,20 @@ package com.minehub.minecraftmanager.admin.core.application.service;
 import com.minehub.minecraftmanager.admin.common.domain.enums.FileType;
 import com.minehub.minecraftmanager.admin.common.infrastructure.results.ResultCode;
 import com.minehub.minecraftmanager.admin.common.infrastructure.config.MineHubConfig;
-import com.minehub.minecraftmanager.admin.common.application.storage.FileStorageService;
+import com.minehub.minecraftmanager.admin.common.application.service.FileUploadService;
 import com.minehub.minecraftmanager.admin.common.domain.exception.BusinessException;
-import com.minehub.minecraftmanager.admin.core.application.input.CoreInput;
 import com.minehub.minecraftmanager.admin.core.application.assembler.CoreAssembler;
-import com.minehub.minecraftmanager.admin.core.application.directory.CoreFileDeletionManager;
+import com.minehub.minecraftmanager.admin.core.interfaces.dto.CoreSaveDTO;
 import com.minehub.minecraftmanager.admin.core.domain.model.CoreInfo;
 import com.minehub.minecraftmanager.admin.core.domain.repository.CoreRepository;
 import com.minehub.minecraftmanager.admin.core.domain.enums.CoreType;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.support.TransactionSynchronization;
-import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Set;
@@ -31,15 +28,13 @@ import java.util.Set;
  * @since 1.0.0
  */
 
-@Slf4j
 @Service
 @RequiredArgsConstructor
 public class CoreService {
 
     private final CoreAssembler coreAssembler;
     private final CoreRepository coreRepository;
-    private final FileStorageService fileStorageService;
-    private final CoreFileDeletionManager coreFileDeletionManager;
+    private final FileUploadService fileUploadService;
 
     /** 查询全部核心信息 */
     public List<CoreInfo> findAll() {
@@ -58,40 +53,39 @@ public class CoreService {
     /**
      * 上传文件并创建核心信息
      *
-     * @param input 核心信息输入
+     * @param dto  核心信息请求
      * @param file 核心文件
      */
     @Transactional
-    public CoreInfo create(CoreInput input, MultipartFile file) {
-        CoreType type = coreAssembler.validate(input);
+    public CoreInfo create(CoreSaveDTO dto, MultipartFile file) {
+        CoreType type = coreAssembler.toCoreType(dto);
         if (file.isEmpty()) throw new BusinessException(ResultCode.BAD_REQUEST, "核心文件不能为空");
 
         Path path;
-        try { path = fileStorageService.save(file, Path.of(MineHubConfig.CORE_DIRECTORY), Set.of(FileType.JAR)); }
+        try { path = fileUploadService.save(file, Path.of(MineHubConfig.CORE_DIRECTORY), Set.of(FileType.JAR)); }
         catch (IllegalArgumentException exception) { throw new BusinessException(ResultCode.BAD_REQUEST, exception.getMessage()); }
+        catch (FileAlreadyExistsException exception) { throw new BusinessException(ResultCode.CONFLICT, "同名核心文件已存在"); }
         catch (IOException exception) { throw new IllegalStateException("保存核心文件失败", exception); }
 
-        try { TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
-            @Override
-            public void afterCompletion(int status) { if (status == STATUS_ROLLED_BACK) cleanup(path); }});
+        try {
+            return coreRepository.insert(coreAssembler.toDomain(dto, null, path.toString(), type));
         } catch (RuntimeException exception) {
-            cleanup(path);
+            try { fileUploadService.delete(path); }
+            catch (IOException cleanupException) { exception.addSuppressed(cleanupException); }
             throw exception;
         }
-
-        return coreRepository.insert(coreAssembler.toDomain(input, null, path.toString(), type));
     }
 
     /**
      * 更新核心信息
      *
-     * @param id 核心 ID
-     * @param input 核心信息输入
+     * @param id  核心 ID
+     * @param dto 核心信息请求
      */
-    public void update(Long id, CoreInput input) {
+    public void update(Long id, CoreSaveDTO dto) {
         CoreInfo existing = findById(id);
-        CoreType type = coreAssembler.validate(input);
-        CoreInfo updated = coreAssembler.toDomain(input, existing, existing.filePath(), type);
+        CoreType type = coreAssembler.toCoreType(dto);
+        CoreInfo updated = coreAssembler.toDomain(dto, existing, existing.filePath(), type);
         if (!coreRepository.update(updated)) throw new BusinessException(ResultCode.NOT_FOUND, "核心不存在");
     }
 
@@ -102,18 +96,10 @@ public class CoreService {
      */
     @Transactional
     public void delete(Long id) {
-        CoreInfo core = coreRepository.findByIdForUpdate(id).orElseThrow(() -> new BusinessException(ResultCode.NOT_FOUND, "核心不存在"));
-        coreFileDeletionManager.stageDeletion(core.filePath());
+        CoreInfo core = findById(id);
+        try { fileUploadService.delete(Path.of(core.filePath())); }
+        catch (IOException exception) { throw new IllegalStateException("删除核心文件失败", exception); }
         if (!coreRepository.deleteById(id)) throw new BusinessException(ResultCode.NOT_FOUND, "核心不存在");
     }
 
-    /**
-     * 清理本次上传的核心文件
-     *
-     * @param path 核心文件相对路径
-     */
-    private void cleanup(Path path) {
-        try { fileStorageService.delete(path); }
-        catch (IOException | RuntimeException exception) { log.error("清理上传的核心文件失败: {}", path, exception); }
-    }
 }
