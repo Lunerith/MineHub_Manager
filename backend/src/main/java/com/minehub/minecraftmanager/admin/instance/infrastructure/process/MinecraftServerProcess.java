@@ -21,14 +21,13 @@ import java.util.concurrent.TimeUnit;
 @Slf4j
 public class MinecraftServerProcess {
 
-    private final List<String> command;
-    private final Path workingDirectory;
-    private final Charset charset;
-    private final Listener listener;
-
     private Process process;
     private boolean started;
     private boolean stopping;
+    private final Charset charset;
+    private final Listener listener;
+    private final List<String> command;
+    private final Path workingDirectory;
 
     /**
      * 创建服务端进程管理对象
@@ -55,6 +54,9 @@ public class MinecraftServerProcess {
             started = true;
         }
 
+        try { listener.onStreams(startedProcess.getOutputStream(), startedProcess.getInputStream(), startedProcess.getErrorStream()); }
+        catch (RuntimeException exception) { notifyError("服务端已启动, 但控制台连接失败", exception); }
+
         startedProcess.onExit().whenComplete((exited, error) -> {
             if (error != null) {
                 notifyError("监听服务端退出失败", error);
@@ -63,12 +65,6 @@ public class MinecraftServerProcess {
             try { listener.onExit(exited.exitValue()); }
             catch (RuntimeException exception) { notifyError("处理服务端退出通知失败", exception); }
         });
-
-        try {
-            listener.onStreams(startedProcess.getOutputStream(), startedProcess.getInputStream(), startedProcess.getErrorStream());
-        } catch (RuntimeException exception) {
-            notifyError("服务端已启动, 但控制台连接失败", exception);
-        }
     }
 
     /** 发送安全关服命令并等待进程退出 */
@@ -78,7 +74,17 @@ public class MinecraftServerProcess {
         writeLine("stop");
         stopping = true;
         Process stoppingProcess = process;
-        Thread.ofVirtual().start(() -> waitForStop(stoppingProcess));
+        Thread.ofVirtual().start(() -> {
+            try {
+                if (stoppingProcess.waitFor(InstanceProcessConfig.STOP_TIMEOUT_SECONDS, TimeUnit.SECONDS)) return;
+                if (!stoppingProcess.isAlive()) return;
+                try { listener.onStopTimeout(); }
+                catch (RuntimeException exception) { notifyError("处理关服超时通知失败", exception); }
+            } catch (InterruptedException exception) {
+                Thread.currentThread().interrupt();
+                notifyError("等待服务端停止时被中断", exception);
+            }
+        });
     }
 
     /**
@@ -112,25 +118,6 @@ public class MinecraftServerProcess {
     }
 
     /**
-     * 等待进程安全退出并报告关服超时
-     *
-     * @param stoppingProcess 等待退出的进程
-     */
-    private void waitForStop(Process stoppingProcess) {
-        try {
-            if (stoppingProcess.waitFor(InstanceProcessConfig.STOP_TIMEOUT_SECONDS, TimeUnit.SECONDS)) return;
-            synchronized (this) {
-                if (!stoppingProcess.isAlive()) return;
-            }
-            try { listener.onStopTimeout(); }
-            catch (RuntimeException exception) { notifyError("处理关服超时通知失败", exception); }
-        } catch (InterruptedException exception) {
-            Thread.currentThread().interrupt();
-            notifyError("等待服务端停止时被中断", exception);
-        }
-    }
-
-    /**
      * 向上层报告异步错误
      *
      * @param message 错误说明
@@ -146,7 +133,7 @@ public class MinecraftServerProcess {
     public interface Listener {
 
         /**
-         * 接收进程输入流和输出流, 快速返回并由上层并发消费两个输出流
+         * 在退出通知前接收进程流, 快速返回并由上层并发读取两个输出流直到结束
          *
          * @param input  进程输入流, 通过 write 方法写入
          * @param output 进程标准输出流

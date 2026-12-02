@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -79,6 +80,37 @@ class MinecraftServerProcessTest {
         } finally {
             listener.release();
         }
+    }
+
+    /** 进程快速退出时先完成流回调再通知退出 */
+    @Test
+    void reportsExitAfterStreamsCallback() throws Exception {
+        AtomicBoolean exitedDuringStreams = new AtomicBoolean();
+        CountDownLatch exitCallback = new CountDownLatch(1);
+        TestListener listener = new TestListener() {
+            @Override
+            public void onStreams(OutputStream input, InputStream output, InputStream error) {
+                super.onStreams(input, output, error);
+                try {
+                    output.readAllBytes();
+                    exitedDuringStreams.set(exitCallback.await(500, TimeUnit.MILLISECONDS));
+                } catch (IOException | InterruptedException exception) {
+                    throw new IllegalStateException(exception);
+                }
+            }
+
+            @Override
+            public void onExit(int code) {
+                exitCallback.countDown();
+                super.onExit(code);
+            }
+        };
+        MinecraftServerProcess server = createServer(listener, "exit-immediately");
+        server.start();
+        assertFalse(exitedDuringStreams.get());
+        assertTrue(listener.exit.await(10, TimeUnit.SECONDS));
+        assertEquals(0, listener.exitCode.get());
+        assertFalse(listener.failure.isDone());
     }
 
     /** 流回调失败时报告错误并继续监听进程退出 */
@@ -198,6 +230,7 @@ class MinecraftServerProcessTest {
         public static void main(String[] args) throws IOException {
             System.out.println("ready");
             System.err.println("error-ready");
+            if (args[0].equals("exit-immediately")) return;
             BufferedReader input = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));
             String line;
             while ((line = input.readLine()) != null) {
