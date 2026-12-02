@@ -27,7 +27,7 @@ import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/java-environments")
+@RequestMapping("/api/java")
 public class JavaEnvironmentController {
 
     private final JavaEnvironmentService javaEnvironmentService;

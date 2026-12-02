@@ -93,7 +93,7 @@ class InstanceJavaEnvironmentIntegrationTest {
         String workingDirectory = properties.dataRoot().resolve(MineHubConfig.INSTANCE_DIRECTORY).resolve(instanceId.toString()).toString().replace("\\", "\\\\");
         assertTrue(response.contains("\"workingDirectory\":\"" + workingDirectory + "\""));
         assertTrue(response.contains("\"runStatus\":0"));
-        assertEquals(409, mvc.perform(delete("/api/java-environments/{id}", javaEnvironment.id())).andReturn().getResponse().getStatus());
+        assertEquals(409, mvc.perform(delete("/api/java/{id}", javaEnvironment.id())).andReturn().getResponse().getStatus());
         javaRequest.setJavaVersion("21.0.6");
         javaService.update(javaEnvironment.id(), javaRequest);
         String storedDirectory = "instances/" + instanceId + "-stored";
@@ -107,6 +107,6 @@ class InstanceJavaEnvironmentIntegrationTest {
         assertTrue(listResponse.contains("\"javaVersion\":\"21.0.6\""));
         assertTrue(listResponse.contains("\"runStatus\":0"));
         assertEquals(200, mvc.perform(delete("/api/instances/{id}", instanceId)).andReturn().getResponse().getStatus());
-        assertEquals(200, mvc.perform(delete("/api/java-environments/{id}", javaEnvironment.id())).andReturn().getResponse().getStatus());
+        assertEquals(200, mvc.perform(delete("/api/java/{id}", javaEnvironment.id())).andReturn().getResponse().getStatus());
     }
 }

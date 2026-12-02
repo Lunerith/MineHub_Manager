@@ -3,13 +3,13 @@
 import { PageLayout } from '@/layouts'
 import { h, onMounted, ref } from 'vue'
 import { useConfirm, useDrawer, useMessage } from '@minehub/ui'
-import type { JavaEnvironment, JavaEnvironmentSave } from '@/types'
+import type { JavaEnvironment, JavaEnvironmentSave, JavaEnvironmentTestResult } from '@/types'
 import { javaEnvironmentActions } from './constants/javaEnvironmentActions'
 import JavaEnvironmentContent from './components/JavaEnvironmentContent.vue'
 import JavaEnvironmentActions from './components/JavaEnvironmentActions.vue'
 import JavaEnvironmentConfigDrawer from './components/JavaEnvironmentConfigDrawer.vue'
 import JavaEnvironmentDetailsDrawer from './components/JavaEnvironmentDetailsDrawer.vue'
-import { createJavaEnvironment, deleteJavaEnvironment, getJavaEnvironments, updateJavaEnvironment } from '@/api'
+import { createJavaEnvironment, deleteJavaEnvironment, getJavaEnvironments, testJavaEnvironment, updateJavaEnvironment } from '@/api'
 
 let refreshAfterLoading = false
 
@@ -70,8 +70,40 @@ async function submitJavaEnvironment(data: JavaEnvironmentSave, success: () => v
 // 打开 Java 环境配置抽屉
 function openConfigDrawer(environment?: JavaEnvironment) {
   submitError.value = ''
+  const isTesting = ref(false)
+  const testError = ref('')
+  const testResult = ref<JavaEnvironmentTestResult | null>(null)
+  let testSequence = 0
+
+  // 清除测试状态并忽略旧请求
+  function clearTest() {
+    testSequence++
+    isTesting.value = false
+    testError.value = ''
+    testResult.value = null
+  }
+
+  // 测试当前填写的 Java 可执行文件路径
+  async function testPath(executablePath: string) {
+    const sequence = ++testSequence
+    isTesting.value = true
+    testError.value = ''
+    testResult.value = null
+    try {
+      const response = await testJavaEnvironment({ executablePath })
+      const result = response.data.data
+      if (!result || typeof result.available !== 'boolean') throw new Error('Java 环境测试结果格式错误')
+      if (sequence === testSequence) testResult.value = result
+    } catch (error: unknown) {
+      if (sequence === testSequence) testError.value = error instanceof Error ? error.message : '测试 Java 环境失败'
+    } finally {
+      if (sequence === testSequence) isTesting.value = false
+    }
+  }
+
   drawer.open({
     width: '600px',
+    onClose: clearTest,
     onSuccess: () => {
       message.success(environment ? 'Java 环境更新成功' : 'Java 环境保存成功')
       void loadJavaEnvironments()
@@ -80,7 +112,12 @@ function openConfigDrawer(environment?: JavaEnvironment) {
       environment,
       submitting: isSubmitting.value,
       submitError: submitError.value,
+      testing: isTesting.value,
+      testError: testError.value,
+      testResult: testResult.value,
       onClose: close,
+      onPathChange: clearTest,
+      onTest: (path) => { void testPath(path) },
       onSubmit: (data) => { void submitJavaEnvironment(data, success, environment?.id) }
     })
   })

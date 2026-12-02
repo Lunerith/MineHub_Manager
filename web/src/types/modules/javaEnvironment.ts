@@ -10,3 +10,15 @@ export interface JavaEnvironment extends JavaEnvironmentSave {
   createTime: string
   updateTime: string
 }
+
+// 定义 Java 环境测试参数
+export interface JavaEnvironmentTest {
+  executablePath: string
+}
+
+// 定义 Java 环境测试结果
+export interface JavaEnvironmentTestResult {
+  available: boolean
+  reason: string | null
+  detectedVersion: string | null
+}

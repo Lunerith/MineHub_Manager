@@ -47,22 +47,22 @@ class JavaEnvironmentControllerTest {
     @Transactional
     void managesJavaEnvironments() throws Exception {
         String request = "{\"javaVersion\":\"21.0.5\",\"executablePath\":\"/opt/java/bin/java\"}";
-        var created = mvc.perform(post("/api/java-environments").contentType(MediaType.APPLICATION_JSON).content(request)).andReturn();
+        var created = mvc.perform(post("/api/java").contentType(MediaType.APPLICATION_JSON).content(request)).andReturn();
         assertEquals(200, created.getResponse().getStatus());
         Long id = service.findAll().stream().filter(item -> "/opt/java/bin/java".equals(item.executablePath())).findFirst().orElseThrow().id();
         assertTrue(created.getResponse().getContentAsString(StandardCharsets.UTF_8).contains("\"id\":\"" + id + "\""));
-        assertEquals(200, mvc.perform(get("/api/java-environments")).andReturn().getResponse().getStatus());
-        assertTrue(mvc.perform(get("/api/java-environments/{id}", id)).andReturn().getResponse()
+        assertEquals(200, mvc.perform(get("/api/java")).andReturn().getResponse().getStatus());
+        assertTrue(mvc.perform(get("/api/java/{id}", id)).andReturn().getResponse()
                 .getContentAsString(StandardCharsets.UTF_8).contains("21.0.5"));
 
         String updated = "{\"javaVersion\":\"21.0.6\",\"executablePath\":\"/opt/java21/bin/java\"}";
-        assertEquals(200, mvc.perform(put("/api/java-environments/{id}", id).contentType(MediaType.APPLICATION_JSON)
+        assertEquals(200, mvc.perform(put("/api/java/{id}", id).contentType(MediaType.APPLICATION_JSON)
                 .content(updated)).andReturn().getResponse().getStatus());
         assertEquals("21.0.6", service.findById(id).javaVersion());
-        assertEquals(400, mvc.perform(post("/api/java-environments").contentType(MediaType.APPLICATION_JSON)
+        assertEquals(400, mvc.perform(post("/api/java").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"javaVersion\":\"\",\"executablePath\":\"/opt/java/bin/java\"}")).andReturn().getResponse().getStatus());
-        assertEquals(400, mvc.perform(get("/api/java-environments/invalid")).andReturn().getResponse().getStatus());
-        assertEquals(200, mvc.perform(delete("/api/java-environments/{id}", id)).andReturn().getResponse().getStatus());
-        assertEquals(404, mvc.perform(get("/api/java-environments/{id}", id)).andReturn().getResponse().getStatus());
+        assertEquals(400, mvc.perform(get("/api/java/invalid")).andReturn().getResponse().getStatus());
+        assertEquals(200, mvc.perform(delete("/api/java/{id}", id)).andReturn().getResponse().getStatus());
+        assertEquals(404, mvc.perform(get("/api/java/{id}", id)).andReturn().getResponse().getStatus());
     }
 }
