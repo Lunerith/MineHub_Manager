@@ -1,6 +1,6 @@
 package com.minehub.minecraftmanager.admin.instance.interfaces.assembler;
 
-import com.minehub.minecraftmanager.admin.instance.domain.enums.InstanceRunStatus;
+import com.minehub.minecraftmanager.admin.instance.domain.model.InstanceRuntimeInfo;
 import com.minehub.minecraftmanager.admin.instance.domain.enums.InstanceType;
 import com.minehub.minecraftmanager.admin.instance.domain.model.InstanceConfig;
 import com.minehub.minecraftmanager.admin.instance.interfaces.vo.InstanceDetailVO;
@@ -22,9 +22,9 @@ public class InstanceConfigInterfaceAssembler {
      *
      * @param instanceConfig 单例服配置
      * @param javaVersion    Java 版本
-     * @param runStatus      运行状态
+     * @param runtime        运行信息
      */
-    public InstanceListVO toListVO(InstanceConfig instanceConfig, String javaVersion, InstanceRunStatus runStatus) {
+    public InstanceListVO toListVO(InstanceConfig instanceConfig, String javaVersion, InstanceRuntimeInfo runtime) {
         return InstanceListVO.builder()
                 .id(String.valueOf(instanceConfig.getId()))
                 .name(instanceConfig.getName())
@@ -38,7 +38,9 @@ public class InstanceConfigInterfaceAssembler {
                 .maxMemoryMb(instanceConfig.getMaxMemoryMb())
                 .port(instanceConfig.getPort())
                 .maxPlayers(instanceConfig.getMaxPlayers())
-                .runStatus(runStatus.getCode())
+                .runStatus(runtime.status().getCode())
+                .runtimeEpoch(runtime.epoch())
+                .runtimeVersion(runtime.version())
                 .build();
     }
 
@@ -48,9 +50,9 @@ public class InstanceConfigInterfaceAssembler {
      * @param instanceConfig   单例服配置
      * @param javaVersion      Java 版本
      * @param workingDirectory 实例工作目录
-     * @param runStatus        运行状态
+     * @param runtime          运行信息
      */
-    public InstanceDetailVO toDetailVO(InstanceConfig instanceConfig, String javaVersion, String workingDirectory, InstanceRunStatus runStatus) {
+    public InstanceDetailVO toDetailVO(InstanceConfig instanceConfig, String javaVersion, String workingDirectory, InstanceRuntimeInfo runtime) {
         return InstanceDetailVO.builder()
                 .id(String.valueOf(instanceConfig.getId()))
                 .name(instanceConfig.getName())
@@ -69,7 +71,9 @@ public class InstanceConfigInterfaceAssembler {
                 .maxPlayers(instanceConfig.getMaxPlayers())
                 .enableWhitelist(instanceConfig.getEnableWhitelist().getCode())
                 .onlineMode(instanceConfig.getOnlineMode().getCode())
-                .runStatus(runStatus.getCode())
+                .runStatus(runtime.status().getCode())
+                .runtimeEpoch(runtime.epoch())
+                .runtimeVersion(runtime.version())
                 .createTime(instanceConfig.getCreateTime())
                 .updateTime(instanceConfig.getUpdateTime())
                 .build();

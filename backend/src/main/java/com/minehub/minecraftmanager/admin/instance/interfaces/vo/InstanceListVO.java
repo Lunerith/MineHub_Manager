@@ -18,6 +18,8 @@ import lombok.Builder;
  * @param port              服务端口
  * @param maxPlayers        最大玩家数
  * @param runStatus         运行状态编码
+ * @param runtimeEpoch      后端启动标识
+ * @param runtimeVersion    实例运行信息版本
  *
  * @author 超超热爱生活
  * @since 1.0.0
@@ -37,5 +39,7 @@ public record InstanceListVO(
     int maxMemoryMb,
     int port,
     int maxPlayers,
-    int runStatus
+    int runStatus,
+    String runtimeEpoch,
+    String runtimeVersion
 ) {}

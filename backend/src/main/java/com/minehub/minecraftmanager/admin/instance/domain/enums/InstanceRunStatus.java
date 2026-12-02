@@ -19,7 +19,8 @@ public enum InstanceRunStatus {
     STARTING(1, "启动中"),
     RUNNING(2, "运行中"),
     STOPPING(3, "停止中"),
-    FAILED(4, "已宕机");
+    FAILED(4, "已宕机"),
+    UNKNOWN(5, "状态未知");
 
     @EnumValue
     private final int code;             // 运行状态编码

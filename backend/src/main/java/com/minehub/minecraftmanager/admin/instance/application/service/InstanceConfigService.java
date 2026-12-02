@@ -8,7 +8,9 @@ import com.minehub.minecraftmanager.admin.core.domain.model.CoreInfo;
 import com.minehub.minecraftmanager.admin.common.domain.exception.BusinessException;
 import com.minehub.minecraftmanager.admin.common.infrastructure.results.ResultCode;
 import com.minehub.minecraftmanager.admin.instance.domain.model.InstanceConfig;
+import com.minehub.minecraftmanager.admin.instance.application.runtime.InstanceRuntime;
 import com.minehub.minecraftmanager.admin.instance.domain.enums.InstanceRunStatus;
+import com.minehub.minecraftmanager.admin.instance.infrastructure.config.InstanceProcessConfig;
 import com.minehub.minecraftmanager.admin.instance.domain.repository.InstanceConfigRepository;
 import com.minehub.minecraftmanager.admin.instance.interfaces.dto.InstanceCreateDTO;
 import com.minehub.minecraftmanager.admin.instance.interfaces.dto.InstanceSaveDTO;
@@ -49,10 +51,11 @@ public class InstanceConfigService {
 
     private final CoreService coreService;
     private final MinehubProperties properties;
-    private final JavaEnvironmentService javaEnvironmentService;
     private final InstanceCoreService instanceCoreService;
+    private final JavaEnvironmentService javaEnvironmentService;
     private final InstanceConfigAssembler instanceConfigAssembler;
     private final InstanceConfigRepository instanceConfigRepository;
+    private final InstanceLifecycleService instanceLifecycleService;
 
     /** 查询全部单例服配置 */
     public List<InstanceListVO> findAll() {
@@ -64,7 +67,7 @@ public class InstanceConfigService {
             .stream()
             .map(config -> InstanceConfigInterfaceAssembler.toListVO(config, versions.get(
                 config.getJavaEnvironmentId()),
-                InstanceRunStatus.STOPPED)
+                instanceLifecycleService.getRuntime(config))
             ).toList();
     }
 
@@ -79,7 +82,7 @@ public class InstanceConfigService {
             .orElseThrow(() -> new BusinessException(ResultCode.NOT_FOUND, "单例服配置不存在"));
         String javaVersion = javaEnvironmentService.findById(instanceConfig.getJavaEnvironmentId()).javaVersion();
         return InstanceConfigInterfaceAssembler.toDetailVO(instanceConfig, javaVersion,
-                properties.dataRoot().resolve(instanceConfig.getWorkingDirectory()).toString(), InstanceRunStatus.STOPPED);
+                properties.dataRoot().resolve(instanceConfig.getWorkingDirectory()).toString(), instanceLifecycleService.getRuntime(instanceConfig));
     }
 
     /**
@@ -105,7 +108,7 @@ public class InstanceConfigService {
             instanceConfig,
             javaEnvironment.javaVersion(),
             properties.dataRoot().resolve(instanceConfig.getWorkingDirectory()).toString(),
-            InstanceRunStatus.STOPPED
+            instanceLifecycleService.getRuntime(instanceConfig)
         );
     }
 
@@ -129,32 +132,56 @@ public class InstanceConfigService {
      * @param id 实例 ID
      */
     public void delete(Long id) {
-        InstanceConfig instanceConfig = instanceConfigRepository
-            .findStandaloneById(id)
+        InstanceConfig existing = instanceConfigRepository.findStandaloneById(id)
             .orElseThrow(() -> new BusinessException(ResultCode.NOT_FOUND, "单例服配置不存在"));
-        if (!instanceConfigRepository.deleteStandaloneById(id)) throw new BusinessException(ResultCode.NOT_FOUND, "单例服配置不存在");
-        Path relativeDirectory = Path.of(instanceConfig.getWorkingDirectory());
-        Path directory = properties.dataRoot().resolve(relativeDirectory);
-        if (Files.notExists(directory, LinkOption.NOFOLLOW_LINKS)) return;
-        if (!Files.isDirectory(directory, LinkOption.NOFOLLOW_LINKS)) throw new BusinessException(ResultCode.CONFLICT, "实例配置已删除, 工作目录不可用");
-        try {
-            Files.walkFileTree(directory, new SimpleFileVisitor<>() {
-                @Override
-                public @NonNull FileVisitResult visitFile(@NonNull Path file, @NonNull BasicFileAttributes attributes) throws IOException {
-                    Files.delete(file);
-                    return FileVisitResult.CONTINUE;
-                }
+        InstanceRuntime runtime = instanceLifecycleService.runtimeFor(existing);
+        synchronized (runtime) {
+            InstanceRunStatus status = runtime.getStatus();
+            if (status == InstanceRunStatus.STARTING || status == InstanceRunStatus.RUNNING || status == InstanceRunStatus.STOPPING) {
+                throw new BusinessException(ResultCode.CONFLICT, "实例正在启动或运行, 无法删除");
+            }
+            InstanceConfig instanceConfig = instanceConfigRepository
+                .findStandaloneById(id)
+                .orElseThrow(() -> new BusinessException(ResultCode.NOT_FOUND, "单例服配置不存在"));
+            Path relativeDirectory = Path.of(instanceConfig.getWorkingDirectory());
+            Path directory = properties.dataRoot().resolve(relativeDirectory);
+            if (!Files.notExists(directory.resolve(InstanceProcessConfig.RUNNING_MARKER_FILE))) {
+                throw new BusinessException(ResultCode.CONFLICT, "实例存在运行标记, 请确认原服务端进程已退出后恢复");
+            }
+            if (!instanceConfigRepository.deleteStandaloneById(id)) throw new BusinessException(ResultCode.NOT_FOUND, "单例服配置不存在");
+            if (Files.notExists(directory, LinkOption.NOFOLLOW_LINKS)) return;
+            if (!Files.isDirectory(directory, LinkOption.NOFOLLOW_LINKS)) throw new BusinessException(ResultCode.CONFLICT, "实例配置已删除, 工作目录不可用");
+            try {
+                Files.walkFileTree(directory, new SimpleFileVisitor<>() {
+                    /**
+                     * 删除实例目录中的文件
+                     *
+                     * @param file       当前文件
+                     * @param attributes 文件属性
+                     */
+                    @Override
+                    public @NonNull FileVisitResult visitFile(@NonNull Path file, @NonNull BasicFileAttributes attributes) throws IOException {
+                        Files.delete(file);
+                        return FileVisitResult.CONTINUE;
+                    }
 
-                @Override
-                public @NonNull FileVisitResult postVisitDirectory(@NonNull Path directory, @Nullable IOException exception) throws IOException {
-                    if (exception != null) throw exception;
-                    Files.delete(directory);
-                    return FileVisitResult.CONTINUE;
-                }
-            });
-        } catch (IOException | RuntimeException exception) {
-            log.error("清理实例工作目录失败: {}", relativeDirectory, exception);
-            throw new BusinessException(ResultCode.INTERNAL_ERROR, "实例配置已删除, 工作目录清理失败, 请检查服务端日志后刷新列表");
+                    /**
+                     * 删除遍历完成的实例目录
+                     *
+                     * @param directory 当前目录
+                     * @param exception 遍历异常
+                     */
+                    @Override
+                    public @NonNull FileVisitResult postVisitDirectory(@NonNull Path directory, @Nullable IOException exception) throws IOException {
+                        if (exception != null) throw exception;
+                        Files.delete(directory);
+                        return FileVisitResult.CONTINUE;
+                    }
+                });
+            } catch (IOException | RuntimeException exception) {
+                log.error("清理实例工作目录失败: {}", relativeDirectory, exception);
+                throw new BusinessException(ResultCode.INTERNAL_ERROR, "实例配置已删除, 工作目录清理失败, 请检查服务端日志后刷新列表");
+            }
         }
     }
 }

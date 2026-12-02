@@ -9,6 +9,8 @@ import com.minehub.minecraftmanager.admin.instance.application.service.InstanceC
 import com.minehub.minecraftmanager.admin.common.infrastructure.config.MineHubConfig;
 import com.minehub.minecraftmanager.admin.common.infrastructure.properties.MinehubProperties;
 import com.minehub.minecraftmanager.admin.instance.application.service.InstanceConfigService;
+import com.minehub.minecraftmanager.admin.instance.application.service.InstanceLifecycleService;
+import com.minehub.minecraftmanager.admin.instance.infrastructure.messaging.InstanceEventPublisher;
 import com.minehub.minecraftmanager.admin.instance.domain.repository.InstanceConfigRepository;
 import com.minehub.minecraftmanager.admin.instance.domain.model.InstanceConfig;
 import com.minehub.minecraftmanager.admin.java.application.service.JavaEnvironmentService;
@@ -64,8 +66,9 @@ class InstanceJavaEnvironmentIntegrationTest {
         MinehubProperties properties = new MinehubProperties(root);
         CoreService coreService = mock(CoreService.class);
         when(coreService.findById(1L)).thenReturn(new CoreInfo(1L, "core", CoreType.PURPUR, "1.21.1", "core/server.jar", null, null, null));
-        InstanceConfigService instanceService = new InstanceConfigService(coreService, properties, javaService,
-                mock(InstanceCoreService.class), assembler, instanceRepository);
+        InstanceConfigService instanceService = new InstanceConfigService(coreService, properties, mock(InstanceCoreService.class),
+                javaService, assembler, instanceRepository,
+                new InstanceLifecycleService(properties, javaService, instanceRepository, mock(InstanceEventPublisher.class)));
         MockMvc mvc = MockMvcBuilders.standaloneSetup(new InstanceConfigController(instanceService), new JavaEnvironmentController(javaService))
                 .setControllerAdvice(new GlobalExceptionHandler()).build();
 
@@ -80,6 +83,12 @@ class InstanceJavaEnvironmentIntegrationTest {
                 .content(body.formatted("999999"))).andReturn().getResponse().getStatus());
         assertEquals(400, mvc.perform(post("/api/instances").contentType(MediaType.APPLICATION_JSON)
                 .content(body.formatted("").replace("\"javaEnvironmentId\":\"\",", ""))).andReturn().getResponse().getStatus());
+        assertEquals(400, mvc.perform(post("/api/instances").contentType(MediaType.APPLICATION_JSON)
+                .content(body.formatted("9999999999999999999"))).andReturn().getResponse().getStatus());
+        assertEquals(400, mvc.perform(post("/api/instances").contentType(MediaType.APPLICATION_JSON)
+                .content(body.formatted(javaEnvironment.id()).replace("\"coreId\":\"1\"", "\"coreId\":\"9999999999999999999\""))).andReturn().getResponse().getStatus());
+        assertEquals(404, mvc.perform(post("/api/instances").contentType(MediaType.APPLICATION_JSON)
+                .content(body.formatted(Long.MAX_VALUE))).andReturn().getResponse().getStatus());
         var created = mvc.perform(post("/api/instances").contentType(MediaType.APPLICATION_JSON)
                 .content(body.formatted(javaEnvironment.id()))).andReturn();
         assertEquals(200, created.getResponse().getStatus());

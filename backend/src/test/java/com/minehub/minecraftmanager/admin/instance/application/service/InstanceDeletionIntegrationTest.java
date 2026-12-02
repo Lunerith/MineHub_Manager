@@ -7,6 +7,7 @@ import com.minehub.minecraftmanager.admin.common.domain.enums.EnableStatus;
 import com.minehub.minecraftmanager.admin.core.domain.enums.CoreType;
 import com.minehub.minecraftmanager.admin.instance.domain.model.InstanceConfig;
 import com.minehub.minecraftmanager.admin.instance.domain.repository.InstanceConfigRepository;
+import com.minehub.minecraftmanager.admin.instance.infrastructure.messaging.InstanceEventPublisher;
 import com.minehub.minecraftmanager.admin.java.domain.model.JavaEnvironmentInfo;
 import com.minehub.minecraftmanager.admin.java.domain.repository.JavaEnvironmentRepository;
 import org.junit.jupiter.api.Test;
@@ -23,6 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
 
 /**
  * 验证实例记录删除与工作目录清理的衔接
@@ -57,7 +59,8 @@ class InstanceDeletionIntegrationTest {
         assertTrue(repository.update(instance));
         Path directory = Files.createDirectories(root.resolve("instances").resolve(instance.getId().toString()));
         Files.writeString(directory.resolve("world.dat"), "world");
-        var service = new InstanceConfigService(null, new MinehubProperties(root), null, null, null, repository);
+        var service = new InstanceConfigService(null, new MinehubProperties(root), null, null, null, repository,
+                new InstanceLifecycleService(new MinehubProperties(root), null, repository, mock(InstanceEventPublisher.class)));
 
         service.delete(instance.getId());
 
@@ -71,7 +74,8 @@ class InstanceDeletionIntegrationTest {
     void preservesDirectoryWhenRecordIsMissing() throws IOException {
         Path directory = Files.createDirectories(root.resolve("instances/999"));
         Files.writeString(directory.resolve("world.dat"), "world");
-        var service = new InstanceConfigService(null, new MinehubProperties(root), null, null, null, repository);
+        var service = new InstanceConfigService(null, new MinehubProperties(root), null, null, null, repository,
+                new InstanceLifecycleService(new MinehubProperties(root), null, repository, mock(InstanceEventPublisher.class)));
 
         BusinessException error = assertThrows(BusinessException.class, () -> service.delete(999L));
 

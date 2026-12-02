@@ -26,6 +26,8 @@ import java.util.List;
  * @param enableWhitelist   白名单状态编码
  * @param onlineMode        正版验证状态编码
  * @param runStatus         运行状态编码
+ * @param runtimeEpoch      后端启动标识
+ * @param runtimeVersion    实例运行信息版本
  * @param createTime        创建时间
  * @param updateTime        更新时间
  *
@@ -53,6 +55,8 @@ public record InstanceDetailVO(
     int enableWhitelist,
     int onlineMode,
     int runStatus,
+    String runtimeEpoch,
+    String runtimeVersion,
     Instant createTime,
     Instant updateTime
 ) {}

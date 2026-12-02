@@ -91,6 +91,11 @@ public class InstanceCoreService {
     private void registerRollbackCleanup(Path relativeDirectory, Path relativeTarget, AtomicBoolean created) {
         try {
             TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                /**
+                 * 在事务回滚后清理本次创建的实例文件
+                 *
+                 * @param status 事务完成状态
+                 */
                 @Override
                 public void afterCompletion(int status) { if (status == STATUS_ROLLED_BACK) cleanup(relativeDirectory, relativeTarget, created.get()); }
             });
