@@ -3,9 +3,15 @@ import type { AxiosRequestConfig } from 'axios'
 import { request } from '@/utils'
 import type { ApiResponse, Core, CoreSave } from '@/types'
 
-// 查询核心列表和详情
-export const getCores = () => request.get<ApiResponse<Core[]>>('/api/cores')
-export const getCore = (id: string) => request.get<ApiResponse<Core>>(`/api/cores/${encodeURIComponent(id)}`)
+// 查询核心列表
+export function getCores() {
+  return request.get<ApiResponse<Core[]>>('/api/cores')
+}
+
+// 查询核心详情
+export function getCore(id: string) {
+  return request.get<ApiResponse<Core>>(`/api/cores/${encodeURIComponent(id)}`)
+}
 
 // 上传文件并创建核心
 export function createCore(data: CoreSave, file: File, config: Pick<AxiosRequestConfig<FormData>, 'onUploadProgress'> = {}) {
@@ -21,6 +27,12 @@ export function createCore(data: CoreSave, file: File, config: Pick<AxiosRequest
   })
 }
 
-// 更新和删除核心
-export const updateCore = (id: string, data: CoreSave) => request.put<ApiResponse<void>>(`/api/cores/${encodeURIComponent(id)}`, data)
-export const deleteCore = (id: string) => request.delete<ApiResponse<void>>(`/api/cores/${encodeURIComponent(id)}`)
+// 更新核心信息
+export function updateCore(id: string, data: CoreSave) {
+  return request.put<ApiResponse<void>>(`/api/cores/${encodeURIComponent(id)}`, data)
+}
+
+// 删除核心
+export function deleteCore(id: string) {
+  return request.delete<ApiResponse<void>>(`/api/cores/${encodeURIComponent(id)}`)
+}
