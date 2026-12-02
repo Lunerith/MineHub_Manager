@@ -5,7 +5,7 @@ import type { Core, CoreSave } from '@/types'
 import { coreTypes } from '../constants/coreTypes'
 import { computed, reactive, ref, watch } from 'vue'
 import type { MFormInstance, MFormRules, MSelectValue } from '@minehub/ui'
-import { MButton, MCard, MEmpty, MForm, MFormItem, MInput, MSelect, MSpin, MTextarea } from '@minehub/ui'
+import { MAlert, MButton, MCard, MEmpty, MForm, MFormItem, MInput, MSelect, MSpin, MTextarea } from '@minehub/ui'
 
 // 定义组件属性
 const props = defineProps<{
@@ -88,7 +88,7 @@ async function submit() {
     </MEmpty>
     <MForm v-else-if="props.core" ref="formRef" class="core-edit-drawer__form" :model="form" :rules="rules" :disabled="props.submitting">
       <div class="core-edit-drawer__content">
-        <p class="core-edit-drawer__hint">仅修改核心库信息，不会替换核心文件或更新已有实例。请确保核心类型和游戏版本与文件一致。</p>
+        <MAlert>仅修改核心库信息，不会替换核心文件或更新已有实例。请确保核心类型和游戏版本与文件一致。</MAlert>
         <p v-if="props.submitError" class="core-edit-drawer__error" role="alert">{{ props.submitError }}</p>
         <section class="core-edit-drawer__section">
           <h3>核心信息</h3>
@@ -161,13 +161,6 @@ async function submit() {
     display: grid;
     gap: 0 var(--mh-semantic-spacing-default);
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  &__hint {
-    margin: 0;
-    color: var(--mh-semantic-color-text-secondary);
-    font-size: var(--mh-semantic-font-size-caption);
-    line-height: var(--mh-semantic-line-height-body);
   }
 
   &__error {

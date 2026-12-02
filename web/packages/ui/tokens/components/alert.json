@@ -1,0 +1,38 @@
+{
+  "components": {
+    "alert": {
+      "gap": { "$type": "dimension", "$value": "{semantic.spacing.default}" },
+      "paddingVertical": { "$type": "dimension", "$value": "{semantic.spacing.relaxed}" },
+      "paddingHorizontal": { "$type": "dimension", "$value": "{semantic.spacing.comfortable}" },
+      "descriptionGap": { "$type": "dimension", "$value": "{semantic.spacing.compact}" },
+      "closePadding": { "$type": "dimension", "$value": "{semantic.spacing.compact}" },
+      "radius": { "$type": "dimension", "$value": "{semantic.radius.default}" },
+      "fontSize": { "$type": "dimension", "$value": "{semantic.fontSize.body}" },
+      "lineHeight": { "$type": "number", "$value": "{semantic.lineHeight.body}" },
+      "titleWeight": { "$type": "fontWeight", "$value": "{semantic.fontWeight.medium}" },
+      "text": { "$type": "color", "$value": "{semantic.color.text.primary}" },
+      "closeColor": { "$type": "color", "$value": "{semantic.color.icon.secondary}" },
+      "closeHover": { "$type": "color", "$value": "{semantic.color.action.text.background.hover}" },
+      "info": {
+        "background": { "$type": "color", "$value": "{semantic.color.feedback.info.background}" },
+        "border": { "$type": "color", "$value": "{semantic.color.feedback.info.border}" },
+        "icon": { "$type": "color", "$value": "{semantic.color.feedback.info.icon}" }
+      },
+      "success": {
+        "background": { "$type": "color", "$value": "{semantic.color.feedback.success.background}" },
+        "border": { "$type": "color", "$value": "{semantic.color.feedback.success.border}" },
+        "icon": { "$type": "color", "$value": "{semantic.color.feedback.success.icon}" }
+      },
+      "warning": {
+        "background": { "$type": "color", "$value": "{semantic.color.feedback.warning.background}" },
+        "border": { "$type": "color", "$value": "{semantic.color.feedback.warning.border}" },
+        "icon": { "$type": "color", "$value": "{semantic.color.feedback.warning.icon}" }
+      },
+      "error": {
+        "background": { "$type": "color", "$value": "{semantic.color.feedback.error.background}" },
+        "border": { "$type": "color", "$value": "{semantic.color.feedback.error.border}" },
+        "icon": { "$type": "color", "$value": "{semantic.color.feedback.error.icon}" }
+      }
+    }
+  }
+}

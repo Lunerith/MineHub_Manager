@@ -46,6 +46,19 @@ import { MButton, MineHubUi } from '@minehub/ui'
 app.use(MineHubUi)
 ```
 
+## 提示
+
+`MAlert` 用于页面内持续显示提示信息, `type` 支持 `info`、`success`、`warning` 和 `error`, 默认为 `info`。`title` 设置可选标题, 默认插槽提供正文, `action` 插槽提供操作内容。`showIcon` 默认显示语义图标, 设为 `false` 可隐藏。
+
+```vue
+<MAlert type="warning" title="更换核心后" closable @close="showAlert = false" v-if="showAlert">
+  已创建的实例不会自动更新, 请在实例配置中手动调整
+  <template #action><MButton>查看实例</MButton></template>
+</MAlert>
+```
+
+`closable` 默认为 `false`, 启用后点击关闭按钮只触发 `close` 事件, 是否移除提示由调用方控制; 组件不会自动消失。
+
 ## 卡片
 
 `MCard` 的 `transparent` 默认为 `false`; 设置为 `true` 时背景透明并移除边框。

@@ -3,6 +3,7 @@ import type { Component } from 'vue'
 
 // 导出组件
 export * from './MCard'
+export * from './MAlert'
 export * from './MEmpty'
 export * from './MIcon'
 export * from './MButton'

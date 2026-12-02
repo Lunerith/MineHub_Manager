@@ -5,7 +5,7 @@ import { computed, reactive, ref } from 'vue'
 import type { MSelectOption } from '@minehub/ui'
 import { ChevronDown, Plus, Server, Trash2 } from 'lucide'
 import type { MFormInstance, MFormRule, MFormRules } from '@minehub/ui'
-import { MButton, MCard, MForm, MFormItem, MIcon, MInput, MInputNumber, MSelect, MSwitch } from '@minehub/ui'
+import { MAlert, MButton, MCard, MForm, MFormItem, MIcon, MInput, MInputNumber, MSelect, MSwitch } from '@minehub/ui'
 
 // 定义表单属性和事件
 const props = defineProps<{
@@ -112,11 +112,12 @@ function removeArgument(index: number) {
   <MCard title="创建实例" :icon="Server" class="instance-create-form">
     <MForm ref="formRef" class="instance-create-form__form" :model="form" :rules="rules" :disabled="props.submitting">
       <div class="instance-create-form__content">
-        <div v-if="props.optionsError" class="instance-create-form__notice">
-          <span>加载选项失败: {{ props.optionsError }}</span><MButton type="text" :disabled="props.loadingOptions" @click="emit('retryOptions')">重试</MButton>
-        </div>
+        <MAlert v-if="props.optionsError" type="error">
+          加载选项失败: {{ props.optionsError }}
+          <template #action><MButton type="text" :disabled="props.loadingOptions" @click="emit('retryOptions')">重试</MButton></template>
+        </MAlert>
         <p v-else-if="props.loadingOptions" class="instance-create-form__hint">正在加载核心和 Java 环境...</p>
-        <p v-else-if="!props.coreOptions.length || !props.javaOptions.length" class="instance-create-form__hint">请先添加{{ !props.coreOptions.length && !props.javaOptions.length ? '服务端核心和 Java 环境' : !props.coreOptions.length ? '服务端核心' : 'Java 环境' }}后再创建实例</p>
+        <MAlert v-else-if="!props.coreOptions.length || !props.javaOptions.length" type="warning">请先添加{{ !props.coreOptions.length && !props.javaOptions.length ? '服务端核心和 Java 环境' : !props.coreOptions.length ? '服务端核心' : 'Java 环境' }}后再创建实例</MAlert>
 
         <section class="instance-create-form__section">
           <h3>基本信息</h3>
@@ -307,8 +308,7 @@ function removeArgument(index: number) {
     color: var(--mh-semantic-color-text-secondary);
   }
 
-  &__argument-heading,
-  &__notice {
+  &__argument-heading {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -334,11 +334,6 @@ function removeArgument(index: number) {
   &__hint {
     color: var(--mh-semantic-color-text-secondary);
     font-size: var(--mh-semantic-font-size-caption);
-  }
-
-  &__notice {
-    font-size: var(--mh-semantic-font-size-body);
-    color: var(--mh-semantic-color-text-secondary);
   }
 
   &__error {
