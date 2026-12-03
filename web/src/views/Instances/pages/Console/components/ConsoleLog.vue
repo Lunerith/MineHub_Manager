@@ -4,8 +4,8 @@ import { Terminal } from 'lucide'
 import { nextTick, onMounted, ref, watch } from 'vue'
 import { MCard, MEmpty, prefersReducedMotion } from '@minehub/ui'
 
-// 定义日志数据
-const props = defineProps<{ logs: readonly string[] }>()
+// 定义组件属性
+const props = defineProps<{ logs: string }>()
 
 // 定义日志容器和底部跟随状态
 const following = ref(true)
@@ -56,7 +56,9 @@ function interruptScroll() {
 
 // 首次展示和追加日志时保持底部跟随
 onMounted(() => { void scrollToBottom() })
-watch(() => props.logs.length, () => { if (following.value && !isScrollingToLatest) void scrollToBottom() }, { flush: 'post' })
+watch(() => props.logs, () => {
+  if (following.value && !isScrollingToLatest) void scrollToBottom()
+}, { flush: 'post' })
 
 // 暴露方法
 defineExpose({ scrollToLatest })
@@ -72,9 +74,9 @@ defineExpose({ scrollToLatest })
       @scrollend="handleScrollEnd"
       class="console-log__viewport"
       @pointerdown="interruptScroll">
-      <pre class="console-log__content">{{ logs.join('\n') }}</pre>
+      <pre class="console-log__content">{{ logs }}</pre>
     </div>
-    <MEmpty v-else :icon="Terminal" title="暂无日志" description="日志将在连接后显示" />
+    <MEmpty v-else :icon="Terminal" title="暂无日志" />
   </MCard>
 </template>
 
@@ -111,6 +113,7 @@ defineExpose({ scrollToLatest })
   min-height: 0;
   display: flex;
   box-sizing: border-box;
+  flex-direction: column;
 }
 
 .console-log :deep(.m-empty) { flex: 1; }

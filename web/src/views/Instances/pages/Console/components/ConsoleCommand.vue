@@ -3,25 +3,38 @@
 import { Send, Terminal } from 'lucide'
 import { MButton, MIcon, MInput } from '@minehub/ui'
 
-// 定义输入值与事件
-const props = defineProps<{ modelValue: string }>()
-const emit = defineEmits<{ 'update:modelValue': [value: string], send: [] }>()
+// 定义组件属性
+const props = defineProps<{
+  modelValue: string,
+  disabled: boolean
+}>()
+
+// 定义组件事件
+const emit = defineEmits<{
+  'update:modelValue': [value: string],
+  send: []
+}>()
 
 // 通过回车发送非空命令
 function handleEnter(event: KeyboardEvent) {
-  if (event.isComposing || !props.modelValue.trim()) return
+  if (props.disabled || event.isComposing || !props.modelValue.trim()) return
   emit('send')
 }
 </script>
 
 <template>
   <div class="console-command">
-    <MInput :model-value="modelValue" placeholder="输入服务器命令" @update:model-value="emit('update:modelValue', $event)" @keydown.enter="handleEnter">
+    <MInput
+      :disabled="disabled"
+      :model-value="modelValue"
+      placeholder="输入服务器命令"
+      @keydown.enter="handleEnter"
+      @update:model-value="emit('update:modelValue', $event)">
       <template #prefix>
         <MIcon :icon="Terminal" />
       </template>
     </MInput>
-    <MButton class="console-command__send" :icon="Send" :disabled="!modelValue.trim()" @click="emit('send')">发送</MButton>
+    <MButton class="console-command__send" :icon="Send" :disabled="disabled || !modelValue.trim()" @click="emit('send')">发送</MButton>
   </div>
 </template>
 

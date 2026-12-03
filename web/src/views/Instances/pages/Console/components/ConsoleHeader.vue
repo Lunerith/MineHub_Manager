@@ -9,6 +9,8 @@ import type { StatusIndicatorStatus } from '@/components'
 // 定义实例信息
 defineProps<{
   title: string,
+  statusLabel: string,
+  runtimeNotice: string,
   connectionLabel: string,
   onAction: (key: string) => void,
   actions: readonly InstanceAction[],
@@ -34,9 +36,11 @@ const emit = defineEmits<{ back: [] }>()
       <StatusIndicator class="console-header__status" :status="connectionStatus">
         {{ connectionLabel }}
       </StatusIndicator>
+      <span class="console-header__runtime">{{ statusLabel }}</span>
+      <span v-if="runtimeNotice" class="console-header__notice">{{ runtimeNotice }}</span>
     </div>
     <div class="console-header__right">
-      <MButton v-for="action in actions" :key="action.key" :type="action.type" :icon="action.icon" @click="onAction(action.key)">
+      <MButton v-for="action in actions" :key="action.key" :type="action.type" :icon="action.icon" :disabled="action.disabled" @click="onAction(action.key)">
         {{ action.label }}
       </MButton>
     </div>
@@ -79,6 +83,12 @@ const emit = defineEmits<{ back: [] }>()
     font-weight: var(--mh-semantic-font-weight-semibold);
   }
 
+  &__runtime, &__notice {
+    font-size: var(--mh-semantic-font-size-caption);
+    color: var(--mh-semantic-color-text-secondary);
+  }
+
   &__status { margin-left: var(--mh-semantic-spacing-default); }
+  &__notice { color: var(--mh-semantic-color-feedback-error-text); }
 }
 </style>
