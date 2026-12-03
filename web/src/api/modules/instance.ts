@@ -1,6 +1,6 @@
 // 引入依赖
 import { request } from '@/utils'
-import type { ApiResponse, InstanceCreate, InstanceDetail, InstanceListItem, InstanceSave } from '@/types'
+import type { ApiResponse, InstanceCreate, InstanceDetail, InstanceListItem, InstanceRuntime, InstanceSave } from '@/types'
 
 // 查询实例列表
 export function getInstances() {
@@ -25,4 +25,19 @@ export function updateInstance(id: string, data: InstanceSave) {
 // 删除实例
 export function deleteInstance(id: string) {
   return request.delete<ApiResponse<void>>(`/api/instances/${encodeURIComponent(id)}`)
+}
+
+// 查询实例运行信息
+export function getInstanceRuntime(id: string) {
+  return request.get<ApiResponse<InstanceRuntime>>(`/api/instances/${encodeURIComponent(id)}/runtime`)
+}
+
+// 控制实例运行状态
+export function controlInstance(id: string, action: 'start' | 'stop' | 'restart') {
+  return request.post<ApiResponse<void>>(`/api/instances/${encodeURIComponent(id)}/${action}`)
+}
+
+// 向实例发送控制台命令
+export function sendInstanceCommand(id: string, command: string) {
+  return request.post<ApiResponse<void>>(`/api/instances/${encodeURIComponent(id)}/commands`, { command })
 }

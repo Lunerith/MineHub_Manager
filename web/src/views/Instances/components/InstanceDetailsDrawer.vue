@@ -2,6 +2,7 @@
 // 引入依赖
 import { getInstance } from '@/api'
 import { formatTime } from '@/utils'
+import { instanceRunStatuses } from '../constants/instanceStatus'
 import { computed, onMounted, ref } from 'vue'
 import type { InstanceDetail, InstanceListItem } from '@/types'
 import { Folder, Info, Server, Settings2, Terminal } from 'lucide'
@@ -29,6 +30,7 @@ const groups = computed(() => {
     { title: '基本信息', icon: Server, items: [
       { label: '实例 ID', value: data.id },
       { label: '实例类型', value: data.type === 0 ? '单例服' : data.type === 1 ? '群组服' : '未知类型' },
+      { label: '运行状态 (打开时)', value: instanceRunStatuses.find((status) => status.value === data.runStatus)?.label ?? '状态未知' },
       { label: '游戏版本', value: data.gameVersion || '暂无' },
       { label: '服务端口', value: String(data.port) },
       { label: '创建时间', value: formatTime(data.createTime) },
@@ -80,7 +82,7 @@ onMounted(loadDetails)
       <template v-else-if="detail">
         <div class="instance-details-drawer__identity">
           <h3>{{ detail.name }}</h3>
-          <p>运行状态及实时资源数据尚未接入</p>
+          <p>实时资源数据尚未接入</p>
         </div>
         <section v-for="group in groups" :key="group.title" class="instance-details-drawer__section">
           <h3><MIcon :icon="group.icon" :size="17" />{{ group.title }}</h3>
@@ -94,7 +96,7 @@ onMounted(loadDetails)
         </section>
         <section class="instance-details-drawer__section">
           <h3><MIcon :icon="Folder" :size="17" />实例目录</h3>
-          <p class="instance-details-drawer__hint">管理端根据实例 ID 计算的工作目录</p>
+          <p class="instance-details-drawer__hint">实例工作目录</p>
           <p class="instance-details-drawer__path">{{ detail.workingDirectory || '暂无' }}</p>
         </section>
         <section class="instance-details-drawer__section">

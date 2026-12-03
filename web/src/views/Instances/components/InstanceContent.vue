@@ -13,13 +13,16 @@ const props = defineProps<{
   isLoading: boolean
   errorMessage: string
   layout: InstanceLayoutMode
+  controlsReady: boolean
+  pendingControls: ReadonlySet<string>
+  runtimeNotices: Record<string, string>
 }>()
 
 // 定义组件事件
 const emit = defineEmits<{
   refresh: []
   openPage: [instanceId: string, name: 'instanceConsole' | 'instanceFiles']
-  control: [title: string, key: InstanceControlKey]
+  control: [instance: InstanceListItem, key: InstanceControlKey]
   menuSelect: [instance: InstanceListItem, key: string]
 }>()
 </script>
@@ -36,7 +39,9 @@ const emit = defineEmits<{
       <div v-for="(instance, index) in props.filteredInstances" :key="instance.id" class="motion-stagger-enter" :style="{ '--motion-stagger-index': index }">
         <InstanceCard
           :instance="instance"
-          :on-control="(key) => emit('control', instance.name, key)"
+          :runtime-notice="props.runtimeNotices[instance.id] ?? ''"
+          :control-disabled="!props.controlsReady || props.pendingControls.has(instance.id)"
+          :on-control="(key) => emit('control', instance, key)"
           @menu-select="emit('menuSelect', instance, $event)"
           @open-files="emit('openPage', instance.id, 'instanceFiles')"
           @open-console="emit('openPage', instance.id, 'instanceConsole')"

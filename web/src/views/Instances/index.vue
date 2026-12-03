@@ -2,7 +2,7 @@
 // 引入依赖
 import { useRouter } from 'vue-router'
 import { PageLayout } from '@/layouts'
-import { computed, h, onMounted, ref } from 'vue'
+import { computed, h, onMounted, ref, watch } from 'vue'
 import type { InstanceLayoutMode } from '@/types'
 import type { InstanceControlKey } from './index.ts'
 import { instanceActions } from './constants/instanceActions'
@@ -15,11 +15,15 @@ import { instanceStatusOptions } from './constants/instanceStatus'
 import InstanceCreateForm from './components/InstanceCreateForm.vue'
 import InstanceEditDrawer from './components/InstanceEditDrawer.vue'
 import InstanceDetailsDrawer from './components/InstanceDetailsDrawer.vue'
-import type { Core, InstanceCreate, InstanceListItem, JavaEnvironment } from '@/types'
+import { useInstanceControl } from './composables/useInstanceControl'
+import { useInstanceEvents } from './composables/useInstanceEvents'
+import { canControlInstance, isNewerVersion, mergeInstanceStatus } from './composables/instanceRuntime'
+import type { Core, InstanceCreate, InstanceListItem, InstanceStatusEvent, JavaEnvironment } from '@/types'
 import { createInstance, deleteInstance, getCores, getInstances, getJavaEnvironments } from '@/api'
 import { coreTypeOptions, instanceLayoutOptions, instanceTypeOptions } from './constants/instanceOptions'
 
 let refreshAfterLoading = false
+let connectionRevision = 0
 
 // 定义变量
 const keyword = ref('')
@@ -35,6 +39,7 @@ const layout = ref<InstanceLayoutMode>('grid')
 // 定义实例数据状态
 const submitError = ref('')
 const isLoading = ref(false)
+const silentLoading = ref(false)
 const errorMessage = ref('')
 const optionsError = ref('')
 const cores = ref<Core[]>([])
@@ -42,6 +47,43 @@ const submitting = ref(false)
 const loadingOptions = ref(false)
 const instances = ref<InstanceListItem[]>([])
 const javaEnvironments = ref<JavaEnvironment[]>([])
+const controlsReady = ref(false)
+const runtimeNotices = ref<Record<string, string>>({})
+const { control, pending: pendingControls } = useInstanceControl(requestRefresh, (id, action, expectedStatus) => {
+  const instance = instances.value.find((item) => item.id === id)
+  return controlsReady.value && !!instance && instance.runStatus === expectedStatus && canControlInstance(instance.runStatus, action)
+})
+const { status: socketStatus, latest: latestEvents } = useInstanceEvents(handleStatus, () => {
+  connectionRevision++
+  controlsReady.value = false
+  requestRefresh()
+}, () => { if (!isLoading.value) void loadInstances(true) })
+
+// 断开连接后等待重新同步状态
+watch(socketStatus, (value) => {
+  if (value !== 'connected') { connectionRevision++; controlsReady.value = false }
+})
+
+// 在列表刷新进行中合并后续刷新请求
+function requestRefresh() {
+  if (isLoading.value) refreshAfterLoading = true
+  else void loadInstances()
+}
+
+// 接收实时状态变更并在后端重启时重新获取列表
+function handleStatus(event: InstanceStatusEvent) {
+  const instance = instances.value.find((item) => item.id === event.instanceId)
+  if (!instance) return
+  if (instance.runtimeEpoch !== event.epoch) { controlsReady.value = false; requestRefresh(); return }
+  if (isNewerVersion(instance.runtimeVersion, event.version)) return
+  runtimeNotices.value = { ...runtimeNotices.value, [event.instanceId]: getRuntimeNotice(event) }
+  instances.value = instances.value.map((item) => item.id === event.instanceId ? mergeInstanceStatus(item, event) : item)
+}
+
+// 展示实例运行错误和关服超时信息
+function getRuntimeNotice(event: InstanceStatusEvent) {
+  return typeof event.errorMessage === 'string' && event.errorMessage ? event.errorMessage : event.stopTimedOut ? '关服超时, 进程仍可能运行' : ''
+}
 
 // 根据实例名称过滤实例卡片
 const filteredInstances = computed(() => {
@@ -69,21 +111,43 @@ const javaOptions = computed<MSelectOption[]>(() => javaEnvironments.value.map((
 })))
 
 // 获取实例列表
-async function loadInstances() {
+async function loadInstances(silent = false) {
   if (isLoading.value) return
+  const revision = connectionRevision
   isLoading.value = true
+  silentLoading.value = silent
   errorMessage.value = ''
   try {
     const response = await getInstances()
-    if (!Array.isArray(response.data.data)) {
+    if (!Array.isArray(response.data.data) || !response.data.data.every((instance) => typeof instance.runtimeEpoch === 'string'
+      && typeof instance.runtimeVersion === 'string' && /^\d+$/.test(instance.runtimeVersion)
+      && Number.isInteger(instance.runStatus) && instance.runStatus >= 0 && instance.runStatus <= 5)) {
+      controlsReady.value = false
       errorMessage.value = '实例列表数据格式错误'
       return
     }
-    instances.value = response.data.data
+    let epochMismatch = false
+    instances.value = response.data.data.map((instance) => {
+      const event = latestEvents.get(instance.id)
+      if (event && event.epoch !== instance.runtimeEpoch) {
+        epochMismatch = true
+        latestEvents.delete(instance.id)
+      }
+      return mergeInstanceStatus(instance, event)
+    })
+    runtimeNotices.value = Object.fromEntries(instances.value.flatMap((instance) => {
+      const event = latestEvents.get(instance.id)
+      return event && event.epoch === instance.runtimeEpoch && event.version === instance.runtimeVersion
+        ? [[instance.id, getRuntimeNotice(event)]] : []
+    }))
+    controlsReady.value = !epochMismatch && revision === connectionRevision && socketStatus.value === 'connected'
+    if (epochMismatch && socketStatus.value === 'connected') refreshAfterLoading = true
   } catch (error: unknown) {
+    controlsReady.value = false
     errorMessage.value = error instanceof Error ? error.message : '获取实例列表失败'
   } finally {
     isLoading.value = false
+    silentLoading.value = false
     if (refreshAfterLoading) { refreshAfterLoading = false; void loadInstances() }
   }
 }
@@ -220,23 +284,14 @@ function handleCardMenu(instance: InstanceListItem, key: string) {
   }
 }
 
-// 分发指定实例的操作提示
-function handleControl(title: string, key: InstanceControlKey) {
-  switch (key) {
-    case 'start':
-      message.info(`${title}的启动功能尚未接入`)
-      break
-    case 'stop':
-      message.info(`${title}的停止功能尚未接入`)
-      break
-    case 'restart':
-      message.info(`${title}的重启功能尚未接入`)
-      break
-  }
+// 确认并执行指定实例的控制操作
+function handleControl(instance: InstanceListItem, key: InstanceControlKey) {
+  if (!controlsReady.value || pendingControls.value.has(instance.id)) return
+  control(instance, key)
 }
 
 // 挂载数据
-onMounted(loadInstances)
+onMounted(() => { void loadInstances() })
 </script>
 
 <template>
@@ -259,11 +314,15 @@ onMounted(loadInstances)
       />
     </template>
 
+    <p v-if="!controlsReady && !isLoading && !errorMessage" class="instances-status-hint">实例状态尚未同步, 暂不能执行启停操作</p>
     <InstanceContent
       :layout="layout"
       :instances="instances"
-      :is-loading="isLoading"
-      @refresh="loadInstances"
+      :controls-ready="controlsReady"
+      :pending-controls="pendingControls"
+      :runtime-notices="runtimeNotices"
+      :is-loading="isLoading && !silentLoading"
+      @refresh="() => loadInstances()"
       @control="handleControl"
       @open-page="openInstancePage"
       @menu-select="handleCardMenu"
@@ -272,3 +331,11 @@ onMounted(loadInstances)
     />
   </PageLayout>
 </template>
+
+<style scoped lang="scss">
+.instances-status-hint {
+  margin: 0 0 var(--mh-semantic-spacing-default);
+  color: var(--mh-semantic-color-text-secondary);
+  font-size: var(--mh-semantic-font-size-caption);
+}
+</style>
