@@ -1,9 +1,10 @@
 <script setup lang="ts">
 // 引入依赖
 import { Upload } from 'lucide'
+import { reactive, ref } from 'vue'
 import type { CoreSave } from '@/types'
-import { computed, reactive, ref } from 'vue'
 import { coreTypes } from '../constants/coreTypes'
+import { coreRules } from '../constants/coreRules'
 import type { MFormInstance, MFormRules, MSelectValue } from '@minehub/ui'
 import { MButton, MCard, MForm, MFormItem, MInput, MProgress, MSelect, MTextarea, MUpload } from '@minehub/ui'
 
@@ -34,34 +35,16 @@ const form = reactive({
 
 // 定义变量
 const formRef = ref<MFormInstance>()
-const canSubmit = computed(() => {
-  return form.file.length > 0
-    && !!form.name.trim()
-    && form.name.length <= 100
-    && (form.coreType === 0 || form.coreType === 1)
-    && !!form.gameVersion.trim()
-    && form.gameVersion.length <= 32
-    && form.description.length <= 500
-})
 
 // 定义表单校验规则
 const rules: MFormRules = {
-  file: { required: true, message: '请选择核心文件' },
-  name: [
-    { required: true, message: '请输入核心名称' },
-    { max: 100, message: '核心名称不能超过 100 个字符' }
-  ],
-  coreType: { required: true, message: '请选择核心类型' },
-  gameVersion: [
-    { required: true, message: '请输入游戏版本' },
-    { max: 32, message: '游戏版本不能超过 32 个字符' }
-  ],
-  description: { max: 500, message: '核心备注不能超过 500 个字符' }
+  ...coreRules,
+  file: { required: true, message: '请选择核心文件' }
 }
 
 // 校验表单并提交核心信息与文件
 async function submit() {
-  if (props.submitting || !canSubmit.value) return
+  if (props.submitting) return
   const result = await formRef.value?.validate()
   if (!result?.valid) return
 
@@ -127,7 +110,7 @@ async function submit() {
     <template #footer>
       <div class="core-upload-drawer__footer">
         <MButton type="text" :disabled="props.submitting" @click="emit('close')">取消</MButton>
-        <MButton type="primary" :loading="props.submitting" :disabled="props.submitting || !canSubmit" @click="submit">上传核心</MButton>
+        <MButton type="primary" :loading="props.submitting" :disabled="props.submitting" @click="submit">上传核心</MButton>
       </div>
     </template>
   </MCard>

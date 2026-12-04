@@ -1,17 +1,16 @@
 <script setup lang="ts">
 // 引入依赖
 import { Pencil } from 'lucide'
+import { reactive, ref, watch } from 'vue'
 import type { Core, CoreSave } from '@/types'
 import { coreTypes } from '../constants/coreTypes'
-import { computed, reactive, ref, watch } from 'vue'
-import type { MFormInstance, MFormRules, MSelectValue } from '@minehub/ui'
-import { MAlert, MButton, MCard, MEmpty, MForm, MFormItem, MInput, MSelect, MSpin, MTextarea } from '@minehub/ui'
+import { coreRules } from '../constants/coreRules'
+import type { MFormInstance, MSelectValue } from '@minehub/ui'
+import { MAlert, MButton, MCard, MForm, MFormItem, MInput, MSelect, MTextarea } from '@minehub/ui'
 
 // 定义组件属性
 const props = defineProps<{
-  core: Core | null
-  loading: boolean
-  loadError: string
+  core: Core
   submitting: boolean
   submitError: string
 }>()
@@ -19,7 +18,6 @@ const props = defineProps<{
 // 定义组件事件
 const emit = defineEmits<{
   close: [],
-  retry: [],
   submit: [data: CoreSave]
 }>()
 
@@ -34,29 +32,6 @@ const form = reactive({
   description: ''
 })
 
-// 定义表单提交逻辑
-const canSubmit = computed(() => !!form.name.trim()
-  && form.name.length <= 100
-  && (form.coreType === 0 || form.coreType === 1)
-  && !!form.gameVersion.trim()
-  && form.gameVersion.length <= 32
-  && form.description.length <= 500
-)
-
-// 定义表单规则
-const rules: MFormRules = {
-  name: [
-    { required: true, message: '请输入核心名称' },
-    { max: 100, message: '核心名称不能超过 100 个字符' }
-  ],
-  coreType: { required: true, message: '请选择核心类型' },
-  gameVersion: [
-    { required: true, message: '请输入游戏版本' },
-    { max: 32, message: '游戏版本不能超过 32 个字符' }
-  ],
-  description: { max: 500, message: '核心备注不能超过 500 个字符' }
-}
-
 // 使用最新核心信息初始化表单
 watch(() => props.core, (core) => {
   if (!core) return
@@ -68,7 +43,7 @@ watch(() => props.core, (core) => {
 
 // 校验并提交核心信息
 async function submit() {
-  if (props.submitting || !canSubmit.value) return
+  if (props.submitting) return
   const result = await formRef.value?.validate()
   if (!result?.valid || (form.coreType !== 0 && form.coreType !== 1)) return
   emit('submit', {
@@ -82,11 +57,7 @@ async function submit() {
 
 <template>
   <MCard title="编辑核心信息" :icon="Pencil" class="core-edit-drawer">
-    <MSpin v-if="props.loading" tip="正在加载核心信息" />
-    <MEmpty v-else-if="props.loadError" title="加载核心信息失败" :description="props.loadError">
-      <template #actions><MButton @click="emit('retry')">重试</MButton></template>
-    </MEmpty>
-    <MForm v-else-if="props.core" ref="formRef" class="core-edit-drawer__form" :model="form" :rules="rules" :disabled="props.submitting">
+    <MForm ref="formRef" class="core-edit-drawer__form" :model="form" :rules="coreRules" :disabled="props.submitting">
       <div class="core-edit-drawer__content">
         <MAlert>仅修改核心库信息，不会替换核心文件或更新已有实例。请确保核心类型和游戏版本与文件一致。</MAlert>
         <p v-if="props.submitError" class="core-edit-drawer__error" role="alert">{{ props.submitError }}</p>
@@ -112,7 +83,7 @@ async function submit() {
     <template #footer>
       <div class="core-edit-drawer__footer">
         <MButton type="text" :disabled="props.submitting" @click="emit('close')">取消</MButton>
-        <MButton type="primary" :loading="props.submitting" :disabled="!props.core || props.loading || props.submitting || !canSubmit" @click="submit">保存</MButton>
+        <MButton type="primary" :loading="props.submitting" :disabled="props.submitting" @click="submit">保存</MButton>
       </div>
     </template>
   </MCard>

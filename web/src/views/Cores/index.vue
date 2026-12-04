@@ -1,27 +1,27 @@
 <script setup lang="ts">
 // 引入依赖
+import { PageLayout } from '@/layouts'
 import { h, onMounted, ref } from 'vue'
 import type { Core, CoreSave } from '@/types'
 import { useRefreshQueue } from '@/composables'
-import { createCore, deleteCore, getCore, getCores, updateCore } from '@/api'
-import { PageLayout } from '@/layouts'
-import { useConfirm, useDrawer, useMessage } from '@minehub/ui'
 import CoreContent from './components/CoreContent.vue'
 import CoreActions from './components/CoreActions.vue'
-import CoreUploadDrawer from './components/CoreUploadDrawer.vue'
-import CoreDetailsDrawer from './components/CoreDetailsDrawer.vue'
 import CoreEditDrawer from './components/CoreEditDrawer.vue'
+import { useConfirm, useDrawer, useMessage } from '@minehub/ui'
+import CoreUploadDrawer from './components/CoreUploadDrawer.vue'
 import { coreActions } from '@/views/Cores/constants/coreActions'
+import CoreDetailsDrawer from './components/CoreDetailsDrawer.vue'
+import { createCore, deleteCore, getCores, updateCore } from '@/api'
 
 // 定义变量
-const cores = ref<Core[]>([])
-const errorMessage = ref('')
-const isUploading = ref(false)
-const uploadProgress = ref<number | null>(null)
-const uploadError = ref('')
 const drawer = useDrawer()
+const uploadError = ref('')
 const message = useMessage()
 const confirm = useConfirm()
+const errorMessage = ref('')
+const cores = ref<Core[]>([])
+const isUploading = ref(false)
+const uploadProgress = ref<number | null>(null)
 const { isLoading, refresh: loadCores } = useRefreshQueue(fetchCores)
 
 // 获取核心列表数据
@@ -30,10 +30,6 @@ async function fetchCores() {
 
   try {
     const response = await getCores()
-    if (!Array.isArray(response.data.data)) {
-      errorMessage.value = '核心列表数据格式错误'
-      return
-    }
     cores.value = response.data.data
   } catch (error: unknown) {
     errorMessage.value = error instanceof Error ? error.message : '获取核心列表失败'
@@ -95,31 +91,10 @@ function handleAction(key: string) {
 }
 
 // 打开核心信息编辑抽屉
-function openEditDrawer(id: string) {
-  const editCore = ref<Core | null>(null)
-  const editLoading = ref(false)
-  const editLoadError = ref('')
+function openEditDrawer(core: Core) {
   const editSubmitting = ref(false)
   const editSubmitError = ref('')
 
-  // 加载编辑所需的最新核心信息
-  async function loadEditCore() {
-    if (editLoading.value) return
-    editLoading.value = true
-    editLoadError.value = ''
-    try {
-      const response = await getCore(id)
-      const data = response.data.data
-      if (!data || data.id !== id || typeof data.name !== 'string') throw new Error('核心信息数据格式错误')
-      editCore.value = data
-    } catch (error: unknown) {
-      editLoadError.value = error instanceof Error ? error.message : '加载核心信息失败'
-    } finally {
-      editLoading.value = false
-    }
-  }
-
-  void loadEditCore()
   drawer.open({
     width: '600px',
     onSuccess: () => {
@@ -127,19 +102,16 @@ function openEditDrawer(id: string) {
       void loadCores()
     },
     content: ({ close, success }) => h(CoreEditDrawer, {
-      core: editCore.value,
-      loading: editLoading.value,
-      loadError: editLoadError.value,
+      core,
       submitting: editSubmitting.value,
       submitError: editSubmitError.value,
       onClose: close,
-      onRetry: () => { void loadEditCore() },
       onSubmit: async (data) => {
         if (editSubmitting.value) return
         editSubmitting.value = true
         editSubmitError.value = ''
         try {
-          await updateCore(id, data)
+          await updateCore(core.id, data)
           success()
         } catch (error: unknown) {
           editSubmitError.value = error instanceof Error ? error.message : '保存核心信息失败'
@@ -156,11 +128,11 @@ function handleCoreMenu(key: string, id: string) {
   const core = cores.value.find((item) => item.id === id)
   if (!core) return
   if (key === 'edit') {
-    openEditDrawer(id)
+    openEditDrawer(core)
   } else if (key === 'details') {
     drawer.open({
       width: '600px',
-      content: ({ close }) => h(CoreDetailsDrawer, { id, onClose: close })
+      content: ({ close }) => h(CoreDetailsDrawer, { core, onClose: close })
     })
   } else if (key === 'delete') {
     confirm.open({

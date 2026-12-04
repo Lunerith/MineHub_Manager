@@ -1,26 +1,19 @@
 <script setup lang="ts">
 // 引入依赖
 import { Info } from 'lucide'
-import { getCore } from '@/api'
+import { computed } from 'vue'
 import type { Core } from '@/types'
 import { formatTime } from '@/utils'
-import { computed, onMounted, ref } from 'vue'
+import { MButton, MCard } from '@minehub/ui'
 import { getCoreTypeLabel } from '../constants/coreTypes'
-import { MButton, MCard, MEmpty, MSpin } from '@minehub/ui'
 
 // 定义组件属性和事件
 const emit = defineEmits<{ close: [] }>()
-const props = defineProps<{ id: string }>()
-
-// 定义详情和请求状态
-const loadError = ref('')
-const loading = ref(false)
-const detail = ref<Core | null>(null)
+const props = defineProps<{ core: Core }>()
 
 // 整理核心详情字段
 const fields = computed(() => {
-  const core = detail.value
-  if (!core) return []
+  const core = props.core
   return [
     { label: '核心 ID', value: core.id },
     { label: '核心类型', value: getCoreTypeLabel(core.coreType) },
@@ -32,46 +25,20 @@ const fields = computed(() => {
   ]
 })
 
-// 加载指定核心的最新详情
-async function loadDetails() {
-  if (loading.value) return
-  loading.value = true
-  loadError.value = ''
-  try {
-    const response = await getCore(props.id)
-    const data = response.data.data
-    if (!data || data.id !== props.id || typeof data.name !== 'string') {
-      loadError.value = '核心详情数据格式错误'
-      return
-    }
-    detail.value = data
-  } catch (error: unknown) {
-    loadError.value = error instanceof Error ? error.message : '加载核心详情失败'
-  } finally {
-    loading.value = false
-  }
-}
-
-onMounted(loadDetails)
 </script>
 
 <template>
   <MCard title="查看详情" :icon="Info" class="core-details-drawer">
     <div class="core-details-drawer__body">
-      <MSpin v-if="loading" tip="正在加载核心详情" />
-      <MEmpty v-else-if="loadError" title="加载核心详情失败" :description="loadError">
-        <template #actions><MButton @click="loadDetails">重试</MButton></template>
-      </MEmpty>
-      <template v-else-if="detail">
-        <h3>{{ detail.name }}</h3>
-        <dl class="core-details-drawer__grid">
-          <div v-for="field in fields" :key="field.label">
-            <dt>{{ field.label }}</dt>
-            <dd>{{ field.value || '暂无' }}</dd>
-          </div>
-        </dl>
-        <p class="core-details-drawer__hint">文件路径相对于应用数据目录，时间按当前设备时区显示</p>
-      </template>
+      <h3>{{ core.name }}</h3>
+      <dl class="core-details-drawer__grid">
+        <div v-for="field in fields" :key="field.label">
+          <dt>{{ field.label }}</dt>
+          <dd>{{ field.value || '暂无' }}</dd>
+        </div>
+      </dl>
+      <p class="core-details-drawer__hint">文件路径相对于应用数据目录，时间按当前设备时区显示</p>
+
     </div>
     <template #footer><MButton type="text" @click="emit('close')">关闭</MButton></template>
   </MCard>
