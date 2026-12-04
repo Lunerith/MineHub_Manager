@@ -3,6 +3,7 @@ import type { UiTheme } from './types'
 import type { ModalService } from '../MModal'
 import type { DrawerService } from '../MDrawer'
 import type { MessageService } from '../MMessage'
+import type { LoadingBarService } from '../MLoadingBar'
 import type { ComputedRef, InjectionKey, Ref } from 'vue'
 
 // 定义配置上下文
@@ -11,6 +12,7 @@ export interface UiConfig {
   drawer: DrawerService
   layers: OverlayLayers
   message: MessageService
+  loadingBar: LoadingBarService
   theme: ComputedRef<UiTheme>
   overlayElement: Readonly<Ref<HTMLElement | null>>
   providerElement: Readonly<Ref<HTMLElement | null>>

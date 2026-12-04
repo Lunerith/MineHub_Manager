@@ -3,12 +3,14 @@
 import { uiConfigKey } from './context'
 import MModal from '../MModal/index.vue'
 import MMessage from '../MMessage/index.vue'
+import MLoadingBar from '../MLoadingBar/index.vue'
 import DrawerItem from '../MDrawer/DrawerItem.vue'
 import { useModalState } from '../MModal/useModalState'
 import { useDrawerState } from '../MDrawer/useDrawerState'
 import type { MConfigProviderProps, UiTheme } from './types'
 import { useMessageState } from '../MMessage/useMessageState'
-import { computed, inject, provide, reactive, useTemplateRef } from 'vue'
+import { loadingBarState } from '../MLoadingBar/useLoadingBarState'
+import { computed, inject, onBeforeUnmount, provide, reactive, useTemplateRef } from 'vue'
 
 // 定义名称
 defineOptions({ name: 'MConfigProvider' })
@@ -39,8 +41,12 @@ provide(uiConfigKey, {
   modal: modals.service,
   drawer: drawers.service,
   message: messages.service,
+  loadingBar: loadingBarState.service,
   providerElement: provider, overlayElement, layers
 })
+
+// 根配置器卸载时停止进度条计时
+onBeforeUnmount(() => { if (!parentConfig) loadingBarState.reset() })
 </script>
 
 <template>
@@ -58,6 +64,7 @@ provide(uiConfigKey, {
         @expanded="messages.setExpanded"
         :expanded="messages.expanded.value"
       />
+      <MLoadingBar v-if="!parentConfig" :status="loadingBarState.status.value" :progress="loadingBarState.progress.value" :data-theme="currentTheme" />
     </Teleport>
   </div>
 </template>
