@@ -2,37 +2,21 @@
 // 引入依赖
 import { ConsoleLayout } from '@/layouts'
 import { useRoute, useRouter } from 'vue-router'
-import { useAdminWebSocket } from '@/composables'
-import type { WebSocketStatus } from '@/composables'
 import ConsoleLog from './components/ConsoleLog.vue'
 import { useConfirm, useMessage } from '@minehub/ui'
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { getInstance, sendInstanceCommand } from '@/api'
 import { canControl } from '../../utils/instanceControl'
-import type { StatusIndicatorStatus } from '@/components'
 import ConsoleHeader from './components/ConsoleHeader.vue'
+import type { Instance, InstanceStatusEvent } from '@/types'
 import ConsoleCommand from './components/ConsoleCommand.vue'
 import { useConsoleLogs } from './composables/useConsoleLogs'
+import { logChannelStates } from './constants/logChannelStatus'
 import { Download, Play, RefreshCw, RotateCw, Square } from 'lucide'
 import type { InstanceAction, InstanceControlKey } from '../../index'
 import { useInstanceEvents } from '../../composables/useInstanceEvents'
 import { useInstanceControl } from '../../composables/useInstanceControl'
 import { INSTANCE_RUN_STATUS, instanceRunStatuses } from '../../constants/instanceStatus'
-import type { Instance, InstanceLogEvent, InstanceStatusEvent, WebSocketEnvelope } from '@/types'
-
-// 定义日志通道状态
-interface LogChannelState {
-  label: string
-  indicator: StatusIndicatorStatus
-}
-
-// 映射连接状态对应的日志通道文案和指示灯
-const logChannelStates: Record<WebSocketStatus, LogChannelState> = {
-  disconnected: { label: '日志通道关闭', indicator: 'gray' },
-  connecting: { label: '日志通道异常', indicator: 'warning' },
-  connected: { label: '日志通道正常', indicator: 'success' },
-  reconnecting: { label: '日志通道异常', indicator: 'warning' }
-}
 
 // 定义实例和控制台状态
 const command = ref('')
@@ -43,14 +27,12 @@ const message = useMessage()
 const confirm = useConfirm()
 const runtimeError = ref('')
 const runtimeReady = ref(false)
-const socket = useAdminWebSocket()
 const instance = ref<Instance | null>(null)
-const { logs, append: appendLog, clear: clearLogs } = useConsoleLogs()
 const instanceId = computed(() => String(route.params.instanceId ?? ''))
+const { logs, loading: logsLoading, error: logsError, notice: logsNotice, sync: syncLogs } = useConsoleLogs(instanceId)
 
 // 前端请求序号, 防止过期响应覆盖最新详情
 let latestRequestId = 0
-let unsubscribeLogs: (() => void) | undefined
 
 // 初始化实例控制操作
 const { control, pending } = useInstanceControl(refreshAfterControl, canSubmitControl)
@@ -125,25 +107,14 @@ function handleStatus(event: InstanceStatusEvent) {
   void refreshInstance()
 }
 
-// 订阅当前实例日志并在切换时重置控制台
+// 切换实例时重置运行信息
 watch(instanceId, (id) => {
   latestRequestId++
-  unsubscribeLogs?.()
   instance.value = null
   runtimeReady.value = false
   runtimeError.value = ''
   command.value = ''
-  clearLogs()
   if (!id) return
-  unsubscribeLogs = socket.subscribe(`/topic/instances/${id}/logs`, (frame) => {
-    try {
-      const envelope: WebSocketEnvelope<InstanceLogEvent> = JSON.parse(frame.body)
-      const event = envelope.data
-      if (envelope.module !== 'instance' || envelope.type !== 'log' || envelope.event !== 'appended') return
-      if (id !== instanceId.value || event.instanceId !== id || typeof event.content !== 'string') return
-      appendLog(event.content)
-    } catch {}
-  })
   void refreshInstance()
 }, { immediate: true })
 
@@ -153,14 +124,12 @@ watch(socketStatus, (value) => {
 })
 
 onUnmounted(() => {
-  latestRequestId++;
-  unsubscribeLogs?.();
-  clearLogs()
+  latestRequestId++
 })
 
 // 分发控制台操作
 function handleAction(key: string) {
-  if (key === 'refresh') { void refreshInstance(); return }
+  if (key === 'refresh') { void refreshInstance(); void syncLogs(); return }
   if (key !== 'start' && key !== 'stop' && key !== 'restart') return
   if (!controlsReady.value || !instance.value || !canControl(instance.value.runStatus, key as InstanceControlKey)) return
   control(instance.value, key as InstanceControlKey)
@@ -208,7 +177,7 @@ function backToInstances() {
       :instance-status="instanceStatus"
       @back="backToInstances"
     />
-    <ConsoleLog :logs="logs" :key="instanceId" />
+    <ConsoleLog :logs="logs" :loading="logsLoading" :error="logsError" :notice="logsNotice" :key="instanceId" @retry="syncLogs" />
     <ConsoleCommand v-model="command" :disabled="commandDisabled" @send="sendCommand" />
   </ConsoleLayout>
 </template>

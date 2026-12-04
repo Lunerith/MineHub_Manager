@@ -49,13 +49,30 @@ export interface Instance {
   updateTime: string
 }
 
-// 定义实例状态事件和日志事件
+// 定义实例状态事件
 export interface InstanceStatusEvent {
   instanceId: string
   runStatus: InstanceRunStatus
 }
-export interface InstanceLogEvent { instanceId: string, stream: 'stdout' | 'stderr', content: string }
 
+// 定义实例日志事件
+export interface InstanceLogEvent {
+  instanceId: string
+  generation: string
+  sequence: string
+  stream: 'stdout' | 'stderr'
+  content: string
+}
+
+// 定义实例日志快照
+export interface InstanceLogSnapshot {
+  generation: string
+  reset: boolean
+  truncated: boolean
+  entries: InstanceLogEvent[]
+}
+
+// 定义 WebSocket 事件信封
 export interface WebSocketEnvelope<T> {
   module: string
   type: string

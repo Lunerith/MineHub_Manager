@@ -2,10 +2,13 @@
 // 引入依赖
 import { Terminal } from 'lucide'
 import { nextTick, onMounted, ref, watch } from 'vue'
-import { MCard, MEmpty, prefersReducedMotion } from '@minehub/ui'
+import { MButton, MCard, MEmpty, prefersReducedMotion } from '@minehub/ui'
 
 // 定义组件属性
-const props = defineProps<{ logs: string }>()
+const props = defineProps<{ logs: string, loading: boolean, error: string, notice: string }>()
+
+// 定义组件事件
+defineEmits<{ retry: [] }>()
 
 // 定义日志容器和底部跟随状态
 const following = ref(true)
@@ -66,6 +69,10 @@ defineExpose({ scrollToLatest })
 
 <template>
   <MCard class="console-log" :class="{ 'has-logs': logs.length > 0 }">
+    <div v-if="error || notice" class="console-log__notice">
+      <span>{{ error || notice }}</span>
+      <MButton v-if="error" type="text" @click="$emit('retry')">重试</MButton>
+    </div>
     <div
       ref="logViewport"
       v-if="logs.length"
@@ -76,7 +83,7 @@ defineExpose({ scrollToLatest })
       @pointerdown="interruptScroll">
       <pre class="console-log__content">{{ logs }}</pre>
     </div>
-    <MEmpty v-else :icon="Terminal" title="暂无日志" />
+    <MEmpty v-else :icon="Terminal" :title="loading ? '正在加载日志' : error ? '日志加载失败' : '暂无日志'" />
   </MCard>
 </template>
 
@@ -87,6 +94,15 @@ defineExpose({ scrollToLatest })
   display: flex;
   overflow: hidden;
   flex-direction: column;
+
+  &__notice {
+    display: flex;
+    align-items: center;
+    gap: var(--mh-semantic-spacing-default);
+    margin-bottom: var(--mh-semantic-spacing-default);
+    color: var(--mh-semantic-color-text-secondary);
+    font-size: var(--mh-semantic-font-size-caption);
+  }
 
   &__viewport {
     flex: 1;
