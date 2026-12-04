@@ -9,6 +9,7 @@ import com.minehub.minecraftmanager.admin.instance.infrastructure.process.Minecr
 import com.minehub.minecraftmanager.admin.instance.infrastructure.constants.InstanceWsConstants;
 import com.minehub.minecraftmanager.admin.instance.infrastructure.config.InstanceProcessConfig;
 import com.minehub.minecraftmanager.admin.instance.interfaces.vo.InstanceLogVO;
+import com.minehub.minecraftmanager.admin.instance.interfaces.vo.InstanceLogSnapshotVO;
 import com.minehub.minecraftmanager.admin.common.interfaces.vo.WebSocketEnvelope;
 import com.minehub.minecraftmanager.admin.instance.interfaces.vo.InstanceStatusEventVO;
 import com.minehub.minecraftmanager.admin.instance.interfaces.assembler.InstanceRuntimeInterfaceAssembler;
@@ -60,6 +61,7 @@ public class InstanceLifecycleService {
 
     private volatile boolean shuttingDown;
     private final MinehubProperties properties;
+    private final InstanceLogService instanceLogService;
     private final SimpMessagingTemplate messagingTemplate;
     private final AtomicLong droppedLogs = new AtomicLong();
     private final JavaEnvironmentService javaEnvironmentService;
@@ -300,8 +302,8 @@ public class InstanceLifecycleService {
              */
             @Override
             public void onStreams(OutputStream input, InputStream output, InputStream error) {
-                drainStream(instanceId, "stdout", output);
-                drainStream(instanceId, "stderr", error);
+                drainStream(instanceId, runtime, "stdout", output);
+                drainStream(instanceId, runtime, "stderr", error);
             }
 
             /**
@@ -435,10 +437,11 @@ public class InstanceLifecycleService {
      * 持续消费服务端输出流
      *
      * @param instanceId 实例 ID
+     * @param runtime    实例运行状态
      * @param streamType 输出流类型
      * @param stream     服务端输出流
      */
-    private void drainStream(Long instanceId, String streamType, InputStream stream) {
+    private void drainStream(Long instanceId, InstanceRuntime runtime, String streamType, InputStream stream) {
         Thread.ofVirtual().start(() -> {
             try (Reader reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
                 char[] buffer = new char[4096];
@@ -451,9 +454,9 @@ public class InstanceLifecycleService {
                         pending = chunk.substring(chunk.length() - 1);
                         chunk = chunk.substring(0, chunk.length() - 1);
                     }
-                    if (!chunk.isEmpty()) pushLog(instanceId, streamType, chunk);
+                    if (!chunk.isEmpty()) pushLog(instanceId, runtime, streamType, chunk);
                 }
-                if (!pending.isEmpty()) pushLog(instanceId, streamType, pending);
+                if (!pending.isEmpty()) pushLog(instanceId, runtime, streamType, pending);
             }
             catch (IOException exception) { log.error("读取实例进程输出失败: {}", instanceId, exception); }
         });
@@ -472,13 +475,21 @@ public class InstanceLifecycleService {
         catch (RuntimeException exception) { log.error("推送实例状态失败: {}", instanceId, exception); }
     }
 
-    /** 将实例日志片段提交到有界推送队列 */
-    private void pushLog(Long instanceId, String streamType, String content) {
-        InstanceLogVO data = InstanceLogVO.builder()
-            .instanceId(instanceId.toString())
-            .stream(streamType)
-            .content(content)
-            .build();
+    /**
+     * 使用实例运行对象与删除操作同步, 将日志写入缓存并提交到有界推送队列
+     *
+     * @param instanceId 实例 ID
+     * @param runtime    实例运行状态
+     * @param streamType 输出流类型
+     * @param content    日志内容
+     */
+    @SuppressWarnings("SynchronizationOnLocalVariableOrMethodParameter")
+    private void pushLog(Long instanceId, InstanceRuntime runtime, String streamType, String content) {
+        InstanceLogVO data;
+        synchronized (runtime) {
+            if (runtime.isDeleted()) return;
+            data = instanceLogService.add(instanceId, streamType, content);
+        }
         WebSocketEnvelope<InstanceLogVO> envelope = new WebSocketEnvelope<>("instance", "log", "appended", data, Instant.now());
         String destination = InstanceWsConstants.INSTANCE_LOG_DESTINATION_TEMPLATE.formatted(instanceId);
         try {
@@ -510,4 +521,31 @@ public class InstanceLifecycleService {
         return command;
     }
 
+    /**
+     * 清理已删除实例的日志
+     *
+     * @param instanceId 实例 ID
+     */
+    void removeLogs(Long instanceId) {
+        instanceLogService.remove(instanceId);
+    }
+
+    /**
+     * 读取实例日志快照
+     *
+     * @param instanceId 实例 ID
+     * @param generation 缓存标识
+     * @param after      上次读取的序号
+     */
+    public InstanceLogSnapshotVO readLogs(Long instanceId, String generation, Long after) {
+        InstanceConfig config = instanceConfigRepository.findStandaloneById(instanceId)
+            .orElseThrow(() -> new BusinessException(ResultCode.NOT_FOUND, "单例服配置不存在"));
+        InstanceRuntime runtime = runtimeFor(config);
+        synchronized (runtime) {
+            if (runtime.isDeleted() || instanceConfigRepository.findStandaloneById(instanceId).isEmpty()) {
+                throw new BusinessException(ResultCode.NOT_FOUND, "单例服配置不存在");
+            }
+            return instanceLogService.read(instanceId, generation, after);
+        }
+    }
 }

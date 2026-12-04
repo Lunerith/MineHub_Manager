@@ -147,6 +147,8 @@ public class InstanceConfigService {
                 throw new BusinessException(ResultCode.CONFLICT, "实例存在运行标记, 请确认原服务端进程已退出后恢复");
             }
             if (!instanceConfigRepository.deleteStandaloneById(id)) throw new BusinessException(ResultCode.NOT_FOUND, "单例服配置不存在");
+            runtime.setDeleted(true);
+            instanceLifecycleService.removeLogs(id);
             if (Files.notExists(directory, LinkOption.NOFOLLOW_LINKS)) return;
             if (!Files.isDirectory(directory, LinkOption.NOFOLLOW_LINKS)) throw new BusinessException(ResultCode.CONFLICT, "实例配置已删除, 工作目录不可用");
             try {

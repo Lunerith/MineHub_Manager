@@ -15,6 +15,9 @@ public class InstanceProcessConfig {
     // 实例进程运行标记文件
     public final String RUNNING_MARKER_FILE = ".minehub-running";
 
+    // 每个实例保留的日志字符上限
+    public final int LOG_MAX_CHARACTERS = 200_000;
+
     // 安全关服等待时间
     public final long STOP_TIMEOUT_SECONDS = 60;
 }

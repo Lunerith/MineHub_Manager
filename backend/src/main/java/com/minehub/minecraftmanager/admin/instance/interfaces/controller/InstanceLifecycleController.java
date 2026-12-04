@@ -3,9 +3,12 @@ package com.minehub.minecraftmanager.admin.instance.interfaces.controller;
 import com.minehub.minecraftmanager.admin.common.interfaces.vo.Result;
 import com.minehub.minecraftmanager.admin.instance.application.service.InstanceLifecycleService;
 import com.minehub.minecraftmanager.admin.instance.interfaces.dto.InstanceCommandDTO;
+import com.minehub.minecraftmanager.admin.instance.interfaces.vo.InstanceLogSnapshotVO;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -68,5 +71,18 @@ public class InstanceLifecycleController {
     public Result<Void> sendCommand(@PathVariable Long id, @Valid @RequestBody InstanceCommandDTO dto) {
         instanceLifecycleService.sendCommand(id, dto.getCommand());
         return Result.success();
+    }
+
+    /**
+     * 读取实例日志
+     *
+     * @param id         实例 ID
+     * @param generation 缓存标识
+     * @param after      上次读取的序号
+     */
+    @GetMapping("/logs")
+    public Result<InstanceLogSnapshotVO> readLogs(@PathVariable Long id,
+            @RequestParam(required = false) String generation, @RequestParam(required = false) Long after) {
+        return Result.success(instanceLifecycleService.readLogs(id, generation, after));
     }
 }

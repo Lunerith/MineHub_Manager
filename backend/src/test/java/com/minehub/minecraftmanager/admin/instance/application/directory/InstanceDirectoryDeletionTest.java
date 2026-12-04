@@ -47,7 +47,7 @@ class InstanceDirectoryDeletionTest {
         Files.writeString(root.resolve("instances/456/keep.txt"), "keep");
         repository = mock(InstanceConfigRepository.class);
         service = new InstanceConfigService(null, new MinehubProperties(root), null, null, null, repository,
-            new InstanceLifecycleService(new MinehubProperties(root), null, repository, mock(org.springframework.messaging.simp.SimpMessagingTemplate.class), mock(org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor.class)));
+            new InstanceLifecycleService(new MinehubProperties(root), new com.minehub.minecraftmanager.admin.instance.application.service.InstanceLogService(), mock(org.springframework.messaging.simp.SimpMessagingTemplate.class), null, mock(org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor.class), repository));
     }
 
     /** 删除完整目录且不影响其他实例 */

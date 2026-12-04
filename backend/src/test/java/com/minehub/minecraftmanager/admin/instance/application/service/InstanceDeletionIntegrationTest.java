@@ -59,7 +59,7 @@ class InstanceDeletionIntegrationTest {
         Path directory = Files.createDirectories(root.resolve("instances").resolve(instance.getId().toString()));
         Files.writeString(directory.resolve("world.dat"), "world");
         var service = new InstanceConfigService(null, new MinehubProperties(root), null, null, null, repository,
-                new InstanceLifecycleService(new MinehubProperties(root), null, repository, mock(org.springframework.messaging.simp.SimpMessagingTemplate.class), mock(org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor.class)));
+                new InstanceLifecycleService(new MinehubProperties(root), new com.minehub.minecraftmanager.admin.instance.application.service.InstanceLogService(), mock(org.springframework.messaging.simp.SimpMessagingTemplate.class), null, mock(org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor.class), repository));
 
         service.delete(instance.getId());
 
@@ -74,7 +74,7 @@ class InstanceDeletionIntegrationTest {
         Path directory = Files.createDirectories(root.resolve("instances/999"));
         Files.writeString(directory.resolve("world.dat"), "world");
         var service = new InstanceConfigService(null, new MinehubProperties(root), null, null, null, repository,
-                new InstanceLifecycleService(new MinehubProperties(root), null, repository, mock(org.springframework.messaging.simp.SimpMessagingTemplate.class), mock(org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor.class)));
+                new InstanceLifecycleService(new MinehubProperties(root), new com.minehub.minecraftmanager.admin.instance.application.service.InstanceLogService(), mock(org.springframework.messaging.simp.SimpMessagingTemplate.class), null, mock(org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor.class), repository));
 
         BusinessException error = assertThrows(BusinessException.class, () -> service.delete(999L));
 

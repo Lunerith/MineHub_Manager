@@ -67,7 +67,7 @@ class InstanceJavaEnvironmentIntegrationTest {
         when(coreService.findById(1L)).thenReturn(new CoreInfo(1L, "core", CoreType.PURPUR, "1.21.1", "core/server.jar", null, null, null));
         InstanceConfigService instanceService = new InstanceConfigService(coreService, properties, mock(InstanceCoreService.class),
                 javaService, assembler, instanceRepository,
-                new InstanceLifecycleService(properties, javaService, instanceRepository, mock(org.springframework.messaging.simp.SimpMessagingTemplate.class), mock(org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor.class)));
+                new InstanceLifecycleService(properties, new com.minehub.minecraftmanager.admin.instance.application.service.InstanceLogService(), mock(org.springframework.messaging.simp.SimpMessagingTemplate.class), javaService, mock(org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor.class), instanceRepository));
         MockMvc mvc = MockMvcBuilders.standaloneSetup(new InstanceConfigController(instanceService), new JavaEnvironmentController(javaService))
                 .setControllerAdvice(new GlobalExceptionHandler()).build();
 

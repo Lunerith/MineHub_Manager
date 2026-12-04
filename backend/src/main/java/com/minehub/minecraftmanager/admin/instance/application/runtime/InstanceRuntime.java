@@ -20,6 +20,7 @@ import java.util.concurrent.CompletableFuture;
 public class InstanceRuntime {
 
     private InstanceRunStatus status = InstanceRunStatus.STOPPED; // 实例运行状态
+    private boolean deleted;                // 实例配置是否已删除
     private MinecraftServerProcess process; // 服务端进程
     private Integer exitCode;               // 进程退出码
     private String errorMessage;            // 错误信息

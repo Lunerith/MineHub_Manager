@@ -6,6 +6,8 @@ import lombok.Builder;
  * 表示实例实时日志片段
  *
  * @param instanceId 实例 ID
+ * @param generation 缓存标识
+ * @param sequence   日志序号
  * @param stream     输出流类型
  * @param content    日志文本片段
  *
@@ -13,5 +15,5 @@ import lombok.Builder;
  * @since 1.0.0
  */
 
-@Builder
-public record InstanceLogVO(String instanceId, String stream, String content) {}
+@Builder(toBuilder = true)
+public record InstanceLogVO(String instanceId, String generation, String sequence, String stream, String content) {}

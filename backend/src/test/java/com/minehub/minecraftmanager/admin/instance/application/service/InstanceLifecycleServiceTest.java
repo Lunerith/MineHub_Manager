@@ -13,6 +13,7 @@ import com.minehub.minecraftmanager.admin.instance.interfaces.vo.InstanceLogVO;
 import com.minehub.minecraftmanager.admin.common.interfaces.vo.WebSocketEnvelope;
 import com.minehub.minecraftmanager.admin.instance.infrastructure.constants.InstanceWsConstants;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
+import org.springframework.core.task.TaskRejectedException;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import com.minehub.minecraftmanager.admin.instance.interfaces.vo.InstanceStatusEventVO;
 import com.minehub.minecraftmanager.admin.java.application.service.JavaEnvironmentService;
@@ -85,7 +86,7 @@ class InstanceLifecycleServiceTest {
         when(repository.findStandaloneById(1L)).thenReturn(Optional.of(config));
         when(javaService.findById(2L)).thenReturn(new JavaEnvironmentInfo(2L, "21", javaExecutable.toString(), null, null));
         doAnswer(invocation -> { ((Runnable) invocation.getArgument(0)).run(); return null; }).when(logExecutor).execute(any(Runnable.class));
-        service = new InstanceLifecycleService(new MinehubProperties(root), javaService, repository, messagingTemplate, logExecutor);
+        service = new InstanceLifecycleService(new MinehubProperties(root), new com.minehub.minecraftmanager.admin.instance.application.service.InstanceLogService(), messagingTemplate, javaService, logExecutor, repository);
     }
 
     /** 停止请求等待退出回调并保留超时信息 */
@@ -127,6 +128,22 @@ class InstanceLifecycleServiceTest {
         assertThrows(BusinessException.class, () -> service.stop(1L));
         assertThrows(BusinessException.class, () -> service.stop(3L));
         assertThrows(BusinessException.class, () -> service.getRuntime(3L));
+    }
+
+    /** 推送队列拒绝日志时仍可从缓存读取 */
+    @Test
+    void retainsLogsWhenPushIsRejected() throws Exception {
+        doThrow(new TaskRejectedException("full")).when(logExecutor).execute(any(Runnable.class));
+        AtomicReference<MinecraftServerProcess.Listener> listener = new AtomicReference<>();
+        try (MockedConstruction<MinecraftServerProcess> processes = mockConstruction(MinecraftServerProcess.class,
+            (process, context) -> listener.set((MinecraftServerProcess.Listener) context.arguments().get(3)))) {
+            service.start(1L);
+            listener.get().onStreams(OutputStream.nullOutputStream(),
+                new ByteArrayInputStream("cached".getBytes(StandardCharsets.UTF_8)), new ByteArrayInputStream(new byte[0]));
+            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+            while (service.readLogs(1L, null, null).entries().isEmpty() && System.nanoTime() < deadline) Thread.sleep(10);
+            assertEquals("cached", service.readLogs(1L, null, null).entries().getFirst().content());
+        }
     }
 
     /** 重启等待旧进程正常退出并忽略旧回调 */
@@ -231,8 +248,8 @@ class InstanceLifecycleServiceTest {
             verify(messagingTemplate, times(4)).convertAndSend(eq(InstanceWsConstants.INSTANCE_STATUS_DESTINATION), statuses.capture());
             assertEquals(List.of(1, 2, 3, 0), statuses.getAllValues().stream().map(envelope -> ((InstanceStatusEventVO) envelope.data()).runStatus()).toList());
             ArgumentCaptor<WebSocketEnvelope> logs = ArgumentCaptor.forClass(WebSocketEnvelope.class);
-            verify(messagingTemplate, times(2)).convertAndSend(eq(InstanceWsConstants.INSTANCE_LOG_DESTINATION_TEMPLATE.formatted(1L)), logs.capture());
-            assertEquals(List.of("启动成功\n", "警告\n"), logs.getAllValues().stream().map(envelope -> ((InstanceLogVO) envelope.data()).content()).toList());
+            verify(messagingTemplate, org.mockito.Mockito.timeout(5000).times(2)).convertAndSend(eq(InstanceWsConstants.INSTANCE_LOG_DESTINATION_TEMPLATE.formatted(1L)), logs.capture());
+            assertEquals(java.util.Set.of("启动成功\n", "警告\n"), logs.getAllValues().stream().map(envelope -> ((InstanceLogVO) envelope.data()).content()).collect(java.util.stream.Collectors.toSet()));
         }
     }
 
@@ -273,7 +290,7 @@ class InstanceLifecycleServiceTest {
     void protectsInstanceWithLeftoverMarker() throws IOException {
         Path marker = root.resolve("instance").resolve(InstanceProcessConfig.RUNNING_MARKER_FILE);
         Files.writeString(marker, "previous run");
-        InstanceLifecycleService recovered = new InstanceLifecycleService(new MinehubProperties(root), javaService, repository, messagingTemplate, logExecutor);
+        InstanceLifecycleService recovered = new InstanceLifecycleService(new MinehubProperties(root), new com.minehub.minecraftmanager.admin.instance.application.service.InstanceLogService(), messagingTemplate, javaService, logExecutor, repository);
         InstanceConfigService configService = new InstanceConfigService(null, new MinehubProperties(root), null, javaService, null, repository, recovered);
         assertEquals(InstanceRunStatus.FAILED, recovered.getRuntime(1L).status());
         assertThrows(BusinessException.class, () -> recovered.start(1L));
@@ -310,6 +327,8 @@ class InstanceLifecycleServiceTest {
         InstanceConfig config = repository.findStandaloneById(1L).orElseThrow();
         when(config.getCoreId()).thenReturn(3L);
         when(config.getCoreType()).thenReturn(CoreType.PAPER);
+        when(config.getEnableWhitelist()).thenReturn(EnableStatus.DISABLED);
+        when(config.getOnlineMode()).thenReturn(EnableStatus.ENABLED);
         when(repository.findAllStandalone()).thenReturn(List.of(config));
         when(repository.findStandaloneById(1L)).thenReturn(Optional.empty());
         clearInvocations(repository);
