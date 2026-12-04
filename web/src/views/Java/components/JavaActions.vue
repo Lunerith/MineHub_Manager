@@ -1,10 +1,10 @@
 <script setup lang="ts">
 // 引入依赖
 import { MButton } from '@minehub/ui'
-import type { JavaEnvironmentAction } from '../index.ts'
+import type { JavaAction } from '../index.ts'
 
 // 定义组件属性
-defineProps<{ actions: readonly JavaEnvironmentAction[] }>()
+defineProps<{ actions: readonly JavaAction[] }>()
 
 // 定义组件事件
 const emit = defineEmits<{ select: [key: string, event: MouseEvent] }>()

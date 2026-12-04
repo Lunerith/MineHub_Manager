@@ -1,19 +1,27 @@
 <script setup lang="ts">
 // 引入依赖
 import { computed } from 'vue'
+import type { Instance } from '@/types'
 import { StatusIndicator } from '@/components'
-import type { InstanceListItem } from '@/types'
 import type { InstanceControlKey } from '../index.ts'
+import { canControl } from '../utils/instanceControl'
 import { instanceRunStatuses } from '../constants/instanceStatus'
-import { useInstanceControlAvailability } from '../composables/useInstanceControlAvailability'
 import { Boxes, Cpu, MemoryStick, Network, Server, Tag } from 'lucide'
 import { MButton, MCard, MDropdown, MIcon, MTag, MTooltip } from '@minehub/ui'
 import { instanceCardContextMenuItems, instanceCardControls } from '../constants/instanceCardActions'
 
 // 定义卡片属性
-const props = defineProps<{ instance: InstanceListItem, onControl: (key: InstanceControlKey) => void, controlDisabled: boolean, runtimeNotice: string }>()
+const props = defineProps<{
+  instance: Instance,
+  onControl: (key: InstanceControlKey) => void,
+  controlDisabled: boolean
+}>()
+
+// 定义运行状态
 const runStatus = computed(() => instanceRunStatuses.find(({ value }) => value === props.instance.runStatus) ?? { label: '未知状态', indicator: 'gray' as const })
-const { canControl } = useInstanceControlAvailability()
+
+// 展示实例运行错误和关服超时
+const runtimeNotice = computed(() => props.instance.errorMessage || (props.instance.stopTimedOut ? '关服超时, 进程仍可能运行' : ''))
 
 // 定义实例页面入口事件
 const emit = defineEmits<{ openConsole: [], openFiles: [], menuSelect: [key: string] }>()

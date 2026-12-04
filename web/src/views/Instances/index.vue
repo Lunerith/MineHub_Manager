@@ -2,7 +2,8 @@
 // 引入依赖
 import { useRouter } from 'vue-router'
 import { PageLayout } from '@/layouts'
-import type { InstanceLayoutMode } from '@/types'
+import { useRefreshQueue } from '@/composables'
+import { canControl } from './utils/instanceControl'
 import type { InstanceControlKey } from './index.ts'
 import { computed, h, onMounted, ref, watch } from 'vue'
 import { instanceActions } from './constants/instanceActions'
@@ -13,14 +14,12 @@ import InstanceToolbar from './components/InstanceToolbar.vue'
 import { useMessage, useDrawer, useConfirm } from '@minehub/ui'
 import { instanceStatusOptions } from './constants/instanceStatus'
 import { useInstanceEvents } from './composables/useInstanceEvents'
-import { useRefreshQueue } from '@/composables'
 import InstanceCreateForm from './components/InstanceCreateForm.vue'
 import InstanceEditDrawer from './components/InstanceEditDrawer.vue'
 import { useInstanceControl } from './composables/useInstanceControl'
 import InstanceDetailsDrawer from './components/InstanceDetailsDrawer.vue'
-import type { Core, InstanceCreate, InstanceListItem, JavaEnvironment } from '@/types'
-import { useInstanceControlAvailability } from './composables/useInstanceControlAvailability'
-import { createInstance, deleteInstance, getCores, getInstances, getJavaEnvironments } from '@/api'
+import type { InstanceLayoutMode, Core, InstanceCreate, Instance, Java } from '@/types'
+import { createInstance, deleteInstance, getCores, getInstances, getJavaList } from '@/api'
 import { coreTypeOptions, instanceLayoutOptions, instanceTypeOptions } from './constants/instanceOptions'
 
 let connectionRevision = 0
@@ -42,12 +41,10 @@ const errorMessage = ref('')
 const optionsError = ref('')
 const cores = ref<Core[]>([])
 const submitting = ref(false)
+const javaList = ref<Java[]>([])
 const controlsReady = ref(false)
 const loadingOptions = ref(false)
-const instances = ref<InstanceListItem[]>([])
-const javaEnvironments = ref<JavaEnvironment[]>([])
-const runtimeNotices = ref<Record<string, string>>({})
-const { canControl } = useInstanceControlAvailability()
+const instances = ref<Instance[]>([])
 const { isLoading, refresh: loadInstances } = useRefreshQueue(fetchInstances)
 
 const { control, pending: pendingControls } = useInstanceControl(requestRefresh, (id, action, expectedStatus) => {
@@ -75,11 +72,6 @@ function handleStatus() {
   requestRefresh()
 }
 
-// 展示实例运行错误和关服超时信息
-function getRuntimeNotice(instance: InstanceListItem) {
-  return instance.errorMessage || (instance.stopTimedOut ? '关服超时, 进程仍可能运行' : '')
-}
-
 // 根据实例名称过滤实例卡片
 const filteredInstances = computed(() => {
   const query = keyword.value.trim().toLowerCase()
@@ -100,7 +92,7 @@ const coreOptions = computed<MSelectOption[]>(() => cores.value.map((core) => ({
 })))
 
 // 计算 Java 版本选项
-const javaOptions = computed<MSelectOption[]>(() => javaEnvironments.value.map((java) => ({
+const javaOptions = computed<MSelectOption[]>(() => javaList.value.map((java) => ({
   value: java.id,
   label: `${java.javaVersion} · ${java.executablePath}`
 })))
@@ -111,14 +103,7 @@ async function fetchInstances() {
   errorMessage.value = ''
   try {
     const response = await getInstances()
-    if (!Array.isArray(response.data.data) || !response.data.data.every((instance) => Number.isInteger(instance.runStatus)
-      && instance.runStatus >= 0 && instance.runStatus <= 4)) {
-      controlsReady.value = false
-      errorMessage.value = '实例列表数据格式错误'
-      return
-    }
     instances.value = response.data.data
-    runtimeNotices.value = Object.fromEntries(instances.value.map((instance) => [instance.id, getRuntimeNotice(instance)]))
     controlsReady.value = revision === connectionRevision && socketStatus.value === 'connected'
   } catch (error: unknown) {
     controlsReady.value = false
@@ -132,13 +117,9 @@ async function loadCreateOptions() {
   loadingOptions.value = true
   optionsError.value = ''
   try {
-    const [coreResponse, javaResponse] = await Promise.all([getCores(), getJavaEnvironments()])
-    if (!Array.isArray(coreResponse.data.data) || !Array.isArray(javaResponse.data.data)) {
-      optionsError.value = '选项数据格式错误'
-      return
-    }
+    const [coreResponse, javaResponse] = await Promise.all([getCores(), getJavaList()])
     cores.value = coreResponse.data.data
-    javaEnvironments.value = javaResponse.data.data
+    javaList.value = javaResponse.data.data
   } catch (error: unknown) {
     optionsError.value = error instanceof Error ? error.message : '加载选项失败'
   } finally {
@@ -192,7 +173,7 @@ function openInstancePage(instanceId: string, name: 'instanceConsole' | 'instanc
 }
 
 // 打开指定实例的详情抽屉
-function openDetailsDrawer(instance: InstanceListItem) {
+function openDetailsDrawer(instance: Instance) {
   drawer.open({
     width: '600px',
     content: ({ close }) => h(InstanceDetailsDrawer, {
@@ -203,7 +184,7 @@ function openDetailsDrawer(instance: InstanceListItem) {
 }
 
 // 打开指定实例的配置抽屉
-function openEditDrawer(instance: InstanceListItem) {
+function openEditDrawer(instance: Instance) {
   drawer.open({
     width: '600px',
     onSuccess: () => {
@@ -231,7 +212,7 @@ function handleAction(key: string) {
 }
 
 // 分发指定实例的右键菜单操作
-function handleCardMenu(instance: InstanceListItem, key: string) {
+function handleCardMenu(instance: Instance, key: string) {
   switch (key) {
     case 'delete':
       confirm.open({
@@ -256,7 +237,7 @@ function handleCardMenu(instance: InstanceListItem, key: string) {
 }
 
 // 确认并执行指定实例的控制操作
-function handleControl(instance: InstanceListItem, key: InstanceControlKey) {
+function handleControl(instance: Instance, key: InstanceControlKey) {
   if (!controlsReady.value || pendingControls.value.has(instance.id)) return
   control(instance, key)
 }
@@ -290,7 +271,6 @@ onMounted(requestRefresh)
       :instances="instances"
       :error-message="errorMessage"
       :controls-ready="controlsReady"
-      :runtime-notices="runtimeNotices"
       :pending-controls="pendingControls"
       :filtered-instances="filteredInstances"
       :is-loading="isLoading"

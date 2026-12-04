@@ -1,3 +1,4 @@
+// 引入依赖
 import type { INSTANCE_RUN_STATUS } from '@/views/Instances/constants/instanceStatus'
 
 // 定义实例运行状态类型
@@ -62,7 +63,3 @@ export interface WebSocketEnvelope<T> {
   data: T
   timestamp: string
 }
-
-// 列表和详情使用相同的实例响应结构
-export type InstanceListItem = Instance
-export type InstanceDetail = Instance

@@ -1,34 +1,34 @@
 <script setup lang="ts">
 // 引入依赖
 import { Settings2 } from 'lucide'
-import { computed, reactive, ref, watch } from 'vue'
+import { reactive, ref, watch } from 'vue'
 import type { MFormInstance, MFormRules } from '@minehub/ui'
+import type { Java, JavaSave, JavaTestResult } from '@/types'
 import { MAlert, MButton, MCard, MForm, MFormItem, MInput } from '@minehub/ui'
-import type { JavaEnvironment, JavaEnvironmentSave, JavaEnvironmentTestResult } from '@/types'
 
 // 定义组件名称
-defineOptions({ name: 'JavaEnvironmentConfigDrawer' })
+defineOptions({ name: 'JavaConfigDrawer' })
 
 // 定义组件属性
 const props = defineProps<{
-  environment?: JavaEnvironment
+  environment?: Java
   submitting: boolean
   submitError: string
   testing: boolean
   testError: string
-  testResult: JavaEnvironmentTestResult | null
+  testResult: JavaTestResult | null
 }>()
 
 // 定义组件事件
 const emit = defineEmits<{
   close: []
-  submit: [data: JavaEnvironmentSave]
+  submit: [data: JavaSave]
   test: [path: string]
   pathChange: []
 }>()
 
 // 定义表单
-const form = reactive<JavaEnvironmentSave>({
+const form = reactive<JavaSave>({
   javaVersion: props.environment?.javaVersion ?? '',
   executablePath: props.environment?.executablePath ?? ''
 })
@@ -43,12 +43,6 @@ watch(() => props.testResult, (result) => {
 
 // 定义表单校验
 const formRef = ref<MFormInstance>()
-const canSubmit = computed(() => {
-  return !!form.javaVersion.trim()
-    && form.javaVersion.length <= 100
-    && !!form.executablePath.trim()
-    && form.executablePath.length <= 1024
-})
 const rules: MFormRules = {
   javaVersion: [
     { required: true, message: '请输入 Java 版本' },
@@ -62,7 +56,7 @@ const rules: MFormRules = {
 
 // 校验表单并提交 Java 环境信息
 async function submit() {
-  if (props.submitting || props.testing || !canSubmit.value) return
+  if (props.submitting || props.testing) return
   const result = await formRef.value?.validate()
   if (!result?.valid) return
 
@@ -110,7 +104,7 @@ async function submit() {
     <template #footer>
       <div class="java-environment-config-drawer__footer">
         <MButton type="text" :disabled="props.submitting" @click="emit('close')">取消</MButton>
-        <MButton type="primary" :loading="props.submitting" :disabled="props.submitting || props.testing || !canSubmit" @click="submit">保存环境</MButton>
+        <MButton type="primary" :loading="props.submitting" :disabled="props.submitting || props.testing" @click="submit">保存环境</MButton>
       </div>
     </template>
   </MCard>

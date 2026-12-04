@@ -7,19 +7,11 @@ import type { InstanceStatusEvent, WebSocketEnvelope } from '@/types'
 export function useInstanceEvents(onStatus: (event: InstanceStatusEvent) => void, onReconnect: () => void) {
   const socket = useAdminWebSocket()
   const unsubscribe = socket.subscribe('/topic/instances/status', (message) => {
-    let envelope: Partial<WebSocketEnvelope<unknown>>
+    let envelope: WebSocketEnvelope<InstanceStatusEvent>
     try { envelope = JSON.parse(message.body) }
     catch { return }
     if (envelope.module !== 'instance' || envelope.type !== 'status' || envelope.event !== 'changed') return
-    if (!envelope.data || typeof envelope.data !== 'object') return
-    const value = envelope.data as Partial<InstanceStatusEvent>
-    if (typeof value.instanceId !== 'string'
-      || typeof value.runStatus !== 'number'
-      || !Number.isInteger(value.runStatus)
-      || value.runStatus < 0
-      || value.runStatus > 4
-    ) return
-    onStatus({ instanceId: value.instanceId, runStatus: value.runStatus })
+    onStatus(envelope.data)
   })
 
   const stopWatch = watch(socket.status, (status) => {

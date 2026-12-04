@@ -1,18 +1,18 @@
 // 引入依赖
 import { ref } from 'vue'
 import { controlInstance } from '@/api'
-import type { InstanceListItem } from '@/types'
+import type { Instance } from '@/types'
 import type { InstanceControlKey } from '../index'
 import { useConfirm, useMessage } from '@minehub/ui'
 
 // 确认目标实例并提交运行控制请求
-export function useInstanceControl(onSettled: () => void, canSubmit: (id: string, action: InstanceControlKey, expectedStatus: InstanceListItem['runStatus']) => boolean) {
+export function useInstanceControl(onSettled: () => void, canSubmit: (id: string, action: InstanceControlKey, expectedStatus: Instance['runStatus']) => boolean) {
   const confirm = useConfirm()
   const message = useMessage()
   const pending = ref(new Set<string>())
   const labels: Record<InstanceControlKey, string> = { start: '启动', stop: '停止', restart: '重启' }
 
-  function control(instance: Pick<InstanceListItem, 'id' | 'name' | 'runStatus'>, action: InstanceControlKey) {
+  function control(instance: Pick<Instance, 'id' | 'name' | 'runStatus'>, action: InstanceControlKey) {
     const label = labels[action]
     const hint = action === 'stop' && instance.runStatus === 3 ? '实例正在停止, 此操作会取消尚未执行的重启请求。' : ''
     confirm.open({

@@ -1,15 +1,15 @@
 <script setup lang="ts">
 // 引入依赖
-import type { InstanceListItem } from '@/types'
+import { updateInstance } from '@/api'
+import type { Instance } from '@/types'
 import { Pencil, Plus, Trash2 } from 'lucide'
-import { getInstance, updateInstance } from '@/api'
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, reactive, ref } from 'vue'
 import type { MFormInstance, MFormRule, MFormRules } from '@minehub/ui'
-import { MButton, MCard, MEmpty, MForm, MFormItem, MInput, MInputNumber, MSpin, MSwitch } from '@minehub/ui'
+import { MButton, MCard, MForm, MFormItem, MInput, MInputNumber, MSwitch } from '@minehub/ui'
 
 // 定义组件属性
 const props = defineProps<{
-  instance: InstanceListItem
+  instance: Instance
 }>()
 
 // 定义组件事件
@@ -20,20 +20,17 @@ const emit = defineEmits<{
 
 // 定义表单
 const form = reactive({
-  name: '',
-  minMemoryMb: null as number | null,
-  maxMemoryMb: null as number | null,
-  port: null as number | null,
-  maxPlayers: null as number | null,
-  enableWhitelist: false,
-  onlineMode: false,
-  jvmArguments: [] as string[]
+  name: props.instance.name,
+  minMemoryMb: props.instance.minMemoryMb as number | null,
+  maxMemoryMb: props.instance.maxMemoryMb as number | null,
+  port: props.instance.port as number | null,
+  maxPlayers: props.instance.maxPlayers as number | null,
+  enableWhitelist: props.instance.enableWhitelist === 1,
+  onlineMode: props.instance.onlineMode === 1,
+  jvmArguments: [...props.instance.jvmArguments]
 })
 
 // 定义变量
-const loaded = ref(false)
-const loadError = ref('')
-const loading = ref(false)
 const submitError = ref('')
 const submitting = ref(false)
 const formRef = ref<MFormInstance>()
@@ -78,49 +75,9 @@ const rules = computed<MFormRules>(() => ({
   ...Object.fromEntries(form.jvmArguments.map((_, index) => [`jvmArguments.${index}`, argumentRules]))
 }))
 
-// 获取完整配置并回填表单
-async function loadConfig() {
-  if (loading.value) return
-  loading.value = true
-  loadError.value = ''
-  try {
-    const response = await getInstance(props.instance.id)
-    const data = response.data.data
-    if (!data || data.id !== props.instance.id
-      || typeof data.name !== 'string'
-      || !Number.isInteger(data.minMemoryMb)
-      || !Number.isInteger(data.maxMemoryMb)
-      || !Number.isInteger(data.port)
-      || !Number.isInteger(data.maxPlayers)
-      || ![0, 1].includes(data.enableWhitelist)
-      || ![0, 1].includes(data.onlineMode)
-      || !Array.isArray(data.jvmArguments)
-      || !data.jvmArguments.every((item) => typeof item === 'string')
-    ) {
-      loadError.value = '实例配置数据格式错误'
-      return
-    }
-    Object.assign(form, {
-      name: data.name,
-      minMemoryMb: data.minMemoryMb,
-      maxMemoryMb: data.maxMemoryMb,
-      port: data.port,
-      maxPlayers: data.maxPlayers,
-      enableWhitelist: data.enableWhitelist === 1,
-      onlineMode: data.onlineMode === 1,
-      jvmArguments: [...data.jvmArguments]
-    })
-    loaded.value = true
-  } catch (error: unknown) {
-    loadError.value = error instanceof Error ? error.message : '加载实例配置失败'
-  } finally {
-    loading.value = false
-  }
-}
-
 // 校验并保存实例配置
 async function submit() {
-  if (!loaded.value || submitting.value) return
+  if (submitting.value) return
   submitting.value = true
   submitError.value = ''
   try {
@@ -150,18 +107,12 @@ function removeArgument(index: number) {
   formRef.value?.clearValidate()
 }
 
-// 加载数据
-onMounted(loadConfig)
 </script>
 
 <template>
   <MCard title="编辑配置" :icon="Pencil" class="instance-edit-drawer">
     <div class="instance-edit-drawer__body">
-      <MSpin v-if="loading" tip="正在加载实例配置" />
-      <MEmpty v-else-if="loadError" title="加载实例配置失败" :description="loadError">
-        <template #actions><MButton @click="loadConfig">重试</MButton></template>
-      </MEmpty>
-      <MForm v-else-if="loaded" ref="formRef" :model="form" :rules="rules" :disabled="submitting">
+      <MForm ref="formRef" :model="form" :rules="rules" :disabled="submitting">
         <p class="instance-edit-drawer__intro">修改 {{ instance.name }} 的实例配置</p>
         <section class="instance-edit-drawer__section">
           <h3>基本信息</h3>
@@ -198,7 +149,7 @@ onMounted(loadConfig)
     </div>
     <template #footer>
       <MButton type="text" :disabled="submitting" @click="emit('close')">取消</MButton>
-      <MButton type="primary" :loading="submitting" :disabled="!loaded" @click="submit">保存配置</MButton>
+      <MButton type="primary" :loading="submitting" :disabled="submitting" @click="submit">保存配置</MButton>
     </template>
   </MCard>
 </template>

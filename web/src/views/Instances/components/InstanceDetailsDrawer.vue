@@ -1,21 +1,15 @@
 <script setup lang="ts">
 // 引入依赖
-import { getInstance } from '@/api'
+import { computed } from 'vue'
 import { formatTime } from '@/utils'
+import type { Instance } from '@/types'
+import { MButton, MCard, MIcon } from '@minehub/ui'
 import { instanceRunStatuses } from '../constants/instanceStatus'
-import { computed, onMounted, ref } from 'vue'
-import type { InstanceDetail, InstanceListItem } from '@/types'
 import { Folder, Info, Server, Settings2, Terminal } from 'lucide'
-import { MButton, MCard, MEmpty, MIcon, MSpin } from '@minehub/ui'
 
 // 定义组件属性和事件
-const props = defineProps<{ instance: InstanceListItem }>()
+const props = defineProps<{ instance: Instance }>()
 const emit = defineEmits<{ close: [] }>()
-
-// 定义详情和请求状态
-const loadError = ref('')
-const loading = ref(false)
-const detail = ref<InstanceDetail | null>(null)
 
 // 格式化开关组件值映射
 function formatSwitch(value: number) {
@@ -24,8 +18,7 @@ function formatSwitch(value: number) {
 
 // 按内容职责组织详情字段
 const groups = computed(() => {
-  const data = detail.value
-  if (!data) return []
+  const data = props.instance
   return [
     { title: '基本信息', icon: Server, items: [
       { label: '实例 ID', value: data.id },
@@ -48,65 +41,38 @@ const groups = computed(() => {
   ]
 })
 
-// 获取指定实例的完整详情
-async function loadDetails() {
-  if (loading.value) return
-  loading.value = true
-  loadError.value = ''
-  try {
-    const response = await getInstance(props.instance.id)
-    const data = response.data.data
-    if (!data || data.id !== props.instance.id || typeof data.name !== 'string' || !Array.isArray(data.jvmArguments) || !data.jvmArguments.every((item) => typeof item === 'string')) {
-      loadError.value = '实例详情数据格式错误'
-      return
-    }
-    detail.value = data
-  } catch (error: unknown) {
-    loadError.value = error instanceof Error ? error.message : '加载实例详情失败'
-  } finally {
-    loading.value = false
-  }
-}
-
-// 加载数据
-onMounted(loadDetails)
 </script>
 
 <template>
   <MCard title="查看详情" :icon="Info" class="instance-details-drawer">
     <div class="instance-details-drawer__body">
-      <MSpin v-if="loading" tip="正在加载实例详情" />
-      <MEmpty v-else-if="loadError" title="加载实例详情失败" :description="loadError">
-        <template #actions><MButton @click="loadDetails">重试</MButton></template>
-      </MEmpty>
-      <template v-else-if="detail">
-        <div class="instance-details-drawer__identity">
-          <h3>{{ detail.name }}</h3>
-          <p>实时资源数据尚未接入</p>
-        </div>
-        <section v-for="group in groups" :key="group.title" class="instance-details-drawer__section">
-          <h3><MIcon :icon="group.icon" :size="17" />{{ group.title }}</h3>
-          <dl class="instance-details-drawer__grid">
-            <div v-for="item in group.items" :key="item.label" class="instance-details-drawer__field">
-              <dt>{{ item.label }}</dt>
-              <dd>{{ item.value }}</dd>
-            </div>
-          </dl>
-          <p v-if="group.title === '基本信息'" class="instance-details-drawer__hint">时间按当前设备时区显示</p>
-        </section>
-        <section class="instance-details-drawer__section">
-          <h3><MIcon :icon="Folder" :size="17" />实例目录</h3>
-          <p class="instance-details-drawer__hint">实例工作目录</p>
-          <p class="instance-details-drawer__path">{{ detail.workingDirectory || '暂无' }}</p>
-        </section>
-        <section class="instance-details-drawer__section">
-          <h3><MIcon :icon="Terminal" :size="17" />JVM 参数</h3>
-          <p v-if="!detail.jvmArguments.length" class="instance-details-drawer__hint">未配置 JVM 参数</p>
-          <ul v-else class="instance-details-drawer__arguments">
-            <li v-for="(argument, index) in detail.jvmArguments" :key="index">{{ argument }}</li>
-          </ul>
-        </section>
-      </template>
+      <div class="instance-details-drawer__identity">
+        <h3>{{ instance.name }}</h3>
+        <p>实时资源数据尚未接入</p>
+      </div>
+      <section v-for="group in groups" :key="group.title" class="instance-details-drawer__section">
+        <h3><MIcon :icon="group.icon" :size="17" />{{ group.title }}</h3>
+        <dl class="instance-details-drawer__grid">
+          <div v-for="item in group.items" :key="item.label" class="instance-details-drawer__field">
+            <dt>{{ item.label }}</dt>
+            <dd>{{ item.value }}</dd>
+          </div>
+        </dl>
+        <p v-if="group.title === '基本信息'" class="instance-details-drawer__hint">时间按当前设备时区显示</p>
+      </section>
+      <section class="instance-details-drawer__section">
+        <h3><MIcon :icon="Folder" :size="17" />实例目录</h3>
+        <p class="instance-details-drawer__hint">实例工作目录</p>
+        <p class="instance-details-drawer__path">{{ instance.workingDirectory || '暂无' }}</p>
+      </section>
+      <section class="instance-details-drawer__section">
+        <h3><MIcon :icon="Terminal" :size="17" />JVM 参数</h3>
+        <p v-if="!instance.jvmArguments.length" class="instance-details-drawer__hint">未配置 JVM 参数</p>
+        <ul v-else class="instance-details-drawer__arguments">
+          <li v-for="(argument, index) in instance.jvmArguments" :key="index">{{ argument }}</li>
+        </ul>
+      </section>
+
     </div>
     <template #footer>
       <MButton type="text" @click="emit('close')">关闭</MButton>

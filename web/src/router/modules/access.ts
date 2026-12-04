@@ -59,8 +59,8 @@ export function AccessRoutes(): RouteRecordRaw[] {
     },
     {
       path: 'java-environments',
-      name: 'javaEnvironmentManagement',
-      component: () => import('@/views/JavaEnvironments/index.vue'),
+      name: 'javaManagement',
+      component: () => import('@/views/Java/index.vue'),
       meta: {
         title: 'Java 版本管理',
         icon: Coffee,

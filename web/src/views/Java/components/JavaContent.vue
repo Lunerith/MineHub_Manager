@@ -3,14 +3,14 @@
 import { computed } from 'vue'
 import { Coffee } from 'lucide'
 import { formatTime } from '@/utils'
-import type { JavaEnvironment } from '@/types'
+import type { Java } from '@/types'
 import { MButton, MEmpty, MTable } from '@minehub/ui'
-import { javaEnvironmentColumns } from '@/views/JavaEnvironments/constants/javaEnvironmentColumns'
-import { javaEnvironmentContextMenu } from '@/views/JavaEnvironments/constants/javaEnvironmentContextMenu'
+import { javaColumns } from '@/views/Java/constants/javaColumns'
+import { javaContextMenu } from '@/views/Java/constants/javaContextMenu'
 
 // 定义组件事件
 const props = defineProps<{
-  javaEnvironments: JavaEnvironment[]
+  javaList: Java[]
   isLoading: boolean
   errorMessage: string
 }>()
@@ -22,7 +22,7 @@ const emit = defineEmits<{
 }>()
 
 // 转换 Java 环境列表展示时间
-const tableEnvironments = computed(() => props.javaEnvironments.map((environment) => Object.assign({}, environment, {
+const tableEnvironments = computed(() => props.javaList.map((environment) => Object.assign({}, environment, {
   updateTime: formatTime(environment.updateTime)
 })))
 </script>
@@ -39,8 +39,8 @@ const tableEnvironments = computed(() => props.javaEnvironments.map((environment
     row-key="id"
     :data="tableEnvironments"
     :loading="props.isLoading"
-    :columns="javaEnvironmentColumns"
-    :context-menu="javaEnvironmentContextMenu"
+    :columns="javaColumns"
+    :context-menu="javaContextMenu"
     @context-menu-select="(item, row) => emit('menuSelect', item.key, row.id)"
   >
     <template #empty>

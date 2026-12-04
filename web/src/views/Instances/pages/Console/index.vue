@@ -3,10 +3,13 @@
 import { ConsoleLayout } from '@/layouts'
 import { useRoute, useRouter } from 'vue-router'
 import { useAdminWebSocket } from '@/composables'
+import type { WebSocketStatus } from '@/composables'
 import ConsoleLog from './components/ConsoleLog.vue'
 import { useConfirm, useMessage } from '@minehub/ui'
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { getInstance, sendInstanceCommand } from '@/api'
+import { canControl } from '../../utils/instanceControl'
+import type { StatusIndicatorStatus } from '@/components'
 import ConsoleHeader from './components/ConsoleHeader.vue'
 import ConsoleCommand from './components/ConsoleCommand.vue'
 import { useConsoleLogs } from './composables/useConsoleLogs'
@@ -14,9 +17,22 @@ import { Download, Play, RefreshCw, RotateCw, Square } from 'lucide'
 import type { InstanceAction, InstanceControlKey } from '../../index'
 import { useInstanceEvents } from '../../composables/useInstanceEvents'
 import { useInstanceControl } from '../../composables/useInstanceControl'
-import { useInstanceConsoleState } from './composables/useInstanceConsoleState'
-import { useInstanceControlAvailability } from '../../composables/useInstanceControlAvailability'
-import type { InstanceDetail, InstanceLogEvent, InstanceStatusEvent, WebSocketEnvelope } from '@/types'
+import { INSTANCE_RUN_STATUS, instanceRunStatuses } from '../../constants/instanceStatus'
+import type { Instance, InstanceLogEvent, InstanceStatusEvent, WebSocketEnvelope } from '@/types'
+
+// 定义日志通道状态
+interface LogChannelState {
+  label: string
+  indicator: StatusIndicatorStatus
+}
+
+// 映射连接状态对应的日志通道文案和指示灯
+const logChannelStates: Record<WebSocketStatus, LogChannelState> = {
+  disconnected: { label: '日志通道关闭', indicator: 'gray' },
+  connecting: { label: '日志通道异常', indicator: 'warning' },
+  connected: { label: '日志通道正常', indicator: 'success' },
+  reconnecting: { label: '日志通道异常', indicator: 'warning' }
+}
 
 // 定义实例和控制台状态
 const command = ref('')
@@ -28,8 +44,7 @@ const confirm = useConfirm()
 const runtimeError = ref('')
 const runtimeReady = ref(false)
 const socket = useAdminWebSocket()
-const instance = ref<InstanceDetail | null>(null)
-const { canControl } = useInstanceControlAvailability()
+const instance = ref<Instance | null>(null)
 const { logs, append: appendLog, clear: clearLogs } = useConsoleLogs()
 const instanceId = computed(() => String(route.params.instanceId ?? ''))
 
@@ -43,16 +58,22 @@ const { control, pending } = useInstanceControl(refreshAfterControl, canSubmitCo
 // 订阅实例状态并在重连时同步详情
 const { status: socketStatus } = useInstanceEvents(handleStatus, handleReconnect)
 
-// 整理控制台展示和交互状态
-const { controlsReady, commandDisabled, instanceTitle, logChannel, instanceStatus, runtimeNotice } = useInstanceConsoleState({
-  instanceId,
-  instance,
-  socketStatus,
-  runtimeReady,
-  runtimeError,
-  pending,
-  sending
+// 控制台交互状态
+const controlsReady = computed(() => socketStatus.value === 'connected' && runtimeReady.value && !!instance.value
+  && !pending.value.has(instanceId.value) && !sending.value)
+const commandDisabled = computed(() => !controlsReady.value || instance.value?.runStatus !== INSTANCE_RUN_STATUS.RUNNING)
+
+// 头部展示状态
+const instanceTitle = computed(() => instance.value ? `${instance.value.name} · ${instanceId.value}` : `实例 ${instanceId.value}`)
+const logChannel = computed(() => logChannelStates[socketStatus.value])
+const instanceStatus = computed(() => {
+  if (!runtimeReady.value || !instance.value) return { label: '实例状态未同步', indicator: 'gray' as const }
+  const status = instanceRunStatuses.find((item) => item.value === instance.value?.runStatus)
+  return { label: status ? `实例${status.label}` : '实例状态未知', indicator: status?.indicator ?? 'gray' }
 })
+const runtimeNotice = computed(() => runtimeError.value
+  || instance.value?.errorMessage
+  || (instance.value?.stopTimedOut ? '关服超时, 进程仍可能运行' : ''))
 
 // 根据运行状态生成控制台操作
 const actions = computed<InstanceAction[]>(() => [
@@ -69,7 +90,7 @@ function refreshAfterControl() {
 }
 
 // 校验目标实例当前是否允许执行控制操作
-function canSubmitControl(id: string, action: InstanceControlKey, expectedStatus: InstanceDetail['runStatus']) {
+function canSubmitControl(id: string, action: InstanceControlKey, expectedStatus: Instance['runStatus']) {
   return id === instanceId.value && controlsReady.value && !!instance.value
     && instance.value.runStatus === expectedStatus && canControl(instance.value.runStatus, action)
 }
@@ -88,11 +109,6 @@ async function refreshInstance() {
   try {
     const detail = (await getInstance(id)).data.data
     if (requestId !== latestRequestId || id !== instanceId.value) return
-    if (!detail || detail.id !== id) {
-      runtimeReady.value = false
-      runtimeError.value = '实例运行信息格式错误'
-      return
-    }
     instance.value = detail
     runtimeError.value = ''
     runtimeReady.value = socketStatus.value === 'connected'

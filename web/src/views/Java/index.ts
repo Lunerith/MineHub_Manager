@@ -3,7 +3,7 @@ import type { IconNode } from 'lucide'
 import type { MButtonType } from '@minehub/ui'
 
 // 定义 Java 环境页面操作项
-export interface JavaEnvironmentAction {
+export interface JavaAction {
   key: string
   label: string
   icon: IconNode
