@@ -10,10 +10,11 @@ import { useAdminWebSocket } from './composables'
 export async function startMineHub() {
   const app = createApp(App)
   await import('./assets/styles/index.scss')
-  await setupRouter(app)
   await setupStore(app)
+  const routerReady = setupRouter(app)
   app.use(MineHubUi)
   app.mount('#app')
+  await routerReady
   setupWebSocket()
 }
 
