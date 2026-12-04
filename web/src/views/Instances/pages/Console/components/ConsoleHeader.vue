@@ -9,12 +9,11 @@ import type { StatusIndicatorStatus } from '@/components'
 // 定义实例信息
 defineProps<{
   title: string,
-  statusLabel: string,
+  instanceStatus: { label: string, indicator: StatusIndicatorStatus },
   runtimeNotice: string,
-  connectionLabel: string,
+  logChannel: { label: string, indicator: StatusIndicatorStatus },
   onAction: (key: string) => void,
   actions: readonly InstanceAction[],
-  connectionStatus: StatusIndicatorStatus
 }>()
 
 // 定义组件事件
@@ -33,10 +32,12 @@ const emit = defineEmits<{ back: [] }>()
           {{ title }}
         </h1>
       </div>
-      <StatusIndicator class="console-header__status" :status="connectionStatus">
-        {{ connectionLabel }}
+      <StatusIndicator class="console-header__status" :status="logChannel.indicator" motion="pulse">
+        {{ logChannel.label }}
       </StatusIndicator>
-      <span class="console-header__runtime">{{ statusLabel }}</span>
+      <StatusIndicator class="console-header__runtime" :status="instanceStatus.indicator" motion="pulse">
+        {{ instanceStatus.label }}
+      </StatusIndicator>
       <span v-if="runtimeNotice" class="console-header__notice">{{ runtimeNotice }}</span>
     </div>
     <div class="console-header__right">
@@ -89,6 +90,14 @@ const emit = defineEmits<{ back: [] }>()
   }
 
   &__status { margin-left: var(--mh-semantic-spacing-default); }
+  &__runtime { font-weight: var(--mh-semantic-font-weight-medium); }
   &__notice { color: var(--mh-semantic-color-feedback-error-text); }
+  &__status, &__runtime { flex: none; white-space: nowrap; }
+}
+
+@media (max-width: 640px) {
+  .console-header { align-items: flex-start; flex-direction: column; }
+  .console-header__left, .console-header__right { width: 100%; flex-wrap: wrap; }
+  .console-header__status { margin-left: 0; }
 }
 </style>

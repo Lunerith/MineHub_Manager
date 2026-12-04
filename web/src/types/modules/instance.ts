@@ -1,7 +1,7 @@
 import type { INSTANCE_RUN_STATUS } from '@/views/Instances/constants/instanceStatus'
 
 // 定义实例运行状态类型
-export type InstanceRunStatus = typeof INSTANCE_RUN_STATUS[keyof typeof INSTANCE_RUN_STATUS] | 5
+export type InstanceRunStatus = typeof INSTANCE_RUN_STATUS[keyof typeof INSTANCE_RUN_STATUS]
 
 // 定义实例请求类型
 export interface InstanceSave {
@@ -22,7 +22,7 @@ export interface InstanceCreate extends InstanceSave {
 }
 
 // 定义实例响应类型
-export interface InstanceListItem {
+export interface Instance {
   id: string
   coreId: string
   javaEnvironmentId: string
@@ -35,31 +35,34 @@ export interface InstanceListItem {
   maxMemoryMb: number
   port: number
   maxPlayers: number
-  runStatus: InstanceRunStatus
-  runtimeEpoch: string
-  runtimeVersion: string
-}
-
-// 定义实例运行信息和实时事件
-export interface InstanceRuntime {
-  runStatus: InstanceRunStatus
-  exitCode: number | null
-  errorMessage: string | null
-  stopTimedOut: boolean
-  epoch: string
-  version: string
-}
-
-export interface InstanceStatusEvent extends InstanceRuntime { instanceId: string }
-export interface InstanceLogEvent { instanceId: string, stream: 'stdout' | 'stderr', content: string }
-
-// 定义实例详情响应类型
-export interface InstanceDetail extends InstanceListItem {
   coreName: string
   workingDirectory: string
   jvmArguments: string[]
   enableWhitelist: number
   onlineMode: number
+  runStatus: InstanceRunStatus
+  exitCode: number | null
+  errorMessage: string | null
+  stopTimedOut: boolean
   createTime: string
   updateTime: string
 }
+
+// 定义实例状态事件和日志事件
+export interface InstanceStatusEvent {
+  instanceId: string
+  runStatus: InstanceRunStatus
+}
+export interface InstanceLogEvent { instanceId: string, stream: 'stdout' | 'stderr', content: string }
+
+export interface WebSocketEnvelope<T> {
+  module: string
+  type: string
+  event: string
+  data: T
+  timestamp: string
+}
+
+// 列表和详情使用相同的实例响应结构
+export type InstanceListItem = Instance
+export type InstanceDetail = Instance

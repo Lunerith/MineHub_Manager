@@ -5,7 +5,7 @@ import { StatusIndicator } from '@/components'
 import type { InstanceListItem } from '@/types'
 import type { InstanceControlKey } from '../index.ts'
 import { instanceRunStatuses } from '../constants/instanceStatus'
-import { canControlInstance } from '../composables/instanceRuntime'
+import { useInstanceControlAvailability } from '../composables/useInstanceControlAvailability'
 import { Boxes, Cpu, MemoryStick, Network, Server, Tag } from 'lucide'
 import { MButton, MCard, MDropdown, MIcon, MTag, MTooltip } from '@minehub/ui'
 import { instanceCardContextMenuItems, instanceCardControls } from '../constants/instanceCardActions'
@@ -13,6 +13,7 @@ import { instanceCardContextMenuItems, instanceCardControls } from '../constants
 // 定义卡片属性
 const props = defineProps<{ instance: InstanceListItem, onControl: (key: InstanceControlKey) => void, controlDisabled: boolean, runtimeNotice: string }>()
 const runStatus = computed(() => instanceRunStatuses.find(({ value }) => value === props.instance.runStatus) ?? { label: '未知状态', indicator: 'gray' as const })
+const { canControl } = useInstanceControlAvailability()
 
 // 定义实例页面入口事件
 const emit = defineEmits<{ openConsole: [], openFiles: [], menuSelect: [key: string] }>()
@@ -77,7 +78,7 @@ function formatMemory(memoryMb: number) {
           </div>
           <div class="instance-card__action-group">
             <MTooltip v-for="control in instanceCardControls" :key="control.key" :content="control.label">
-              <MButton class="instance-card__control" type="text" size="small" :icon="control.icon" :disabled="controlDisabled || !canControlInstance(instance.runStatus, control.key)" @click="onControl(control.key)" />
+              <MButton class="instance-card__control" type="text" size="small" :icon="control.icon" :disabled="controlDisabled || !canControl(instance.runStatus, control.key)" @click="onControl(control.key)" />
             </MTooltip>
           </div>
         </div>

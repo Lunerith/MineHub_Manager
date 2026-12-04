@@ -2,6 +2,7 @@
 // 引入依赖
 import { h, onMounted, ref } from 'vue'
 import type { Core, CoreSave } from '@/types'
+import { useRefreshQueue } from '@/composables'
 import { createCore, deleteCore, getCore, getCores, updateCore } from '@/api'
 import { PageLayout } from '@/layouts'
 import { useConfirm, useDrawer, useMessage } from '@minehub/ui'
@@ -14,7 +15,6 @@ import { coreActions } from '@/views/Cores/constants/coreActions'
 
 // 定义变量
 const cores = ref<Core[]>([])
-const isLoading = ref(false)
 const errorMessage = ref('')
 const isUploading = ref(false)
 const uploadProgress = ref<number | null>(null)
@@ -22,15 +22,10 @@ const uploadError = ref('')
 const drawer = useDrawer()
 const message = useMessage()
 const confirm = useConfirm()
-let refreshAfterLoading = false
+const { isLoading, refresh: loadCores } = useRefreshQueue(fetchCores)
 
-// 获取核心列表
-async function loadCores() {
-  if (isLoading.value) {
-    refreshAfterLoading = true
-    return
-  }
-  isLoading.value = true
+// 获取核心列表数据
+async function fetchCores() {
   errorMessage.value = ''
 
   try {
@@ -42,12 +37,6 @@ async function loadCores() {
     cores.value = response.data.data
   } catch (error: unknown) {
     errorMessage.value = error instanceof Error ? error.message : '获取核心列表失败'
-  } finally {
-    isLoading.value = false
-    if (refreshAfterLoading) {
-      refreshAfterLoading = false
-      void loadCores()
-    }
   }
 }
 

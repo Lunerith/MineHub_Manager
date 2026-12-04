@@ -2,9 +2,9 @@
 // 引入依赖
 import { useRouter } from 'vue-router'
 import { PageLayout } from '@/layouts'
-import { computed, h, onMounted, ref, watch } from 'vue'
 import type { InstanceLayoutMode } from '@/types'
 import type { InstanceControlKey } from './index.ts'
+import { computed, h, onMounted, ref, watch } from 'vue'
 import { instanceActions } from './constants/instanceActions'
 import type { MSelectOption, MSelectValue } from '@minehub/ui'
 import InstanceActions from './components/InstanceActions.vue'
@@ -12,17 +12,17 @@ import InstanceContent from './components/InstanceContent.vue'
 import InstanceToolbar from './components/InstanceToolbar.vue'
 import { useMessage, useDrawer, useConfirm } from '@minehub/ui'
 import { instanceStatusOptions } from './constants/instanceStatus'
+import { useInstanceEvents } from './composables/useInstanceEvents'
+import { useRefreshQueue } from '@/composables'
 import InstanceCreateForm from './components/InstanceCreateForm.vue'
 import InstanceEditDrawer from './components/InstanceEditDrawer.vue'
-import InstanceDetailsDrawer from './components/InstanceDetailsDrawer.vue'
 import { useInstanceControl } from './composables/useInstanceControl'
-import { useInstanceEvents } from './composables/useInstanceEvents'
-import { canControlInstance, isNewerVersion, mergeInstanceStatus } from './composables/instanceRuntime'
-import type { Core, InstanceCreate, InstanceListItem, InstanceStatusEvent, JavaEnvironment } from '@/types'
+import InstanceDetailsDrawer from './components/InstanceDetailsDrawer.vue'
+import type { Core, InstanceCreate, InstanceListItem, JavaEnvironment } from '@/types'
+import { useInstanceControlAvailability } from './composables/useInstanceControlAvailability'
 import { createInstance, deleteInstance, getCores, getInstances, getJavaEnvironments } from '@/api'
 import { coreTypeOptions, instanceLayoutOptions, instanceTypeOptions } from './constants/instanceOptions'
 
-let refreshAfterLoading = false
 let connectionRevision = 0
 
 // 定义变量
@@ -38,51 +38,46 @@ const layout = ref<InstanceLayoutMode>('grid')
 
 // 定义实例数据状态
 const submitError = ref('')
-const isLoading = ref(false)
-const silentLoading = ref(false)
 const errorMessage = ref('')
 const optionsError = ref('')
 const cores = ref<Core[]>([])
 const submitting = ref(false)
+const controlsReady = ref(false)
 const loadingOptions = ref(false)
 const instances = ref<InstanceListItem[]>([])
 const javaEnvironments = ref<JavaEnvironment[]>([])
-const controlsReady = ref(false)
 const runtimeNotices = ref<Record<string, string>>({})
+const { canControl } = useInstanceControlAvailability()
+const { isLoading, refresh: loadInstances } = useRefreshQueue(fetchInstances)
+
 const { control, pending: pendingControls } = useInstanceControl(requestRefresh, (id, action, expectedStatus) => {
   const instance = instances.value.find((item) => item.id === id)
-  return controlsReady.value && !!instance && instance.runStatus === expectedStatus && canControlInstance(instance.runStatus, action)
+  return controlsReady.value && !!instance && instance.runStatus === expectedStatus && canControl(instance.runStatus, action)
 })
-const { status: socketStatus, latest: latestEvents } = useInstanceEvents(handleStatus, () => {
+const { status: socketStatus } = useInstanceEvents(handleStatus, () => {
   connectionRevision++
   controlsReady.value = false
   requestRefresh()
-}, () => { if (!isLoading.value) void loadInstances(true) })
+})
 
 // 断开连接后等待重新同步状态
 watch(socketStatus, (value) => {
   if (value !== 'connected') { connectionRevision++; controlsReady.value = false }
 })
 
-// 在列表刷新进行中合并后续刷新请求
+// 请求刷新实例列表
 function requestRefresh() {
-  if (isLoading.value) refreshAfterLoading = true
-  else void loadInstances()
+  void loadInstances()
 }
 
-// 接收实时状态变更并在后端重启时重新获取列表
-function handleStatus(event: InstanceStatusEvent) {
-  const instance = instances.value.find((item) => item.id === event.instanceId)
-  if (!instance) return
-  if (instance.runtimeEpoch !== event.epoch) { controlsReady.value = false; requestRefresh(); return }
-  if (isNewerVersion(instance.runtimeVersion, event.version)) return
-  runtimeNotices.value = { ...runtimeNotices.value, [event.instanceId]: getRuntimeNotice(event) }
-  instances.value = instances.value.map((item) => item.id === event.instanceId ? mergeInstanceStatus(item, event) : item)
+// 实例状态变化后刷新完整列表
+function handleStatus() {
+  requestRefresh()
 }
 
 // 展示实例运行错误和关服超时信息
-function getRuntimeNotice(event: InstanceStatusEvent) {
-  return typeof event.errorMessage === 'string' && event.errorMessage ? event.errorMessage : event.stopTimedOut ? '关服超时, 进程仍可能运行' : ''
+function getRuntimeNotice(instance: InstanceListItem) {
+  return instance.errorMessage || (instance.stopTimedOut ? '关服超时, 进程仍可能运行' : '')
 }
 
 // 根据实例名称过滤实例卡片
@@ -110,45 +105,24 @@ const javaOptions = computed<MSelectOption[]>(() => javaEnvironments.value.map((
   label: `${java.javaVersion} · ${java.executablePath}`
 })))
 
-// 获取实例列表
-async function loadInstances(silent = false) {
-  if (isLoading.value) return
+// 获取实例列表数据
+async function fetchInstances() {
   const revision = connectionRevision
-  isLoading.value = true
-  silentLoading.value = silent
   errorMessage.value = ''
   try {
     const response = await getInstances()
-    if (!Array.isArray(response.data.data) || !response.data.data.every((instance) => typeof instance.runtimeEpoch === 'string'
-      && typeof instance.runtimeVersion === 'string' && /^\d+$/.test(instance.runtimeVersion)
-      && Number.isInteger(instance.runStatus) && instance.runStatus >= 0 && instance.runStatus <= 5)) {
+    if (!Array.isArray(response.data.data) || !response.data.data.every((instance) => Number.isInteger(instance.runStatus)
+      && instance.runStatus >= 0 && instance.runStatus <= 4)) {
       controlsReady.value = false
       errorMessage.value = '实例列表数据格式错误'
       return
     }
-    let epochMismatch = false
-    instances.value = response.data.data.map((instance) => {
-      const event = latestEvents.get(instance.id)
-      if (event && event.epoch !== instance.runtimeEpoch) {
-        epochMismatch = true
-        latestEvents.delete(instance.id)
-      }
-      return mergeInstanceStatus(instance, event)
-    })
-    runtimeNotices.value = Object.fromEntries(instances.value.flatMap((instance) => {
-      const event = latestEvents.get(instance.id)
-      return event && event.epoch === instance.runtimeEpoch && event.version === instance.runtimeVersion
-        ? [[instance.id, getRuntimeNotice(event)]] : []
-    }))
-    controlsReady.value = !epochMismatch && revision === connectionRevision && socketStatus.value === 'connected'
-    if (epochMismatch && socketStatus.value === 'connected') refreshAfterLoading = true
+    instances.value = response.data.data
+    runtimeNotices.value = Object.fromEntries(instances.value.map((instance) => [instance.id, getRuntimeNotice(instance)]))
+    controlsReady.value = revision === connectionRevision && socketStatus.value === 'connected'
   } catch (error: unknown) {
     controlsReady.value = false
     errorMessage.value = error instanceof Error ? error.message : '获取实例列表失败'
-  } finally {
-    isLoading.value = false
-    silentLoading.value = false
-    if (refreshAfterLoading) { refreshAfterLoading = false; void loadInstances() }
   }
 }
 
@@ -196,8 +170,7 @@ function openCreateDrawer() {
     width: '600px',
     onSuccess: () => {
       message.success('实例创建成功');
-      if (isLoading.value) refreshAfterLoading = true;
-      else void loadInstances()
+      requestRefresh()
     },
     content: ({ close, success }) => h(InstanceCreateForm, {
       coreOptions: coreOptions.value,
@@ -235,8 +208,7 @@ function openEditDrawer(instance: InstanceListItem) {
     width: '600px',
     onSuccess: () => {
       message.success('实例配置保存成功')
-      if (isLoading.value) refreshAfterLoading = true
-      else void loadInstances()
+      requestRefresh()
     },
     content: ({ close, success }) => h(InstanceEditDrawer, {
       instance,
@@ -250,7 +222,7 @@ function openEditDrawer(instance: InstanceListItem) {
 function handleAction(key: string) {
   switch (key) {
     case 'refresh':
-      void loadInstances()
+      requestRefresh()
       break
     case 'create':
       openCreateDrawer()
@@ -270,8 +242,7 @@ function handleCardMenu(instance: InstanceListItem, key: string) {
         onConfirm: async () => {
           await deleteInstance(instance.id)
           message.success('实例删除成功')
-          if (isLoading.value) refreshAfterLoading = true
-          else void loadInstances()
+          requestRefresh()
         }
       })
       break
@@ -291,7 +262,7 @@ function handleControl(instance: InstanceListItem, key: InstanceControlKey) {
 }
 
 // 挂载数据
-onMounted(() => { void loadInstances() })
+onMounted(requestRefresh)
 </script>
 
 <template>
@@ -314,28 +285,19 @@ onMounted(() => { void loadInstances() })
       />
     </template>
 
-    <p v-if="!controlsReady && !isLoading && !errorMessage" class="instances-status-hint">实例状态尚未同步, 暂不能执行启停操作</p>
     <InstanceContent
       :layout="layout"
       :instances="instances"
+      :error-message="errorMessage"
       :controls-ready="controlsReady"
-      :pending-controls="pendingControls"
       :runtime-notices="runtimeNotices"
-      :is-loading="isLoading && !silentLoading"
-      @refresh="() => loadInstances()"
+      :pending-controls="pendingControls"
+      :filtered-instances="filteredInstances"
+      :is-loading="isLoading"
       @control="handleControl"
       @open-page="openInstancePage"
       @menu-select="handleCardMenu"
-      :error-message="errorMessage"
-      :filtered-instances="filteredInstances"
+      @refresh="requestRefresh"
     />
   </PageLayout>
 </template>
-
-<style scoped lang="scss">
-.instances-status-hint {
-  margin: 0 0 var(--mh-semantic-spacing-default);
-  color: var(--mh-semantic-color-text-secondary);
-  font-size: var(--mh-semantic-font-size-caption);
-}
-</style>

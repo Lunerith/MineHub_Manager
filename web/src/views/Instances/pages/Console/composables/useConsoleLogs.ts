@@ -2,8 +2,8 @@
 import { ref } from 'vue'
 
 // 定义日志缓存和合并间隔
-const maxLogCharacters = 200000
 const flushDelay = 32
+const maxLogCharacters = 200000
 
 // 保留指定长度内的末尾文本并避免截断字符
 function keepLatest(value: string) {

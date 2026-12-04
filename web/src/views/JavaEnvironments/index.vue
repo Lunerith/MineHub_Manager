@@ -2,6 +2,7 @@
 // 引入依赖
 import { PageLayout } from '@/layouts'
 import { h, onMounted, ref } from 'vue'
+import { useRefreshQueue } from '@/composables'
 import { useConfirm, useDrawer, useMessage } from '@minehub/ui'
 import type { JavaEnvironment, JavaEnvironmentSave, JavaEnvironmentTestResult } from '@/types'
 import { javaEnvironmentActions } from './constants/javaEnvironmentActions'
@@ -11,25 +12,18 @@ import JavaEnvironmentConfigDrawer from './components/JavaEnvironmentConfigDrawe
 import JavaEnvironmentDetailsDrawer from './components/JavaEnvironmentDetailsDrawer.vue'
 import { createJavaEnvironment, deleteJavaEnvironment, getJavaEnvironments, testJavaEnvironment, updateJavaEnvironment } from '@/api'
 
-let refreshAfterLoading = false
-
 // 定义变量
 const drawer = useDrawer()
 const submitError = ref('')
 const confirm = useConfirm()
 const message = useMessage()
-const isLoading = ref(false)
 const errorMessage = ref('')
 const isSubmitting = ref(false)
 const javaEnvironments = ref<JavaEnvironment[]>([])
+const { isLoading, refresh: loadJavaEnvironments } = useRefreshQueue(fetchJavaEnvironments)
 
-// 获取 Java 环境列表
-async function loadJavaEnvironments() {
-  if (isLoading.value) {
-    refreshAfterLoading = true
-    return
-  }
-  isLoading.value = true
+// 获取 Java 环境列表数据
+async function fetchJavaEnvironments() {
   errorMessage.value = ''
 
   try {
@@ -41,12 +35,6 @@ async function loadJavaEnvironments() {
     javaEnvironments.value = response.data.data
   } catch (error: unknown) {
     errorMessage.value = error instanceof Error ? error.message : '获取 Java 环境列表失败'
-  } finally {
-    isLoading.value = false
-    if (refreshAfterLoading) {
-      refreshAfterLoading = false
-      void loadJavaEnvironments()
-    }
   }
 }
 
