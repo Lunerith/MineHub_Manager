@@ -7,12 +7,10 @@ import lombok.Builder;
  *
  * @param instanceId   实例 ID
  * @param runStatus    实例运行状态编码
- * @param epoch        后端启动标识
- * @param version      实例运行信息版本
  *
  * @author 超超热爱生活
  * @since 1.0.0
  */
 
 @Builder
-public record InstanceStatusEventVO(String instanceId, int runStatus, String epoch, String version) {}
+public record InstanceStatusEventVO(String instanceId, int runStatus) {}

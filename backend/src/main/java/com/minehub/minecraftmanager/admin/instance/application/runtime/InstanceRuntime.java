@@ -25,22 +25,17 @@ public class InstanceRuntime {
     private String errorMessage;            // 错误信息
     private boolean stopTimedOut;           // 是否关服超时
     private boolean restartRequested;       // 关服后是否重新启动
-    private long version;                   // 运行信息版本
     private CompletableFuture<Void> exitFuture = CompletableFuture.completedFuture(null); // 本次进程退出通知
 
     /**
      * 在实例锁内生成当前运行信息快照
-     *
-     * @param epoch 后端启动标识
      */
-    public InstanceRuntimeInfo snapshot(String epoch) {
+    public InstanceRuntimeInfo snapshot() {
         return InstanceRuntimeInfo.builder()
             .status(status)
             .exitCode(exitCode)
             .errorMessage(errorMessage)
             .stopTimedOut(stopTimedOut)
-            .epoch(epoch)
-            .version(Long.toString(version))
             .build();
     }
 }

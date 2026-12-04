@@ -47,8 +47,6 @@ public class InstanceConfigInterfaceAssembler {
             .exitCode(runtime.exitCode())
             .errorMessage(runtime.errorMessage())
             .stopTimedOut(runtime.stopTimedOut())
-            .runtimeEpoch(runtime.epoch())
-            .runtimeVersion(runtime.version())
             .createTime(instanceConfig.getCreateTime())
             .updateTime(instanceConfig.getUpdateTime())
             .build();

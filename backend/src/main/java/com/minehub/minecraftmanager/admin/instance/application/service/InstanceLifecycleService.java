@@ -44,7 +44,6 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.concurrent.ExecutionException;
-import java.util.UUID;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
@@ -63,7 +62,6 @@ public class InstanceLifecycleService {
     private final MinehubProperties properties;
     private final SimpMessagingTemplate messagingTemplate;
     private final AtomicLong droppedLogs = new AtomicLong();
-    private final String epoch = UUID.randomUUID().toString();
     private final JavaEnvironmentService javaEnvironmentService;
     private final ThreadPoolTaskExecutor instanceLogPushExecutor;
     private final InstanceConfigRepository instanceConfigRepository;
@@ -239,7 +237,7 @@ public class InstanceLifecycleService {
     InstanceRuntimeInfo getRuntime(InstanceConfig config) {
         InstanceRuntime runtime = runtimeFor(config);
         synchronized (runtime) {
-            return runtime.snapshot(epoch);
+            return runtime.snapshot();
         }
     }
 
@@ -468,8 +466,7 @@ public class InstanceLifecycleService {
      * @param runtime    实例运行状态
      */
     private void publishStatus(Long instanceId, InstanceRuntime runtime) {
-        runtime.setVersion(runtime.getVersion() + 1);
-        InstanceStatusEventVO data = InstanceRuntimeInterfaceAssembler.toStatusEvent(instanceId, runtime.snapshot(epoch));
+        InstanceStatusEventVO data = InstanceRuntimeInterfaceAssembler.toStatusEvent(instanceId, runtime.snapshot());
         WebSocketEnvelope<InstanceStatusEventVO> envelope = new WebSocketEnvelope<>("instance", "status", "changed", data, Instant.now());
         try { messagingTemplate.convertAndSend(InstanceWsConstants.INSTANCE_STATUS_DESTINATION, envelope); }
         catch (RuntimeException exception) { log.error("推送实例状态失败: {}", instanceId, exception); }

@@ -209,15 +209,13 @@ class InstanceLifecycleServiceTest {
             service.start(1L);
             assertEquals(InstanceRunStatus.RUNNING.getCode(), configService.findAll().getFirst().runStatus());
             assertEquals(InstanceRunStatus.RUNNING.getCode(), configService.findById(1L).runStatus());
-            assertEquals(service.getRuntime(1L).version(), configService.findAll().getFirst().runtimeVersion());
-            assertEquals(service.getRuntime(1L).epoch(), configService.findById(1L).runtimeEpoch());
             assertThrows(BusinessException.class, () -> configService.delete(1L));
             verify(repository, never()).deleteStandaloneById(1L);
             assertTrue(Files.exists(root.resolve("instance/server.jar")));
         }
     }
 
-    /** 状态消息与快照共享递增版本并推送两种输出流 */
+    /** 状态消息推送实例状态并转发两种输出流 */
     @Test
     void publishesStatusAndProcessOutput() {
         AtomicReference<MinecraftServerProcess.Listener> listener = new AtomicReference<>();
@@ -231,9 +229,7 @@ class InstanceLifecycleServiceTest {
             listener.get().onExit(0);
             ArgumentCaptor<WebSocketEnvelope> statuses = ArgumentCaptor.forClass(WebSocketEnvelope.class);
             verify(messagingTemplate, times(4)).convertAndSend(eq(InstanceWsConstants.INSTANCE_STATUS_DESTINATION), statuses.capture());
-            assertEquals(List.of("1", "2", "3", "4"), statuses.getAllValues().stream().map(envelope -> ((InstanceStatusEventVO) envelope.data()).version()).toList());
-            assertEquals("4", service.getRuntime(1L).version());
-            assertFalse(service.getRuntime(1L).epoch().isBlank());
+            assertEquals(List.of(1, 2, 3, 0), statuses.getAllValues().stream().map(envelope -> ((InstanceStatusEventVO) envelope.data()).runStatus()).toList());
             ArgumentCaptor<WebSocketEnvelope> logs = ArgumentCaptor.forClass(WebSocketEnvelope.class);
             verify(messagingTemplate, times(2)).convertAndSend(eq(InstanceWsConstants.INSTANCE_LOG_DESTINATION_TEMPLATE.formatted(1L)), logs.capture());
             assertEquals(List.of("启动成功\n", "警告\n"), logs.getAllValues().stream().map(envelope -> ((InstanceLogVO) envelope.data()).content()).toList());

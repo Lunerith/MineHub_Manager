@@ -29,8 +29,6 @@ import java.util.List;
  * @param exitCode          进程退出码
  * @param errorMessage      错误信息
  * @param stopTimedOut      是否关服超时
- * @param runtimeEpoch      后端启动标识
- * @param runtimeVersion    实例运行信息版本
  * @param createTime        创建时间
  * @param updateTime        更新时间
  *
@@ -61,8 +59,6 @@ public record InstanceVO(
     Integer exitCode,
     String errorMessage,
     boolean stopTimedOut,
-    String runtimeEpoch,
-    String runtimeVersion,
     Instant createTime,
     Instant updateTime
 ) {}

@@ -24,8 +24,6 @@ public class InstanceRuntimeInterfaceAssembler {
         return InstanceStatusEventVO.builder()
             .instanceId(instanceId.toString())
             .runStatus(runtime.status().getCode())
-            .epoch(runtime.epoch())
-            .version(runtime.version())
             .build();
     }
 }
