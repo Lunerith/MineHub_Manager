@@ -1,6 +1,6 @@
 package com.minehub.minecraftmanager.admin.java.interfaces.controller;
 
-import com.minehub.minecraftmanager.admin.common.infrastructure.results.Result;
+import com.minehub.minecraftmanager.admin.common.interfaces.vo.Result;
 import com.minehub.minecraftmanager.admin.java.application.service.JavaEnvironmentService;
 import com.minehub.minecraftmanager.admin.java.interfaces.assembler.JavaEnvironmentAssembler;
 import com.minehub.minecraftmanager.admin.java.interfaces.dto.JavaEnvironmentSaveDTO;

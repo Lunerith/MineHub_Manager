@@ -1,6 +1,6 @@
 package com.minehub.minecraftmanager.admin.instance.application.service;
 
-import com.minehub.minecraftmanager.admin.common.infrastructure.results.ResultCode;
+import com.minehub.minecraftmanager.admin.common.domain.enums.ResultCode;
 import com.minehub.minecraftmanager.admin.common.domain.exception.BusinessException;
 import com.minehub.minecraftmanager.admin.core.domain.model.CoreInfo;
 import lombok.extern.slf4j.Slf4j;

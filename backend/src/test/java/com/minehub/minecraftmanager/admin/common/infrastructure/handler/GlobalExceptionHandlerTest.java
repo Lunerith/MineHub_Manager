@@ -2,7 +2,7 @@ package com.minehub.minecraftmanager.admin.common.infrastructure.handler;
 
 import com.minehub.minecraftmanager.admin.instance.application.service.InstanceConfigService;
 import com.minehub.minecraftmanager.admin.common.domain.exception.BusinessException;
-import com.minehub.minecraftmanager.admin.common.infrastructure.results.ResultCode;
+import com.minehub.minecraftmanager.admin.common.domain.enums.ResultCode;
 import com.minehub.minecraftmanager.admin.instance.interfaces.controller.InstanceConfigController;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

@@ -1,7 +1,7 @@
 package com.minehub.minecraftmanager.admin.core.domain.enums;
 
 import com.minehub.minecraftmanager.admin.common.domain.exception.BusinessException;
-import com.minehub.minecraftmanager.admin.common.infrastructure.results.ResultCode;
+import com.minehub.minecraftmanager.admin.common.domain.enums.ResultCode;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

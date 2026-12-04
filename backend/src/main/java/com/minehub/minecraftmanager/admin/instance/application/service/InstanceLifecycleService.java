@@ -6,18 +6,23 @@ import com.minehub.minecraftmanager.admin.instance.domain.model.InstanceConfig;
 import com.minehub.minecraftmanager.admin.instance.domain.enums.InstanceRunStatus;
 import com.minehub.minecraftmanager.admin.instance.domain.repository.InstanceConfigRepository;
 import com.minehub.minecraftmanager.admin.instance.infrastructure.process.MinecraftServerProcess;
-import com.minehub.minecraftmanager.admin.instance.infrastructure.messaging.InstanceEventPublisher;
+import com.minehub.minecraftmanager.admin.instance.infrastructure.constants.InstanceWsConstants;
 import com.minehub.minecraftmanager.admin.instance.infrastructure.config.InstanceProcessConfig;
 import com.minehub.minecraftmanager.admin.instance.interfaces.vo.InstanceLogVO;
+import com.minehub.minecraftmanager.admin.common.interfaces.vo.WebSocketEnvelope;
+import com.minehub.minecraftmanager.admin.instance.interfaces.vo.InstanceStatusEventVO;
 import com.minehub.minecraftmanager.admin.instance.interfaces.assembler.InstanceRuntimeInterfaceAssembler;
 import com.minehub.minecraftmanager.admin.common.domain.exception.BusinessException;
 import com.minehub.minecraftmanager.admin.common.infrastructure.properties.MinehubProperties;
-import com.minehub.minecraftmanager.admin.common.infrastructure.results.ResultCode;
+import com.minehub.minecraftmanager.admin.common.domain.enums.ResultCode;
 import com.minehub.minecraftmanager.admin.java.application.service.JavaEnvironmentService;
 import com.minehub.minecraftmanager.admin.java.domain.model.JavaEnvironmentInfo;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import jakarta.annotation.PreDestroy;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
+import org.springframework.core.task.TaskRejectedException;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
@@ -39,6 +44,8 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.concurrent.ExecutionException;
+import java.util.UUID;
+import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * 管理实例的启动和停止
@@ -52,12 +59,15 @@ import java.util.concurrent.ExecutionException;
 @Slf4j
 public class InstanceLifecycleService {
 
-    private final MinehubProperties properties;
-    private final JavaEnvironmentService javaEnvironmentService;
-    private final InstanceConfigRepository instanceConfigRepository;
-    private final InstanceEventPublisher eventPublisher;
-    private final Map<Long, InstanceRuntime> runtimes = new ConcurrentHashMap<>();
     private volatile boolean shuttingDown;
+    private final MinehubProperties properties;
+    private final SimpMessagingTemplate messagingTemplate;
+    private final AtomicLong droppedLogs = new AtomicLong();
+    private final String epoch = UUID.randomUUID().toString();
+    private final JavaEnvironmentService javaEnvironmentService;
+    private final ThreadPoolTaskExecutor instanceLogPushExecutor;
+    private final InstanceConfigRepository instanceConfigRepository;
+    private final Map<Long, InstanceRuntime> runtimes = new ConcurrentHashMap<>();
 
     /**
      * 启动实例
@@ -79,7 +89,7 @@ public class InstanceLifecycleService {
             Path workingDirectory = properties.dataRoot().resolve(config.getWorkingDirectory());
             Path marker = workingDirectory.resolve(InstanceProcessConfig.RUNNING_MARKER_FILE);
             if (!Files.notExists(marker)) {
-                runtime.setStatus(InstanceRunStatus.UNKNOWN);
+                runtime.setStatus(InstanceRunStatus.FAILED);
                 runtime.setErrorMessage("检测到运行标记, 请确认原服务端进程已退出后恢复");
                 publishStatus(instanceId, runtime);
                 throw new BusinessException(ResultCode.CONFLICT, runtime.getErrorMessage());
@@ -96,12 +106,12 @@ public class InstanceLifecycleService {
             try {
                 Files.writeString(marker, "instanceId=" + instanceId + "\ncreatedAt=" + Instant.now() + "\n", StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE);
             } catch (FileAlreadyExistsException exception) {
-                runtime.setStatus(InstanceRunStatus.UNKNOWN);
+                runtime.setStatus(InstanceRunStatus.FAILED);
                 runtime.setErrorMessage("实例已有运行标记, 无法重复启动");
                 publishStatus(instanceId, runtime);
                 throw new BusinessException(ResultCode.CONFLICT, runtime.getErrorMessage());
             } catch (IOException exception) {
-                runtime.setStatus(InstanceRunStatus.UNKNOWN);
+                runtime.setStatus(InstanceRunStatus.FAILED);
                 runtime.setErrorMessage("创建实例运行标记失败, 请检查实例目录");
                 publishStatus(instanceId, runtime);
                 throw new BusinessException(ResultCode.INTERNAL_ERROR, "创建实例运行标记失败");
@@ -124,7 +134,6 @@ public class InstanceLifecycleService {
                 runtime.setErrorMessage("启动实例进程失败");
                 try { Files.deleteIfExists(marker); }
                 catch (IOException cleanupException) {
-                    runtime.setStatus(InstanceRunStatus.UNKNOWN);
                     runtime.setErrorMessage("启动失败且运行标记清理失败, 请检查实例目录");
                     log.error("清理实例运行标记失败: {}", instanceId, cleanupException);
                 }
@@ -133,7 +142,7 @@ public class InstanceLifecycleService {
                 log.error("启动实例进程失败: {}", instanceId, exception);
                 throw new BusinessException(ResultCode.INTERNAL_ERROR, "启动实例进程失败");
             } catch (RuntimeException exception) {
-                runtime.setStatus(InstanceRunStatus.UNKNOWN);
+                runtime.setStatus(InstanceRunStatus.FAILED);
                 runtime.setErrorMessage("启动结果无法确认, 已保留运行标记, 请检查原服务端进程");
                 publishStatus(instanceId, runtime);
                 log.error("无法确认实例启动结果: {}", instanceId, exception);
@@ -188,7 +197,7 @@ public class InstanceLifecycleService {
      * @param command    单行命令
      */
     public void sendCommand(Long instanceId, String command) {
-        if (command.trim().equals("stop") || command.trim().equals("/stop")) {
+        if ("stop".equals(command.trim()) || "/stop".equals(command.trim())) {
             stop(instanceId);
             return;
         }
@@ -230,7 +239,7 @@ public class InstanceLifecycleService {
     InstanceRuntimeInfo getRuntime(InstanceConfig config) {
         InstanceRuntime runtime = runtimeFor(config);
         synchronized (runtime) {
-            return runtime.snapshot(eventPublisher.getEpoch());
+            return runtime.snapshot(epoch);
         }
     }
 
@@ -244,7 +253,7 @@ public class InstanceLifecycleService {
             InstanceRuntime runtime = new InstanceRuntime();
             Path marker = properties.dataRoot().resolve(config.getWorkingDirectory()).resolve(InstanceProcessConfig.RUNNING_MARKER_FILE);
             if (!Files.notExists(marker)) {
-                runtime.setStatus(InstanceRunStatus.UNKNOWN);
+                runtime.setStatus(InstanceRunStatus.FAILED);
                 runtime.setErrorMessage("检测到遗留运行标记, 请确认原服务端进程已退出后恢复");
             }
             return runtime;
@@ -311,7 +320,7 @@ public class InstanceLifecycleService {
                         try { Files.deleteIfExists(marker); }
                         catch (IOException exception) {
                             runtime.setRestartRequested(false);
-                            runtime.setStatus(InstanceRunStatus.UNKNOWN);
+                            runtime.setStatus(InstanceRunStatus.FAILED);
                             runtime.setErrorMessage("进程已退出但运行标记清理失败, 请检查实例目录");
                             publishStatus(instanceId, runtime);
                             log.error("清理实例运行标记失败: {}", instanceId, exception);
@@ -329,7 +338,7 @@ public class InstanceLifecycleService {
                             publishStatus(instanceId, runtime);
                             try { start(instanceId); }
                             catch (RuntimeException exception) {
-                                if (runtime.getStatus() != InstanceRunStatus.UNKNOWN && runtime.getStatus() != InstanceRunStatus.FAILED) {
+                                if (runtime.getStatus() != InstanceRunStatus.FAILED) {
                                     runtime.setStatus(InstanceRunStatus.FAILED);
                                     runtime.setErrorMessage("重启实例失败");
                                     publishStatus(instanceId, runtime);
@@ -408,12 +417,12 @@ public class InstanceLifecycleService {
         for (CompletableFuture<Void> stopped : pending) {
             long remaining = deadline - System.nanoTime();
             if (remaining <= 0) {
-                log.warn("管理端关闭等待实例退出超时, 保留未退出实例的运行标记");
+                log.warn("管理端关闭等待实例退出的总时限已耗尽, 保留未退出实例的运行标记");
                 break;
             }
             try { stopped.get(remaining, TimeUnit.NANOSECONDS); }
             catch (TimeoutException exception) {
-                log.warn("管理端关闭等待实例退出超时, 保留未退出实例的运行标记");
+                log.warn("等待实例安全退出超时, 保留未退出实例的运行标记");
                 break;
             } catch (InterruptedException exception) {
                 Thread.currentThread().interrupt();
@@ -444,9 +453,9 @@ public class InstanceLifecycleService {
                         pending = chunk.substring(chunk.length() - 1);
                         chunk = chunk.substring(0, chunk.length() - 1);
                     }
-                    if (!chunk.isEmpty()) eventPublisher.publishLog(InstanceLogVO.builder().instanceId(instanceId.toString()).stream(streamType).content(chunk).build());
+                    if (!chunk.isEmpty()) pushLog(instanceId, streamType, chunk);
                 }
-                if (!pending.isEmpty()) eventPublisher.publishLog(InstanceLogVO.builder().instanceId(instanceId.toString()).stream(streamType).content(pending).build());
+                if (!pending.isEmpty()) pushLog(instanceId, streamType, pending);
             }
             catch (IOException exception) { log.error("读取实例进程输出失败: {}", instanceId, exception); }
         });
@@ -460,7 +469,30 @@ public class InstanceLifecycleService {
      */
     private void publishStatus(Long instanceId, InstanceRuntime runtime) {
         runtime.setVersion(runtime.getVersion() + 1);
-        eventPublisher.publishStatus(InstanceRuntimeInterfaceAssembler.toStatusEvent(instanceId, runtime.snapshot(eventPublisher.getEpoch())));
+        InstanceStatusEventVO data = InstanceRuntimeInterfaceAssembler.toStatusEvent(instanceId, runtime.snapshot(epoch));
+        WebSocketEnvelope<InstanceStatusEventVO> envelope = new WebSocketEnvelope<>("instance", "status", "changed", data, Instant.now());
+        try { messagingTemplate.convertAndSend(InstanceWsConstants.INSTANCE_STATUS_DESTINATION, envelope); }
+        catch (RuntimeException exception) { log.error("推送实例状态失败: {}", instanceId, exception); }
+    }
+
+    /** 将实例日志片段提交到有界推送队列 */
+    private void pushLog(Long instanceId, String streamType, String content) {
+        InstanceLogVO data = InstanceLogVO.builder()
+            .instanceId(instanceId.toString())
+            .stream(streamType)
+            .content(content)
+            .build();
+        WebSocketEnvelope<InstanceLogVO> envelope = new WebSocketEnvelope<>("instance", "log", "appended", data, Instant.now());
+        String destination = InstanceWsConstants.INSTANCE_LOG_DESTINATION_TEMPLATE.formatted(instanceId);
+        try {
+            instanceLogPushExecutor.execute(() -> {
+                try { messagingTemplate.convertAndSend(destination, envelope); }
+                catch (RuntimeException exception) { log.error("推送实例日志失败: {}", instanceId, exception); }
+            });
+        } catch (TaskRejectedException exception) {
+            long count = droppedLogs.incrementAndGet();
+            if (count == 1 || count % 1000 == 0) log.warn("实例日志发送队列已满, 累计丢弃片段数: {}", count);
+        }
     }
 
     /**

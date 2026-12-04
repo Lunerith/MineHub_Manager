@@ -37,7 +37,10 @@ public class InstanceSaveDTO {
     // JVM 参数列表
     @NotNull(message = "JVM 参数列表不能为空")
     @Size(max = 100, message = "JVM 参数数量不能超过 100 个")
-    private List<@NotBlank(message = "JVM 参数不能为空") @Size(max = 255, message = "单个 JVM 参数长度不能超过 255 个字符") String> jvmArguments;
+    private List<
+        @NotBlank(message = "JVM 参数不能为空")
+        @Size(max = 255, message = "单个 JVM 参数长度不能超过 255 个字符")
+        String> jvmArguments;
 
     // 服务端口
     @NotNull(message = "服务端口不能为空")

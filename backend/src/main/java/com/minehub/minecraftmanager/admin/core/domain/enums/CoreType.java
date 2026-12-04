@@ -2,7 +2,7 @@ package com.minehub.minecraftmanager.admin.core.domain.enums;
 
 import com.baomidou.mybatisplus.annotation.EnumValue;
 import com.minehub.minecraftmanager.admin.common.domain.exception.BusinessException;
-import com.minehub.minecraftmanager.admin.common.infrastructure.results.ResultCode;
+import com.minehub.minecraftmanager.admin.common.domain.enums.ResultCode;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 

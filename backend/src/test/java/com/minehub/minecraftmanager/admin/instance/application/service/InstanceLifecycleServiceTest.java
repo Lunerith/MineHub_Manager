@@ -8,9 +8,12 @@ import com.minehub.minecraftmanager.admin.instance.domain.enums.InstanceRunStatu
 import com.minehub.minecraftmanager.admin.instance.domain.model.InstanceConfig;
 import com.minehub.minecraftmanager.admin.instance.domain.repository.InstanceConfigRepository;
 import com.minehub.minecraftmanager.admin.instance.infrastructure.process.MinecraftServerProcess;
-import com.minehub.minecraftmanager.admin.instance.infrastructure.messaging.InstanceEventPublisher;
 import com.minehub.minecraftmanager.admin.instance.infrastructure.config.InstanceProcessConfig;
 import com.minehub.minecraftmanager.admin.instance.interfaces.vo.InstanceLogVO;
+import com.minehub.minecraftmanager.admin.common.interfaces.vo.WebSocketEnvelope;
+import com.minehub.minecraftmanager.admin.instance.infrastructure.constants.InstanceWsConstants;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import com.minehub.minecraftmanager.admin.instance.interfaces.vo.InstanceStatusEventVO;
 import com.minehub.minecraftmanager.admin.java.application.service.JavaEnvironmentService;
 import com.minehub.minecraftmanager.admin.java.domain.model.JavaEnvironmentInfo;
@@ -38,13 +41,14 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.any;
+import static org.mockito.Mockito.eq;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockConstruction;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.timeout;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -62,7 +66,8 @@ class InstanceLifecycleServiceTest {
 
     private final InstanceConfigRepository repository = mock(InstanceConfigRepository.class);
     private final JavaEnvironmentService javaService = mock(JavaEnvironmentService.class);
-    private final InstanceEventPublisher publisher = mock(InstanceEventPublisher.class);
+    private final SimpMessagingTemplate messagingTemplate = mock(SimpMessagingTemplate.class);
+    private final ThreadPoolTaskExecutor logExecutor = mock(ThreadPoolTaskExecutor.class);
     private InstanceLifecycleService service;
 
     /** 准备实例配置和启动文件 */
@@ -79,8 +84,8 @@ class InstanceLifecycleServiceTest {
         when(config.getJvmArguments()).thenReturn(List.of());
         when(repository.findStandaloneById(1L)).thenReturn(Optional.of(config));
         when(javaService.findById(2L)).thenReturn(new JavaEnvironmentInfo(2L, "21", javaExecutable.toString(), null, null));
-        when(publisher.getEpoch()).thenReturn("test-epoch");
-        service = new InstanceLifecycleService(new MinehubProperties(root), javaService, repository, publisher);
+        doAnswer(invocation -> { ((Runnable) invocation.getArgument(0)).run(); return null; }).when(logExecutor).execute(any(Runnable.class));
+        service = new InstanceLifecycleService(new MinehubProperties(root), javaService, repository, messagingTemplate, logExecutor);
     }
 
     /** 停止请求等待退出回调并保留超时信息 */
@@ -224,13 +229,14 @@ class InstanceLifecycleServiceTest {
                 new ByteArrayInputStream("警告\n".getBytes(StandardCharsets.UTF_8)));
             service.stop(1L);
             listener.get().onExit(0);
-            ArgumentCaptor<InstanceStatusEventVO> statuses = ArgumentCaptor.forClass(InstanceStatusEventVO.class);
-            verify(publisher, times(4)).publishStatus(statuses.capture());
-            assertEquals(List.of("1", "2", "3", "4"), statuses.getAllValues().stream().map(InstanceStatusEventVO::version).toList());
+            ArgumentCaptor<WebSocketEnvelope> statuses = ArgumentCaptor.forClass(WebSocketEnvelope.class);
+            verify(messagingTemplate, times(4)).convertAndSend(eq(InstanceWsConstants.INSTANCE_STATUS_DESTINATION), statuses.capture());
+            assertEquals(List.of("1", "2", "3", "4"), statuses.getAllValues().stream().map(envelope -> ((InstanceStatusEventVO) envelope.data()).version()).toList());
             assertEquals("4", service.getRuntime(1L).version());
-            assertEquals("test-epoch", service.getRuntime(1L).epoch());
-            verify(publisher, timeout(5000)).publishLog(new InstanceLogVO("1", "stdout", "启动成功\n"));
-            verify(publisher, timeout(5000)).publishLog(new InstanceLogVO("1", "stderr", "警告\n"));
+            assertFalse(service.getRuntime(1L).epoch().isBlank());
+            ArgumentCaptor<WebSocketEnvelope> logs = ArgumentCaptor.forClass(WebSocketEnvelope.class);
+            verify(messagingTemplate, times(2)).convertAndSend(eq(InstanceWsConstants.INSTANCE_LOG_DESTINATION_TEMPLATE.formatted(1L)), logs.capture());
+            assertEquals(List.of("启动成功\n", "警告\n"), logs.getAllValues().stream().map(envelope -> ((InstanceLogVO) envelope.data()).content()).toList());
         }
     }
 
@@ -266,14 +272,14 @@ class InstanceLifecycleServiceTest {
         }
     }
 
-    /** 后端重启后保留未知状态并阻止启动和删除 */
+    /** 后端重启后标记为宕机并阻止启动和删除 */
     @Test
     void protectsInstanceWithLeftoverMarker() throws IOException {
         Path marker = root.resolve("instance").resolve(InstanceProcessConfig.RUNNING_MARKER_FILE);
         Files.writeString(marker, "previous run");
-        InstanceLifecycleService recovered = new InstanceLifecycleService(new MinehubProperties(root), javaService, repository, publisher);
+        InstanceLifecycleService recovered = new InstanceLifecycleService(new MinehubProperties(root), javaService, repository, messagingTemplate, logExecutor);
         InstanceConfigService configService = new InstanceConfigService(null, new MinehubProperties(root), null, javaService, null, repository, recovered);
-        assertEquals(InstanceRunStatus.UNKNOWN, recovered.getRuntime(1L).status());
+        assertEquals(InstanceRunStatus.FAILED, recovered.getRuntime(1L).status());
         assertThrows(BusinessException.class, () -> recovered.start(1L));
         assertThrows(BusinessException.class, () -> configService.delete(1L));
         verify(repository, never()).deleteStandaloneById(1L);
@@ -316,9 +322,9 @@ class InstanceLifecycleServiceTest {
         verify(repository, never()).findStandaloneById(1L);
     }
 
-    /** 重启结果不确定时保留未知状态和运行标记 */
+    /** 重启结果不确定时标记为宕机并保留运行标记 */
     @Test
-    void preservesUnknownRestartResult() {
+    void marksUnconfirmedRestartAsFailed() {
         AtomicReference<MinecraftServerProcess.Listener> listener = new AtomicReference<>();
         try (MockedConstruction<MinecraftServerProcess> processes = mockConstruction(MinecraftServerProcess.class,
             (process, context) -> {
@@ -329,12 +335,12 @@ class InstanceLifecycleServiceTest {
             MinecraftServerProcess.Listener previous = listener.get();
             service.restart(1L);
             previous.onExit(0);
-            assertEquals(InstanceRunStatus.UNKNOWN, service.getRuntime(1L).status());
+            assertEquals(InstanceRunStatus.FAILED, service.getRuntime(1L).status());
             assertTrue(Files.exists(root.resolve("instance").resolve(InstanceProcessConfig.RUNNING_MARKER_FILE)));
         }
     }
 
-    /** 退出后标记清理失败时取消重启并保留未知状态 */
+    /** 退出后标记清理失败时取消重启并标记为宕机 */
     @Test
     void cancelsRestartWhenMarkerCannotBeRemoved() throws IOException {
         AtomicReference<MinecraftServerProcess.Listener> listener = new AtomicReference<>();
@@ -347,7 +353,7 @@ class InstanceLifecycleServiceTest {
             Files.createDirectory(marker);
             Files.writeString(marker.resolve("keep"), "block cleanup");
             listener.get().onExit(0);
-            assertEquals(InstanceRunStatus.UNKNOWN, service.getRuntime(1L).status());
+            assertEquals(InstanceRunStatus.FAILED, service.getRuntime(1L).status());
             assertEquals(1, processes.constructed().size());
             assertTrue(Files.exists(marker.resolve("keep")));
         }

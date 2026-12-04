@@ -1,6 +1,6 @@
 package com.minehub.minecraftmanager.admin.core.interfaces.controller;
 
-import com.minehub.minecraftmanager.admin.common.infrastructure.results.Result;
+import com.minehub.minecraftmanager.admin.common.interfaces.vo.Result;
 import com.minehub.minecraftmanager.admin.core.application.service.CoreService;
 import com.minehub.minecraftmanager.admin.core.interfaces.assembler.CoreAssembler;
 import com.minehub.minecraftmanager.admin.core.interfaces.dto.CoreSaveDTO;

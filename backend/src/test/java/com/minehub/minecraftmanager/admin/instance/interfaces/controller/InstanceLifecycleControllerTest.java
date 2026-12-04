@@ -2,10 +2,8 @@ package com.minehub.minecraftmanager.admin.instance.interfaces.controller;
 
 import com.minehub.minecraftmanager.admin.common.domain.exception.BusinessException;
 import com.minehub.minecraftmanager.admin.common.infrastructure.handler.GlobalExceptionHandler;
-import com.minehub.minecraftmanager.admin.common.infrastructure.results.ResultCode;
+import com.minehub.minecraftmanager.admin.common.domain.enums.ResultCode;
 import com.minehub.minecraftmanager.admin.instance.application.service.InstanceLifecycleService;
-import com.minehub.minecraftmanager.admin.instance.domain.enums.InstanceRunStatus;
-import com.minehub.minecraftmanager.admin.instance.domain.model.InstanceRuntimeInfo;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
@@ -15,8 +13,6 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -38,20 +34,6 @@ class InstanceLifecycleControllerTest {
     void setUp() {
         mvc = MockMvcBuilders.standaloneSetup(new InstanceLifecycleController(service))
             .setControllerAdvice(new GlobalExceptionHandler()).build();
-    }
-
-    /** 验证运行信息的状态编码和错误信息 */
-    @Test
-    void returnsRuntimeSnapshot() throws Exception {
-        when(service.getRuntime(1L)).thenReturn(InstanceRuntimeInfo.builder()
-            .status(InstanceRunStatus.RUNNING).errorMessage("测试错误").epoch("epoch").version("3").build());
-        mvc.perform(get("/api/instances/1/runtime"))
-            .andExpect(status().isOk())
-            .andExpect(jsonPath("$.data.runStatus").value(InstanceRunStatus.RUNNING.getCode()))
-            .andExpect(jsonPath("$.data.errorMessage").value("测试错误"))
-            .andExpect(jsonPath("$.data.epoch").value("epoch"))
-            .andExpect(jsonPath("$.data.version").value("3"))
-            .andExpect(jsonPath("$.data.stopTimedOut").value(false));
     }
 
     /** 验证启动, 停止和重启路由 */

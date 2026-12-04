@@ -2,12 +2,11 @@ package com.minehub.minecraftmanager.admin.instance.application.service;
 
 import com.minehub.minecraftmanager.admin.common.infrastructure.properties.MinehubProperties;
 import com.minehub.minecraftmanager.admin.common.domain.exception.BusinessException;
-import com.minehub.minecraftmanager.admin.common.infrastructure.results.ResultCode;
+import com.minehub.minecraftmanager.admin.common.domain.enums.ResultCode;
 import com.minehub.minecraftmanager.admin.common.domain.enums.EnableStatus;
 import com.minehub.minecraftmanager.admin.core.domain.enums.CoreType;
 import com.minehub.minecraftmanager.admin.instance.domain.model.InstanceConfig;
 import com.minehub.minecraftmanager.admin.instance.domain.repository.InstanceConfigRepository;
-import com.minehub.minecraftmanager.admin.instance.infrastructure.messaging.InstanceEventPublisher;
 import com.minehub.minecraftmanager.admin.java.domain.model.JavaEnvironmentInfo;
 import com.minehub.minecraftmanager.admin.java.domain.repository.JavaEnvironmentRepository;
 import org.junit.jupiter.api.Test;
@@ -60,7 +59,7 @@ class InstanceDeletionIntegrationTest {
         Path directory = Files.createDirectories(root.resolve("instances").resolve(instance.getId().toString()));
         Files.writeString(directory.resolve("world.dat"), "world");
         var service = new InstanceConfigService(null, new MinehubProperties(root), null, null, null, repository,
-                new InstanceLifecycleService(new MinehubProperties(root), null, repository, mock(InstanceEventPublisher.class)));
+                new InstanceLifecycleService(new MinehubProperties(root), null, repository, mock(org.springframework.messaging.simp.SimpMessagingTemplate.class), mock(org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor.class)));
 
         service.delete(instance.getId());
 
@@ -75,7 +74,7 @@ class InstanceDeletionIntegrationTest {
         Path directory = Files.createDirectories(root.resolve("instances/999"));
         Files.writeString(directory.resolve("world.dat"), "world");
         var service = new InstanceConfigService(null, new MinehubProperties(root), null, null, null, repository,
-                new InstanceLifecycleService(new MinehubProperties(root), null, repository, mock(InstanceEventPublisher.class)));
+                new InstanceLifecycleService(new MinehubProperties(root), null, repository, mock(org.springframework.messaging.simp.SimpMessagingTemplate.class), mock(org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor.class)));
 
         BusinessException error = assertThrows(BusinessException.class, () -> service.delete(999L));
 

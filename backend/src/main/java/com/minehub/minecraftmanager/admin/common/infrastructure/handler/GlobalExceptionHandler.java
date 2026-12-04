@@ -1,8 +1,8 @@
 package com.minehub.minecraftmanager.admin.common.infrastructure.handler;
 
 import com.minehub.minecraftmanager.admin.common.domain.exception.BusinessException;
-import com.minehub.minecraftmanager.admin.common.infrastructure.results.Result;
-import com.minehub.minecraftmanager.admin.common.infrastructure.results.ResultCode;
+import com.minehub.minecraftmanager.admin.common.interfaces.vo.Result;
+import com.minehub.minecraftmanager.admin.common.domain.enums.ResultCode;
 import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.support.DefaultMessageSourceResolvable;
@@ -33,13 +33,13 @@ public class GlobalExceptionHandler {
     /** 处理上传请求缺少文件的异常 */
     @ExceptionHandler(MissingServletRequestPartException.class)
     public ResponseEntity<Result<Void>> handleMissingRequestPart() {
-        return failure(ResultCode.BAD_REQUEST, "缺少上传文件");
+        return error(ResultCode.BAD_REQUEST, "缺少上传文件");
     }
 
     /** 处理上传文件过大的异常 */
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     public ResponseEntity<Result<Void>> handleMaxUploadSizeExceeded() {
-        return failure(ResultCode.BAD_REQUEST, "上传文件超过大小限制");
+        return error(ResultCode.BAD_REQUEST, "上传文件超过大小限制");
     }
 
     /**
@@ -49,7 +49,7 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(BusinessException.class)
     public ResponseEntity<Result<Void>> handleBusinessException(BusinessException exception) {
-        return failure(exception.getResultCode(), exception.getMessage());
+        return error(exception.getResultCode(), exception.getMessage());
     }
 
     /**
@@ -64,7 +64,7 @@ public class GlobalExceptionHandler {
                 .filter(StringUtils::hasText)
                 .findFirst()
                 .orElse(ResultCode.BAD_REQUEST.getMessage());
-        return failure(ResultCode.BAD_REQUEST, message);
+        return error(ResultCode.BAD_REQUEST, message);
     }
 
     /**
@@ -74,25 +74,25 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(ConstraintViolationException.class)
     public ResponseEntity<Result<Void>> handleConstraintViolation(ConstraintViolationException exception) {
-        return failure(ResultCode.BAD_REQUEST, exception.getMessage());
+        return error(ResultCode.BAD_REQUEST, exception.getMessage());
     }
 
     /** 处理请求体解析异常 */
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<Result<Void>> handleHttpMessageNotReadable() {
-        return failure(ResultCode.BAD_REQUEST, ResultCode.BAD_REQUEST.getMessage());
+        return error(ResultCode.BAD_REQUEST, ResultCode.BAD_REQUEST.getMessage());
     }
 
     /** 处理请求参数缺失或类型不匹配异常 */
     @ExceptionHandler({MissingServletRequestParameterException.class, MethodArgumentTypeMismatchException.class})
     public ResponseEntity<Result<Void>> handleInvalidRequestParameter() {
-        return failure(ResultCode.BAD_REQUEST, ResultCode.BAD_REQUEST.getMessage());
+        return error(ResultCode.BAD_REQUEST, ResultCode.BAD_REQUEST.getMessage());
     }
 
     /** 处理未找到请求资源异常 */
     @ExceptionHandler(NoResourceFoundException.class)
     public ResponseEntity<Result<Void>> handleNoResourceFound() {
-        return failure(ResultCode.NOT_FOUND, ResultCode.NOT_FOUND.getMessage());
+        return error(ResultCode.NOT_FOUND, ResultCode.NOT_FOUND.getMessage());
     }
 
     /**
@@ -103,18 +103,18 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Result<Void>> handleUnexpectedException(Exception exception) {
         log.error("接口处理发生未预期异常", exception);
-        return failure(ResultCode.INTERNAL_ERROR, ResultCode.INTERNAL_ERROR.getMessage());
+        return error(ResultCode.INTERNAL_ERROR, ResultCode.INTERNAL_ERROR.getMessage());
     }
 
     /**
-     * 按响应码构造统一失败响应
+     * 按响应码构造统一错误响应
      *
      * @param resultCode 响应码
      * @param message    响应提示信息
      */
-    private ResponseEntity<Result<Void>> failure(ResultCode resultCode, String message) {
+    private ResponseEntity<Result<Void>> error(ResultCode resultCode, String message) {
         String responseMessage = StringUtils.hasText(message) ? message : resultCode.getMessage();
         return ResponseEntity.status(HttpStatusCode.valueOf(resultCode.getCode()))
-                .body(Result.failure(resultCode, responseMessage));
+                .body(Result.error(resultCode, responseMessage));
     }
 }

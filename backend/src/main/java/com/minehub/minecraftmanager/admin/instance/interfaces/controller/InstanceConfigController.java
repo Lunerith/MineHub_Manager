@@ -1,11 +1,10 @@
 package com.minehub.minecraftmanager.admin.instance.interfaces.controller;
 
-import com.minehub.minecraftmanager.admin.common.infrastructure.results.Result;
+import com.minehub.minecraftmanager.admin.common.interfaces.vo.Result;
 import com.minehub.minecraftmanager.admin.instance.application.service.InstanceConfigService;
 import com.minehub.minecraftmanager.admin.instance.interfaces.dto.InstanceSaveDTO;
 import com.minehub.minecraftmanager.admin.instance.interfaces.dto.InstanceCreateDTO;
-import com.minehub.minecraftmanager.admin.instance.interfaces.vo.InstanceDetailVO;
-import com.minehub.minecraftmanager.admin.instance.interfaces.vo.InstanceListVO;
+import com.minehub.minecraftmanager.admin.instance.interfaces.vo.InstanceVO;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -35,7 +34,7 @@ public class InstanceConfigController {
 
     /** 查询全部单例服配置 */
     @GetMapping
-    public Result<List<InstanceListVO>> findAll() {
+    public Result<List<InstanceVO>> findAll() {
         return Result.success(instanceConfigService.findAll());
     }
 
@@ -45,7 +44,7 @@ public class InstanceConfigController {
      * @param id 实例 ID
      */
     @GetMapping("/{id}")
-    public Result<InstanceDetailVO> findById(@PathVariable Long id) {
+    public Result<InstanceVO> findById(@PathVariable Long id) {
         return Result.success(instanceConfigService.findById(id));
     }
 
@@ -55,7 +54,7 @@ public class InstanceConfigController {
      * @param dto 单例服配置请求
      */
     @PostMapping
-    public Result<InstanceDetailVO> create(@Valid @RequestBody InstanceCreateDTO dto) {
+    public Result<InstanceVO> create(@Valid @RequestBody InstanceCreateDTO dto) {
         return Result.success(instanceConfigService.create(dto));
     }
 

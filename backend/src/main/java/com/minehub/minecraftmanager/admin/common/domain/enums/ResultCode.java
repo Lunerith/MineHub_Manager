@@ -1,9 +1,9 @@
-package com.minehub.minecraftmanager.admin.common.infrastructure.results;
+package com.minehub.minecraftmanager.admin.common.domain.enums;
 
 import lombok.Getter;
 
 /**
- * 定义接口通用响应码
+ * 定义通用业务错误码
  *
  * @author 超超热爱生活
  * @since 1.0.0

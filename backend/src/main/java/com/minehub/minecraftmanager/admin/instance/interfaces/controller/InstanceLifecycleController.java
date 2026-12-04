@@ -1,13 +1,10 @@
 package com.minehub.minecraftmanager.admin.instance.interfaces.controller;
 
-import com.minehub.minecraftmanager.admin.common.infrastructure.results.Result;
+import com.minehub.minecraftmanager.admin.common.interfaces.vo.Result;
 import com.minehub.minecraftmanager.admin.instance.application.service.InstanceLifecycleService;
-import com.minehub.minecraftmanager.admin.instance.interfaces.assembler.InstanceRuntimeInterfaceAssembler;
 import com.minehub.minecraftmanager.admin.instance.interfaces.dto.InstanceCommandDTO;
-import com.minehub.minecraftmanager.admin.instance.interfaces.vo.InstanceRuntimeVO;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -27,16 +24,6 @@ import org.springframework.web.bind.annotation.RestController;
 public class InstanceLifecycleController {
 
     private final InstanceLifecycleService instanceLifecycleService;
-
-    /**
-     * 查询实例运行信息
-     *
-     * @param id 实例 ID
-     */
-    @GetMapping("/runtime")
-    public Result<InstanceRuntimeVO> getRuntime(@PathVariable Long id) {
-        return Result.success(InstanceRuntimeInterfaceAssembler.toVO(instanceLifecycleService.getRuntime(id)));
-    }
 
     /**
      * 启动实例

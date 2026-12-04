@@ -1,7 +1,7 @@
 package com.minehub.minecraftmanager.admin.core.application.service;
 
 import com.minehub.minecraftmanager.admin.common.domain.enums.FileType;
-import com.minehub.minecraftmanager.admin.common.infrastructure.results.ResultCode;
+import com.minehub.minecraftmanager.admin.common.domain.enums.ResultCode;
 import com.minehub.minecraftmanager.admin.common.infrastructure.config.MineHubConfig;
 import com.minehub.minecraftmanager.admin.common.application.service.FileUploadService;
 import com.minehub.minecraftmanager.admin.common.domain.exception.BusinessException;

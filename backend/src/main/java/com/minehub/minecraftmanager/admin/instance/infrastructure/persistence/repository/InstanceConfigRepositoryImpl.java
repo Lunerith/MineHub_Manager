@@ -2,7 +2,7 @@ package com.minehub.minecraftmanager.admin.instance.infrastructure.persistence.r
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.minehub.minecraftmanager.admin.common.domain.exception.BusinessException;
-import com.minehub.minecraftmanager.admin.common.infrastructure.results.ResultCode;
+import com.minehub.minecraftmanager.admin.common.domain.enums.ResultCode;
 import com.minehub.minecraftmanager.admin.instance.domain.model.InstanceConfig;
 import com.minehub.minecraftmanager.admin.instance.domain.repository.InstanceConfigRepository;
 import com.minehub.minecraftmanager.admin.instance.infrastructure.adapter.InstanceConfigPersistenceAdapter;

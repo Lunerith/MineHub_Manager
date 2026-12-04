@@ -4,7 +4,6 @@ import com.minehub.minecraftmanager.admin.common.infrastructure.properties.Mineh
 import com.minehub.minecraftmanager.admin.common.domain.exception.BusinessException;
 import com.minehub.minecraftmanager.admin.instance.application.service.InstanceConfigService;
 import com.minehub.minecraftmanager.admin.instance.application.service.InstanceLifecycleService;
-import com.minehub.minecraftmanager.admin.instance.infrastructure.messaging.InstanceEventPublisher;
 import com.minehub.minecraftmanager.admin.instance.domain.model.InstanceConfig;
 import com.minehub.minecraftmanager.admin.instance.domain.repository.InstanceConfigRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -48,7 +47,7 @@ class InstanceDirectoryDeletionTest {
         Files.writeString(root.resolve("instances/456/keep.txt"), "keep");
         repository = mock(InstanceConfigRepository.class);
         service = new InstanceConfigService(null, new MinehubProperties(root), null, null, null, repository,
-            new InstanceLifecycleService(new MinehubProperties(root), null, repository, mock(InstanceEventPublisher.class)));
+            new InstanceLifecycleService(new MinehubProperties(root), null, repository, mock(org.springframework.messaging.simp.SimpMessagingTemplate.class), mock(org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor.class)));
     }
 
     /** 删除完整目录且不影响其他实例 */

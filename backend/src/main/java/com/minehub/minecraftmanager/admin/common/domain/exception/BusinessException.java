@@ -1,6 +1,6 @@
 package com.minehub.minecraftmanager.admin.common.domain.exception;
 
-import com.minehub.minecraftmanager.admin.common.infrastructure.results.ResultCode;
+import com.minehub.minecraftmanager.admin.common.domain.enums.ResultCode;
 import lombok.Getter;
 
 /**

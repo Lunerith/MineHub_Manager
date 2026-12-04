@@ -10,7 +10,6 @@ import com.minehub.minecraftmanager.admin.common.infrastructure.config.MineHubCo
 import com.minehub.minecraftmanager.admin.common.infrastructure.properties.MinehubProperties;
 import com.minehub.minecraftmanager.admin.instance.application.service.InstanceConfigService;
 import com.minehub.minecraftmanager.admin.instance.application.service.InstanceLifecycleService;
-import com.minehub.minecraftmanager.admin.instance.infrastructure.messaging.InstanceEventPublisher;
 import com.minehub.minecraftmanager.admin.instance.domain.repository.InstanceConfigRepository;
 import com.minehub.minecraftmanager.admin.instance.domain.model.InstanceConfig;
 import com.minehub.minecraftmanager.admin.java.application.service.JavaEnvironmentService;
@@ -68,7 +67,7 @@ class InstanceJavaEnvironmentIntegrationTest {
         when(coreService.findById(1L)).thenReturn(new CoreInfo(1L, "core", CoreType.PURPUR, "1.21.1", "core/server.jar", null, null, null));
         InstanceConfigService instanceService = new InstanceConfigService(coreService, properties, mock(InstanceCoreService.class),
                 javaService, assembler, instanceRepository,
-                new InstanceLifecycleService(properties, javaService, instanceRepository, mock(InstanceEventPublisher.class)));
+                new InstanceLifecycleService(properties, javaService, instanceRepository, mock(org.springframework.messaging.simp.SimpMessagingTemplate.class), mock(org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor.class)));
         MockMvc mvc = MockMvcBuilders.standaloneSetup(new InstanceConfigController(instanceService), new JavaEnvironmentController(javaService))
                 .setControllerAdvice(new GlobalExceptionHandler()).build();
 

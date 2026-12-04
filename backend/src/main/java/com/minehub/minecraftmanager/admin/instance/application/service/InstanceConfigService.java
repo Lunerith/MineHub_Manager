@@ -6,7 +6,7 @@ import com.minehub.minecraftmanager.admin.common.infrastructure.properties.Mineh
 import com.minehub.minecraftmanager.admin.core.application.service.CoreService;
 import com.minehub.minecraftmanager.admin.core.domain.model.CoreInfo;
 import com.minehub.minecraftmanager.admin.common.domain.exception.BusinessException;
-import com.minehub.minecraftmanager.admin.common.infrastructure.results.ResultCode;
+import com.minehub.minecraftmanager.admin.common.domain.enums.ResultCode;
 import com.minehub.minecraftmanager.admin.instance.domain.model.InstanceConfig;
 import com.minehub.minecraftmanager.admin.instance.application.runtime.InstanceRuntime;
 import com.minehub.minecraftmanager.admin.instance.domain.enums.InstanceRunStatus;
@@ -15,8 +15,7 @@ import com.minehub.minecraftmanager.admin.instance.domain.repository.InstanceCon
 import com.minehub.minecraftmanager.admin.instance.interfaces.dto.InstanceCreateDTO;
 import com.minehub.minecraftmanager.admin.instance.interfaces.dto.InstanceSaveDTO;
 import com.minehub.minecraftmanager.admin.instance.interfaces.assembler.InstanceConfigInterfaceAssembler;
-import com.minehub.minecraftmanager.admin.instance.interfaces.vo.InstanceDetailVO;
-import com.minehub.minecraftmanager.admin.instance.interfaces.vo.InstanceListVO;
+import com.minehub.minecraftmanager.admin.instance.interfaces.vo.InstanceVO;
 import com.minehub.minecraftmanager.admin.java.application.service.JavaEnvironmentService;
 import com.minehub.minecraftmanager.admin.java.domain.model.JavaEnvironmentInfo;
 import lombok.RequiredArgsConstructor;
@@ -58,17 +57,16 @@ public class InstanceConfigService {
     private final InstanceLifecycleService instanceLifecycleService;
 
     /** 查询全部单例服配置 */
-    public List<InstanceListVO> findAll() {
+    public List<InstanceVO> findAll() {
         Map<Long, String> versions = javaEnvironmentService
             .findAll()
             .stream()
             .collect(Collectors.toMap(JavaEnvironmentInfo::id, JavaEnvironmentInfo::javaVersion));
         return instanceConfigRepository.findAllStandalone()
             .stream()
-            .map(config -> InstanceConfigInterfaceAssembler.toListVO(config, versions.get(
-                config.getJavaEnvironmentId()),
-                instanceLifecycleService.getRuntime(config))
-            ).toList();
+            .map(config -> InstanceConfigInterfaceAssembler.toVO(config, versions.get(config.getJavaEnvironmentId()),
+                properties.dataRoot().resolve(config.getWorkingDirectory()).toString(), instanceLifecycleService.getRuntime(config)))
+            .toList();
     }
 
     /**
@@ -76,12 +74,12 @@ public class InstanceConfigService {
      *
      * @param id 实例 ID
      */
-    public InstanceDetailVO findById(Long id) {
+    public InstanceVO findById(Long id) {
         InstanceConfig instanceConfig = instanceConfigRepository
             .findStandaloneById(id)
             .orElseThrow(() -> new BusinessException(ResultCode.NOT_FOUND, "单例服配置不存在"));
         String javaVersion = javaEnvironmentService.findById(instanceConfig.getJavaEnvironmentId()).javaVersion();
-        return InstanceConfigInterfaceAssembler.toDetailVO(instanceConfig, javaVersion,
+        return InstanceConfigInterfaceAssembler.toVO(instanceConfig, javaVersion,
                 properties.dataRoot().resolve(instanceConfig.getWorkingDirectory()).toString(), instanceLifecycleService.getRuntime(instanceConfig));
     }
 
@@ -91,7 +89,7 @@ public class InstanceConfigService {
      * @param dto 单例服配置请求
      */
     @Transactional
-    public InstanceDetailVO create(InstanceCreateDTO dto) {
+    public InstanceVO create(InstanceCreateDTO dto) {
         CoreInfo core = coreService.findById(Long.valueOf(dto.getCoreId()));
         Long javaEnvironmentId = Long.valueOf(dto.getJavaEnvironmentId());
         JavaEnvironmentInfo javaEnvironment = javaEnvironmentService.findById(javaEnvironmentId);
@@ -104,7 +102,7 @@ public class InstanceConfigService {
             .findStandaloneById(instanceConfig.getId())
             .orElseThrow(() -> new BusinessException(ResultCode.NOT_FOUND, "单例服配置不存在"));
         instanceCoreService.copyToNewInstance(Path.of(instanceConfig.getWorkingDirectory()), core);
-        return InstanceConfigInterfaceAssembler.toDetailVO(
+        return InstanceConfigInterfaceAssembler.toVO(
             instanceConfig,
             javaEnvironment.javaVersion(),
             properties.dataRoot().resolve(instanceConfig.getWorkingDirectory()).toString(),
