@@ -62,11 +62,11 @@ public class InstanceProcessService {
     private volatile boolean shuttingDown;
     private final MinehubProperties properties;
     private final InstanceLogService instanceLogService;
+    private final InstanceRepository instanceRepository;
     private final SimpMessagingTemplate messagingTemplate;
     private final AtomicLong droppedLogs = new AtomicLong();
     private final JavaEnvironmentService javaEnvironmentService;
     private final ThreadPoolTaskExecutor instanceLogPushExecutor;
-    private final InstanceRepository instanceRepository;
     private final Map<Long, InstanceRuntime> runtimes = new ConcurrentHashMap<>();
 
     /**
@@ -157,17 +157,13 @@ public class InstanceProcessService {
      * @param instanceId 实例 ID
      */
     public void stop(Long instanceId) {
-        instanceRepository.findStandaloneById(instanceId).orElseThrow(() -> new BusinessException(ResultCode.NOT_FOUND, "单例服配置不存在"));
-        InstanceRuntime runtime = runtimes.get(instanceId);
-        if (runtime == null) throw new BusinessException(ResultCode.CONFLICT, "实例未运行");
+        InstanceRuntime runtime = requireRuntime(instanceId);
         synchronized (runtime) {
             if (runtime.getStatus() == InstanceRunStatus.STOPPING) {
                 runtime.setRestartRequested(false);
                 return;
             }
-            if (runtime.getStatus() != InstanceRunStatus.RUNNING || runtime.getProcess() == null) {
-                throw new BusinessException(ResultCode.CONFLICT, "实例未运行");
-            }
+            requireRunningProcess(runtime, "实例未运行");
             requestStop(instanceId, runtime);
         }
     }
@@ -178,13 +174,9 @@ public class InstanceProcessService {
      * @param instanceId 实例 ID
      */
     public void restart(Long instanceId) {
-        instanceRepository.findStandaloneById(instanceId).orElseThrow(() -> new BusinessException(ResultCode.NOT_FOUND, "单例服配置不存在"));
-        InstanceRuntime runtime = runtimes.get(instanceId);
-        if (runtime == null) throw new BusinessException(ResultCode.CONFLICT, "实例未运行");
+        InstanceRuntime runtime = requireRuntime(instanceId);
         synchronized (runtime) {
-            if (runtime.getStatus() != InstanceRunStatus.RUNNING || runtime.getProcess() == null) {
-                throw new BusinessException(ResultCode.CONFLICT, "实例未运行或正在停止");
-            }
+            requireRunningProcess(runtime, "实例未运行或正在停止");
             requestStop(instanceId, runtime);
             runtime.setRestartRequested(true);
         }
@@ -201,13 +193,9 @@ public class InstanceProcessService {
             stop(instanceId);
             return;
         }
-        instanceRepository.findStandaloneById(instanceId).orElseThrow(() -> new BusinessException(ResultCode.NOT_FOUND, "单例服配置不存在"));
-        InstanceRuntime runtime = runtimes.get(instanceId);
-        if (runtime == null) throw new BusinessException(ResultCode.CONFLICT, "实例未运行");
+        InstanceRuntime runtime = requireRuntime(instanceId);
         synchronized (runtime) {
-            if (runtime.getStatus() != InstanceRunStatus.RUNNING || runtime.getProcess() == null) {
-                throw new BusinessException(ResultCode.CONFLICT, "实例未运行或正在停止");
-            }
+            requireRunningProcess(runtime, "实例未运行或正在停止");
             try {
                 runtime.getProcess().write(command);
             } catch (IllegalStateException exception) {
@@ -218,6 +206,30 @@ public class InstanceProcessService {
                 log.error("发送实例命令失败: {}", instanceId, exception);
                 throw new BusinessException(ResultCode.INTERNAL_ERROR, "发送实例命令失败");
             }
+        }
+    }
+
+    /**
+     * 获取已存在实例的运行对象
+     *
+     * @param instanceId 实例 ID
+     */
+    private InstanceRuntime requireRuntime(Long instanceId) {
+        instanceRepository.findStandaloneById(instanceId).orElseThrow(() -> new BusinessException(ResultCode.NOT_FOUND, "单例服配置不存在"));
+        InstanceRuntime runtime = runtimes.get(instanceId);
+        if (runtime == null) throw new BusinessException(ResultCode.CONFLICT, "实例未运行");
+        return runtime;
+    }
+
+    /**
+     * 校验实例进程是否处于运行状态
+     *
+     * @param runtime      实例运行状态
+     * @param errorMessage 校验失败提示
+     */
+    private void requireRunningProcess(InstanceRuntime runtime, String errorMessage) {
+        if (runtime.getStatus() != InstanceRunStatus.RUNNING || runtime.getProcess() == null) {
+            throw new BusinessException(ResultCode.CONFLICT, errorMessage);
         }
     }
 

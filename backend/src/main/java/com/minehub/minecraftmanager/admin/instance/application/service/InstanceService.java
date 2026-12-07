@@ -58,15 +58,14 @@ public class InstanceService {
 
     /** 查询全部单例服配置 */
     public List<InstanceVO> findAll() {
-        Map<Long, String> versions = javaEnvironmentService
-            .findAll()
-            .stream()
+        Map<Long, String> versions = javaEnvironmentService.findAll().stream()
             .collect(Collectors.toMap(JavaEnvironmentInfo::id, JavaEnvironmentInfo::javaVersion));
-        return instanceRepository.findAllStandalone()
-            .stream()
-            .map(config -> InstanceConfigInterfaceAssembler.toVO(config, versions.get(config.getJavaEnvironmentId()),
-                properties.dataRoot().resolve(config.getWorkingDirectory()).toString(), instanceProcessService.getRuntime(config)))
-            .toList();
+        return instanceRepository.findAllStandalone().stream()
+            .map(config -> InstanceConfigInterfaceAssembler.toVO(config, versions.get(
+                config.getJavaEnvironmentId()),
+                properties.dataRoot().resolve(config.getWorkingDirectory()).toString(),
+                instanceProcessService.getRuntime(config))
+            ).toList();
     }
 
     /**
@@ -75,12 +74,14 @@ public class InstanceService {
      * @param id 实例 ID
      */
     public InstanceVO findById(Long id) {
-        InstanceConfig instanceConfig = instanceRepository
-            .findStandaloneById(id)
+        InstanceConfig instanceConfig = instanceRepository.findStandaloneById(id)
             .orElseThrow(() -> new BusinessException(ResultCode.NOT_FOUND, "单例服配置不存在"));
         String javaVersion = javaEnvironmentService.findById(instanceConfig.getJavaEnvironmentId()).javaVersion();
-        return InstanceConfigInterfaceAssembler.toVO(instanceConfig, javaVersion,
-                properties.dataRoot().resolve(instanceConfig.getWorkingDirectory()).toString(), instanceProcessService.getRuntime(instanceConfig));
+        return InstanceConfigInterfaceAssembler.toVO(
+            instanceConfig, javaVersion,
+            properties.dataRoot().resolve(instanceConfig.getWorkingDirectory()).toString(),
+            instanceProcessService.getRuntime(instanceConfig)
+        );
     }
 
     /**

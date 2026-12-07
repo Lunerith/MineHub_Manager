@@ -1,5 +1,6 @@
 package com.minehub.minecraftmanager.admin.instance.interfaces.dto;
 
+import com.minehub.minecraftmanager.admin.instance.interfaces.validation.constraint.ValidMemoryRange;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -17,6 +18,7 @@ import java.util.List;
  */
 
 @Data
+@ValidMemoryRange
 public class InstanceSaveDTO {
 
     // 实例名称
