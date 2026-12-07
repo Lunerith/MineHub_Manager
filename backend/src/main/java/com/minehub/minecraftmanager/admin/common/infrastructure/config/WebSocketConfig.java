@@ -1,5 +1,6 @@
 package com.minehub.minecraftmanager.admin.common.infrastructure.config;
 
+import com.minehub.minecraftmanager.admin.common.infrastructure.constants.MineHubWebSocketConstants;
 import com.minehub.minecraftmanager.admin.common.infrastructure.properties.WebSocketProperties;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -33,7 +34,7 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
      */
     @Override
     public void registerStompEndpoints(StompEndpointRegistry registry) {
-        registry.addEndpoint(MineHubConfig.WEBSOCKET_WEB_ENDPOINT);
+        registry.addEndpoint(MineHubWebSocketConstants.WEBSOCKET_WEB_ENDPOINT);
     }
 
     /**
@@ -43,8 +44,8 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
      */
     @Override
     public void configureMessageBroker(MessageBrokerRegistry registry) {
-        registry.setApplicationDestinationPrefixes(MineHubConfig.WEBSOCKET_APPLICATION_PREFIX);
-        registry.enableSimpleBroker(MineHubConfig.WEBSOCKET_TOPIC_PREFIX, MineHubConfig.WEBSOCKET_QUEUE_PREFIX)
+        registry.setApplicationDestinationPrefixes(MineHubWebSocketConstants.WEBSOCKET_APPLICATION_PREFIX);
+        registry.enableSimpleBroker(MineHubWebSocketConstants.WEBSOCKET_TOPIC_PREFIX, MineHubWebSocketConstants.WEBSOCKET_QUEUE_PREFIX)
                 .setHeartbeatValue(new long[]{properties.heartbeatSend(), properties.heartbeatReceive()})
                 .setTaskScheduler(stompHeartbeatTaskScheduler());
     }
@@ -56,7 +57,7 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
     public ThreadPoolTaskScheduler stompHeartbeatTaskScheduler() {
         ThreadPoolTaskScheduler scheduler = new ThreadPoolTaskScheduler();
         scheduler.setPoolSize(1);
-        scheduler.setThreadNamePrefix(MineHubConfig.STOMP_HEARTBEAT_THREAD_PREFIX);
+        scheduler.setThreadNamePrefix(MineHubWebSocketConstants.STOMP_HEARTBEAT_THREAD_PREFIX);
         return scheduler;
     }
 }

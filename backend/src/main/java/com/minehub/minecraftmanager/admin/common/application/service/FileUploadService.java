@@ -13,7 +13,7 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * 保存和删除应用数据目录中的上传文件
+ * 定义 MineHub 项目上传服务
  *
  * @author 超超热爱生活
  * @since 1.0.0
@@ -26,13 +26,13 @@ public class FileUploadService {
     private final MinehubProperties properties;
 
     /**
-     * 根据业务允许的扩展名保存上传文件
+     * 上传文件
      *
      * @param file              上传文件
      * @param relativeDirectory 相对于数据根目录的目标目录
      * @param allowedTypes      业务允许的文件类型
      */
-    public Path save(MultipartFile file, Path relativeDirectory, Set<FileType> allowedTypes) throws IOException {
+    public Path upload(MultipartFile file, Path relativeDirectory, Set<FileType> allowedTypes) throws IOException {
         String originalName = file.getOriginalFilename();
         if (originalName == null || originalName.isBlank() || originalName.contains("/") || originalName.contains("\\")) {
             throw new IllegalArgumentException("上传文件名无效");
@@ -60,7 +60,7 @@ public class FileUploadService {
     }
 
     /**
-     * 删除已保存的文件
+     * 删除文件
      *
      * @param relativePath 相对于数据根目录的文件路径
      */

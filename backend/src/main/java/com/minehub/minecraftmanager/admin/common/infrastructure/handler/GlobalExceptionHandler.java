@@ -30,18 +30,6 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    /** 处理上传请求缺少文件的异常 */
-    @ExceptionHandler(MissingServletRequestPartException.class)
-    public ResponseEntity<Result<Void>> handleMissingRequestPart() {
-        return error(ResultCode.BAD_REQUEST, "缺少上传文件");
-    }
-
-    /** 处理上传文件过大的异常 */
-    @ExceptionHandler(MaxUploadSizeExceededException.class)
-    public ResponseEntity<Result<Void>> handleMaxUploadSizeExceeded() {
-        return error(ResultCode.BAD_REQUEST, "上传文件超过大小限制");
-    }
-
     /**
      * 处理业务异常
      *
@@ -49,7 +37,61 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(BusinessException.class)
     public ResponseEntity<Result<Void>> handleBusinessException(BusinessException exception) {
-        return error(exception.getResultCode(), exception.getMessage());
+        ResultCode resultCode = exception.getResultCode();
+        String message = StringUtils.hasText(exception.getMessage()) ? exception.getMessage() : resultCode.getMessage();
+        return ResponseEntity.status(HttpStatusCode.valueOf(resultCode.getCode()))
+            .body(Result.error(resultCode, message));
+    }
+
+    /** 处理上传请求缺少文件的异常 */
+    @ExceptionHandler(MissingServletRequestPartException.class)
+    public ResponseEntity<Result<Void>> handleMissingRequestPart() {
+        return ResponseEntity.status(HttpStatusCode.valueOf(ResultCode.BAD_REQUEST.getCode()))
+                .body(Result.error(ResultCode.BAD_REQUEST, "缺少上传文件"));
+    }
+
+    /** 处理上传文件过大的异常 */
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<Result<Void>> handleMaxUploadSizeExceeded() {
+        return ResponseEntity.status(HttpStatusCode.valueOf(ResultCode.BAD_REQUEST.getCode()))
+                .body(Result.error(ResultCode.BAD_REQUEST, "上传文件超过大小限制"));
+    }
+
+    /** 处理请求体解析异常 */
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<Result<Void>> handleHttpMessageNotReadable() {
+        ResultCode resultCode = ResultCode.BAD_REQUEST;
+        return ResponseEntity.status(HttpStatusCode.valueOf(resultCode.getCode()))
+                .body(Result.error(resultCode, resultCode.getMessage()));
+    }
+
+    /** 处理请求参数缺失或类型不匹配异常 */
+    @ExceptionHandler({MissingServletRequestParameterException.class, MethodArgumentTypeMismatchException.class})
+    public ResponseEntity<Result<Void>> handleInvalidRequestParameter() {
+        ResultCode resultCode = ResultCode.BAD_REQUEST;
+        return ResponseEntity.status(HttpStatusCode.valueOf(resultCode.getCode()))
+                .body(Result.error(resultCode, resultCode.getMessage()));
+    }
+
+    /** 处理未找到请求资源异常 */
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<Result<Void>> handleNoResourceFound() {
+        ResultCode resultCode = ResultCode.NOT_FOUND;
+        return ResponseEntity.status(HttpStatusCode.valueOf(resultCode.getCode()))
+                .body(Result.error(resultCode, resultCode.getMessage()));
+    }
+
+    /**
+     * 处理方法参数校验异常
+     *
+     * @param exception 参数校验异常
+     */
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ResponseEntity<Result<Void>> handleConstraintViolation(ConstraintViolationException exception) {
+        ResultCode resultCode = ResultCode.BAD_REQUEST;
+        String message = StringUtils.hasText(exception.getMessage()) ? exception.getMessage() : resultCode.getMessage();
+        return ResponseEntity.status(HttpStatusCode.valueOf(resultCode.getCode()))
+            .body(Result.error(resultCode, message));
     }
 
     /**
@@ -60,39 +102,14 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<Result<Void>> handleMethodArgumentNotValid(MethodArgumentNotValidException exception) {
         String message = exception.getBindingResult().getFieldErrors().stream()
-                .map(DefaultMessageSourceResolvable::getDefaultMessage)
-                .filter(StringUtils::hasText)
-                .findFirst()
-                .orElse(ResultCode.BAD_REQUEST.getMessage());
-        return error(ResultCode.BAD_REQUEST, message);
-    }
-
-    /**
-     * 处理方法参数校验异常
-     *
-     * @param exception 参数校验异常
-     */
-    @ExceptionHandler(ConstraintViolationException.class)
-    public ResponseEntity<Result<Void>> handleConstraintViolation(ConstraintViolationException exception) {
-        return error(ResultCode.BAD_REQUEST, exception.getMessage());
-    }
-
-    /** 处理请求体解析异常 */
-    @ExceptionHandler(HttpMessageNotReadableException.class)
-    public ResponseEntity<Result<Void>> handleHttpMessageNotReadable() {
-        return error(ResultCode.BAD_REQUEST, ResultCode.BAD_REQUEST.getMessage());
-    }
-
-    /** 处理请求参数缺失或类型不匹配异常 */
-    @ExceptionHandler({MissingServletRequestParameterException.class, MethodArgumentTypeMismatchException.class})
-    public ResponseEntity<Result<Void>> handleInvalidRequestParameter() {
-        return error(ResultCode.BAD_REQUEST, ResultCode.BAD_REQUEST.getMessage());
-    }
-
-    /** 处理未找到请求资源异常 */
-    @ExceptionHandler(NoResourceFoundException.class)
-    public ResponseEntity<Result<Void>> handleNoResourceFound() {
-        return error(ResultCode.NOT_FOUND, ResultCode.NOT_FOUND.getMessage());
+            .map(DefaultMessageSourceResolvable::getDefaultMessage)
+            .filter(StringUtils::hasText)
+            .findFirst()
+            .orElse(ResultCode.BAD_REQUEST.getMessage());
+        ResultCode resultCode = ResultCode.BAD_REQUEST;
+        String responseMessage = StringUtils.hasText(message) ? message : resultCode.getMessage();
+        return ResponseEntity.status(HttpStatusCode.valueOf(resultCode.getCode()))
+            .body(Result.error(resultCode, responseMessage));
     }
 
     /**
@@ -103,18 +120,8 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Result<Void>> handleUnexpectedException(Exception exception) {
         log.error("接口处理发生未预期异常", exception);
-        return error(ResultCode.INTERNAL_ERROR, ResultCode.INTERNAL_ERROR.getMessage());
-    }
-
-    /**
-     * 按响应码构造统一错误响应
-     *
-     * @param resultCode 响应码
-     * @param message    响应提示信息
-     */
-    private ResponseEntity<Result<Void>> error(ResultCode resultCode, String message) {
-        String responseMessage = StringUtils.hasText(message) ? message : resultCode.getMessage();
+        ResultCode resultCode = ResultCode.INTERNAL_ERROR;
         return ResponseEntity.status(HttpStatusCode.valueOf(resultCode.getCode()))
-                .body(Result.error(resultCode, responseMessage));
+                .body(Result.error(resultCode, resultCode.getMessage()));
     }
 }
