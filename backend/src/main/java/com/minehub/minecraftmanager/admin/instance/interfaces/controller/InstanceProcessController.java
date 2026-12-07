@@ -1,7 +1,7 @@
 package com.minehub.minecraftmanager.admin.instance.interfaces.controller;
 
 import com.minehub.minecraftmanager.admin.common.interfaces.vo.Result;
-import com.minehub.minecraftmanager.admin.instance.application.service.InstanceLifecycleService;
+import com.minehub.minecraftmanager.admin.instance.application.service.InstanceProcessService;
 import com.minehub.minecraftmanager.admin.instance.interfaces.dto.InstanceCommandDTO;
 import com.minehub.minecraftmanager.admin.instance.interfaces.vo.InstanceLogSnapshotVO;
 import jakarta.validation.Valid;
@@ -24,9 +24,9 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/instances/{id}")
-public class InstanceLifecycleController {
+public class InstanceProcessController {
 
-    private final InstanceLifecycleService instanceLifecycleService;
+    private final InstanceProcessService instanceProcessService;
 
     /**
      * 启动实例
@@ -35,7 +35,7 @@ public class InstanceLifecycleController {
      */
     @PostMapping("/start")
     public Result<Void> start(@PathVariable Long id) {
-        instanceLifecycleService.start(id);
+        instanceProcessService.start(id);
         return Result.success();
     }
 
@@ -46,7 +46,7 @@ public class InstanceLifecycleController {
      */
     @PostMapping("/stop")
     public Result<Void> stop(@PathVariable Long id) {
-        instanceLifecycleService.stop(id);
+        instanceProcessService.stop(id);
         return Result.success();
     }
 
@@ -57,7 +57,7 @@ public class InstanceLifecycleController {
      */
     @PostMapping("/restart")
     public Result<Void> restart(@PathVariable Long id) {
-        instanceLifecycleService.restart(id);
+        instanceProcessService.restart(id);
         return Result.success();
     }
 
@@ -69,7 +69,7 @@ public class InstanceLifecycleController {
      */
     @PostMapping("/commands")
     public Result<Void> sendCommand(@PathVariable Long id, @Valid @RequestBody InstanceCommandDTO dto) {
-        instanceLifecycleService.sendCommand(id, dto.getCommand());
+        instanceProcessService.sendCommand(id, dto.getCommand());
         return Result.success();
     }
 
@@ -81,8 +81,10 @@ public class InstanceLifecycleController {
      * @param after      上次读取的序号
      */
     @GetMapping("/logs")
-    public Result<InstanceLogSnapshotVO> readLogs(@PathVariable Long id,
-            @RequestParam(required = false) String generation, @RequestParam(required = false) Long after) {
-        return Result.success(instanceLifecycleService.readLogs(id, generation, after));
+    public Result<InstanceLogSnapshotVO> readLogs(
+        @PathVariable Long id,
+        @RequestParam(required = false) String generation,
+        @RequestParam(required = false) Long after) {
+        return Result.success(instanceProcessService.readLogs(id, generation, after));
     }
 }

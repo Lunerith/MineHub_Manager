@@ -2,10 +2,10 @@ package com.minehub.minecraftmanager.admin.instance.application.directory;
 
 import com.minehub.minecraftmanager.admin.common.infrastructure.properties.MinehubProperties;
 import com.minehub.minecraftmanager.admin.common.domain.exception.BusinessException;
-import com.minehub.minecraftmanager.admin.instance.application.service.InstanceConfigService;
-import com.minehub.minecraftmanager.admin.instance.application.service.InstanceLifecycleService;
+import com.minehub.minecraftmanager.admin.instance.application.service.InstanceService;
+import com.minehub.minecraftmanager.admin.instance.application.service.InstanceProcessService;
 import com.minehub.minecraftmanager.admin.instance.domain.model.InstanceConfig;
-import com.minehub.minecraftmanager.admin.instance.domain.repository.InstanceConfigRepository;
+import com.minehub.minecraftmanager.admin.instance.domain.repository.InstanceRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -35,8 +35,8 @@ class InstanceDirectoryDeletionTest {
     @TempDir
     Path root;
 
-    private InstanceConfigRepository repository;
-    private InstanceConfigService service;
+    private InstanceRepository repository;
+    private InstanceService service;
 
     /** 准备实例目录 */
     @BeforeEach
@@ -45,9 +45,9 @@ class InstanceDirectoryDeletionTest {
         Files.writeString(root.resolve("instances/123/world/level.dat"), "world");
         Files.createDirectories(root.resolve("instances/456"));
         Files.writeString(root.resolve("instances/456/keep.txt"), "keep");
-        repository = mock(InstanceConfigRepository.class);
-        service = new InstanceConfigService(null, new MinehubProperties(root), null, null, null, repository,
-            new InstanceLifecycleService(new MinehubProperties(root), new com.minehub.minecraftmanager.admin.instance.application.service.InstanceLogService(), mock(org.springframework.messaging.simp.SimpMessagingTemplate.class), null, mock(org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor.class), repository));
+        repository = mock(InstanceRepository.class);
+        service = new InstanceService(null, new MinehubProperties(root), null, null, null, repository,
+            new InstanceProcessService(new MinehubProperties(root), new com.minehub.minecraftmanager.admin.instance.application.service.InstanceLogService(), mock(org.springframework.messaging.simp.SimpMessagingTemplate.class), null, mock(org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor.class), repository));
     }
 
     /** 删除完整目录且不影响其他实例 */

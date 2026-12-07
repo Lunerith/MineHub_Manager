@@ -4,10 +4,10 @@ import com.minehub.minecraftmanager.admin.instance.domain.model.InstanceRuntimeI
 import com.minehub.minecraftmanager.admin.instance.application.runtime.InstanceRuntime;
 import com.minehub.minecraftmanager.admin.instance.domain.model.InstanceConfig;
 import com.minehub.minecraftmanager.admin.instance.domain.enums.InstanceRunStatus;
-import com.minehub.minecraftmanager.admin.instance.domain.repository.InstanceConfigRepository;
+import com.minehub.minecraftmanager.admin.instance.domain.repository.InstanceRepository;
 import com.minehub.minecraftmanager.admin.instance.infrastructure.process.MinecraftServerProcess;
 import com.minehub.minecraftmanager.admin.instance.infrastructure.constants.InstanceWsConstants;
-import com.minehub.minecraftmanager.admin.instance.infrastructure.config.InstanceProcessConfig;
+import com.minehub.minecraftmanager.admin.instance.infrastructure.constants.InstanceProcessConstants;
 import com.minehub.minecraftmanager.admin.instance.interfaces.vo.InstanceLogVO;
 import com.minehub.minecraftmanager.admin.instance.interfaces.vo.InstanceLogSnapshotVO;
 import com.minehub.minecraftmanager.admin.common.interfaces.vo.WebSocketEnvelope;
@@ -57,7 +57,7 @@ import java.util.concurrent.atomic.AtomicLong;
 @Service
 @RequiredArgsConstructor
 @Slf4j
-public class InstanceLifecycleService {
+public class InstanceProcessService {
 
     private volatile boolean shuttingDown;
     private final MinehubProperties properties;
@@ -66,7 +66,7 @@ public class InstanceLifecycleService {
     private final AtomicLong droppedLogs = new AtomicLong();
     private final JavaEnvironmentService javaEnvironmentService;
     private final ThreadPoolTaskExecutor instanceLogPushExecutor;
-    private final InstanceConfigRepository instanceConfigRepository;
+    private final InstanceRepository instanceRepository;
     private final Map<Long, InstanceRuntime> runtimes = new ConcurrentHashMap<>();
 
     /**
@@ -75,7 +75,7 @@ public class InstanceLifecycleService {
      * @param instanceId 实例 ID
      */
     public void start(Long instanceId) {
-        InstanceConfig existing = instanceConfigRepository.findStandaloneById(instanceId).orElseThrow(() -> new BusinessException(ResultCode.NOT_FOUND, "单例服配置不存在"));
+        InstanceConfig existing = instanceRepository.findStandaloneById(instanceId).orElseThrow(() -> new BusinessException(ResultCode.NOT_FOUND, "单例服配置不存在"));
         InstanceRuntime runtime = runtimeFor(existing);
         synchronized (runtime) {
             if (shuttingDown) throw new BusinessException(ResultCode.CONFLICT, "管理端正在关闭, 无法启动实例");
@@ -84,10 +84,10 @@ public class InstanceLifecycleService {
                 throw new BusinessException(ResultCode.CONFLICT, "实例正在启动或运行, 无法重复启动");
             }
 
-            InstanceConfig config = instanceConfigRepository.findStandaloneById(instanceId).orElseThrow(() -> new BusinessException(ResultCode.NOT_FOUND, "单例服配置不存在"));
+            InstanceConfig config = instanceRepository.findStandaloneById(instanceId).orElseThrow(() -> new BusinessException(ResultCode.NOT_FOUND, "单例服配置不存在"));
             JavaEnvironmentInfo javaEnvironment = javaEnvironmentService.findById(config.getJavaEnvironmentId());
             Path workingDirectory = properties.dataRoot().resolve(config.getWorkingDirectory());
-            Path marker = workingDirectory.resolve(InstanceProcessConfig.RUNNING_MARKER_FILE);
+            Path marker = workingDirectory.resolve(InstanceProcessConstants.RUNNING_MARKER_FILE);
             if (!Files.notExists(marker)) {
                 runtime.setStatus(InstanceRunStatus.FAILED);
                 runtime.setErrorMessage("检测到运行标记, 请确认原服务端进程已退出后恢复");
@@ -157,7 +157,7 @@ public class InstanceLifecycleService {
      * @param instanceId 实例 ID
      */
     public void stop(Long instanceId) {
-        instanceConfigRepository.findStandaloneById(instanceId).orElseThrow(() -> new BusinessException(ResultCode.NOT_FOUND, "单例服配置不存在"));
+        instanceRepository.findStandaloneById(instanceId).orElseThrow(() -> new BusinessException(ResultCode.NOT_FOUND, "单例服配置不存在"));
         InstanceRuntime runtime = runtimes.get(instanceId);
         if (runtime == null) throw new BusinessException(ResultCode.CONFLICT, "实例未运行");
         synchronized (runtime) {
@@ -178,7 +178,7 @@ public class InstanceLifecycleService {
      * @param instanceId 实例 ID
      */
     public void restart(Long instanceId) {
-        instanceConfigRepository.findStandaloneById(instanceId).orElseThrow(() -> new BusinessException(ResultCode.NOT_FOUND, "单例服配置不存在"));
+        instanceRepository.findStandaloneById(instanceId).orElseThrow(() -> new BusinessException(ResultCode.NOT_FOUND, "单例服配置不存在"));
         InstanceRuntime runtime = runtimes.get(instanceId);
         if (runtime == null) throw new BusinessException(ResultCode.CONFLICT, "实例未运行");
         synchronized (runtime) {
@@ -201,7 +201,7 @@ public class InstanceLifecycleService {
             stop(instanceId);
             return;
         }
-        instanceConfigRepository.findStandaloneById(instanceId).orElseThrow(() -> new BusinessException(ResultCode.NOT_FOUND, "单例服配置不存在"));
+        instanceRepository.findStandaloneById(instanceId).orElseThrow(() -> new BusinessException(ResultCode.NOT_FOUND, "单例服配置不存在"));
         InstanceRuntime runtime = runtimes.get(instanceId);
         if (runtime == null) throw new BusinessException(ResultCode.CONFLICT, "实例未运行");
         synchronized (runtime) {
@@ -227,7 +227,7 @@ public class InstanceLifecycleService {
      * @param instanceId 实例 ID
      */
     public InstanceRuntimeInfo getRuntime(Long instanceId) {
-        InstanceConfig config = instanceConfigRepository.findStandaloneById(instanceId).orElseThrow(() -> new BusinessException(ResultCode.NOT_FOUND, "单例服配置不存在"));
+        InstanceConfig config = instanceRepository.findStandaloneById(instanceId).orElseThrow(() -> new BusinessException(ResultCode.NOT_FOUND, "单例服配置不存在"));
         return getRuntime(config);
     }
 
@@ -251,7 +251,7 @@ public class InstanceLifecycleService {
     InstanceRuntime runtimeFor(InstanceConfig config) {
         return runtimes.computeIfAbsent(config.getId(), id -> {
             InstanceRuntime runtime = new InstanceRuntime();
-            Path marker = properties.dataRoot().resolve(config.getWorkingDirectory()).resolve(InstanceProcessConfig.RUNNING_MARKER_FILE);
+            Path marker = properties.dataRoot().resolve(config.getWorkingDirectory()).resolve(InstanceProcessConstants.RUNNING_MARKER_FILE);
             if (!Files.notExists(marker)) {
                 runtime.setStatus(InstanceRunStatus.FAILED);
                 runtime.setErrorMessage("检测到遗留运行标记, 请确认原服务端进程已退出后恢复");
@@ -389,7 +389,7 @@ public class InstanceLifecycleService {
     @PreDestroy
     public void shutdown() {
         shuttingDown = true;
-        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(InstanceProcessConfig.STOP_TIMEOUT_SECONDS);
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(InstanceProcessConstants.STOP_TIMEOUT_SECONDS);
         List<CompletableFuture<Void>> pending = new ArrayList<>();
         runtimes.forEach((instanceId, runtime) -> {
             CompletableFuture<Void> stopped = new CompletableFuture<>();
@@ -538,11 +538,11 @@ public class InstanceLifecycleService {
      * @param after      上次读取的序号
      */
     public InstanceLogSnapshotVO readLogs(Long instanceId, String generation, Long after) {
-        InstanceConfig config = instanceConfigRepository.findStandaloneById(instanceId)
+        InstanceConfig config = instanceRepository.findStandaloneById(instanceId)
             .orElseThrow(() -> new BusinessException(ResultCode.NOT_FOUND, "单例服配置不存在"));
         InstanceRuntime runtime = runtimeFor(config);
         synchronized (runtime) {
-            if (runtime.isDeleted() || instanceConfigRepository.findStandaloneById(instanceId).isEmpty()) {
+            if (runtime.isDeleted() || instanceRepository.findStandaloneById(instanceId).isEmpty()) {
                 throw new BusinessException(ResultCode.NOT_FOUND, "单例服配置不存在");
             }
             return instanceLogService.read(instanceId, generation, after);

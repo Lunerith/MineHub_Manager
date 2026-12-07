@@ -2,7 +2,7 @@ package com.minehub.minecraftmanager.admin.instance.application.service;
 
 import com.minehub.minecraftmanager.admin.common.domain.enums.ResultCode;
 import com.minehub.minecraftmanager.admin.common.domain.exception.BusinessException;
-import com.minehub.minecraftmanager.admin.instance.infrastructure.config.InstanceProcessConfig;
+import com.minehub.minecraftmanager.admin.instance.infrastructure.constants.InstanceProcessConstants;
 import com.minehub.minecraftmanager.admin.instance.interfaces.vo.InstanceLogSnapshotVO;
 import com.minehub.minecraftmanager.admin.instance.interfaces.vo.InstanceLogVO;
 import org.springframework.stereotype.Service;
@@ -41,9 +41,9 @@ public class InstanceLogService {
                 .stream(stream).content(content).build();
             buffer.entries.addLast(entry);
             buffer.characters += content.length();
-            while (buffer.characters > InstanceProcessConfig.LOG_MAX_CHARACTERS) {
+            while (buffer.characters > InstanceProcessConstants.LOG_MAX_CHARACTERS) {
                 InstanceLogVO first = buffer.entries.removeFirst();
-                int excess = buffer.characters - InstanceProcessConfig.LOG_MAX_CHARACTERS;
+                int excess = buffer.characters - InstanceProcessConstants.LOG_MAX_CHARACTERS;
                 if (first.content().length() > excess) {
                     int start = excess;
                     if (Character.isLowSurrogate(first.content().charAt(start)) && Character.isHighSurrogate(first.content().charAt(start - 1))) start++;

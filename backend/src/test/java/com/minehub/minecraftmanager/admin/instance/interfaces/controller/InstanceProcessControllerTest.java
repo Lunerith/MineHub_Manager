@@ -3,7 +3,7 @@ package com.minehub.minecraftmanager.admin.instance.interfaces.controller;
 import com.minehub.minecraftmanager.admin.common.domain.exception.BusinessException;
 import com.minehub.minecraftmanager.admin.common.infrastructure.handler.GlobalExceptionHandler;
 import com.minehub.minecraftmanager.admin.common.domain.enums.ResultCode;
-import com.minehub.minecraftmanager.admin.instance.application.service.InstanceLifecycleService;
+import com.minehub.minecraftmanager.admin.instance.application.service.InstanceProcessService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
@@ -24,15 +24,15 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * @since 1.0.0
  */
 
-class InstanceLifecycleControllerTest {
+class InstanceProcessControllerTest {
 
-    private final InstanceLifecycleService service = mock(InstanceLifecycleService.class);
+    private final InstanceProcessService service = mock(InstanceProcessService.class);
     private MockMvc mvc;
 
     /** 准备实例运行控制接口和异常处理器 */
     @BeforeEach
     void setUp() {
-        mvc = MockMvcBuilders.standaloneSetup(new InstanceLifecycleController(service))
+        mvc = MockMvcBuilders.standaloneSetup(new InstanceProcessController(service))
             .setControllerAdvice(new GlobalExceptionHandler()).build();
     }
 

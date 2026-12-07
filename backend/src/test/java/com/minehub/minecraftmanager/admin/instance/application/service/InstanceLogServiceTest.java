@@ -1,7 +1,7 @@
 package com.minehub.minecraftmanager.admin.instance.application.service;
 
 import com.minehub.minecraftmanager.admin.common.domain.exception.BusinessException;
-import com.minehub.minecraftmanager.admin.instance.infrastructure.config.InstanceProcessConfig;
+import com.minehub.minecraftmanager.admin.instance.infrastructure.constants.InstanceProcessConstants;
 import com.minehub.minecraftmanager.admin.instance.interfaces.vo.InstanceLogVO;
 import org.junit.jupiter.api.Test;
 
@@ -44,10 +44,10 @@ class InstanceLogServiceTest {
     @Test
     void truncatesWithoutBreakingSurrogates() {
         InstanceLogService service = new InstanceLogService();
-        var first = service.add(1L, "stdout", "a😀" + "x".repeat(InstanceProcessConfig.LOG_MAX_CHARACTERS - 1));
+        var first = service.add(1L, "stdout", "a😀" + "x".repeat(InstanceProcessConstants.LOG_MAX_CHARACTERS - 1));
         var snapshot = service.read(1L, first.generation(), 0L);
         assertTrue(snapshot.truncated());
-        assertEquals("x".repeat(InstanceProcessConfig.LOG_MAX_CHARACTERS - 1), snapshot.entries().getFirst().content());
+        assertEquals("x".repeat(InstanceProcessConstants.LOG_MAX_CHARACTERS - 1), snapshot.entries().getFirst().content());
         assertFalse(service.read(1L, first.generation(), 1L).truncated());
     }
 

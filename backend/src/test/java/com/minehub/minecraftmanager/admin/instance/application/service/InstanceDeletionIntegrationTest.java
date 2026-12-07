@@ -6,7 +6,7 @@ import com.minehub.minecraftmanager.admin.common.domain.enums.ResultCode;
 import com.minehub.minecraftmanager.admin.common.domain.enums.EnableStatus;
 import com.minehub.minecraftmanager.admin.core.domain.enums.CoreType;
 import com.minehub.minecraftmanager.admin.instance.domain.model.InstanceConfig;
-import com.minehub.minecraftmanager.admin.instance.domain.repository.InstanceConfigRepository;
+import com.minehub.minecraftmanager.admin.instance.domain.repository.InstanceRepository;
 import com.minehub.minecraftmanager.admin.java.domain.model.JavaEnvironmentInfo;
 import com.minehub.minecraftmanager.admin.java.domain.repository.JavaEnvironmentRepository;
 import org.junit.jupiter.api.Test;
@@ -39,7 +39,7 @@ class InstanceDeletionIntegrationTest {
     Path root;
 
     @Autowired
-    private InstanceConfigRepository repository;
+    private InstanceRepository repository;
 
     @Autowired
     private JavaEnvironmentRepository javaRepository;
@@ -58,8 +58,8 @@ class InstanceDeletionIntegrationTest {
         assertTrue(repository.update(instance));
         Path directory = Files.createDirectories(root.resolve("instances").resolve(instance.getId().toString()));
         Files.writeString(directory.resolve("world.dat"), "world");
-        var service = new InstanceConfigService(null, new MinehubProperties(root), null, null, null, repository,
-                new InstanceLifecycleService(new MinehubProperties(root), new com.minehub.minecraftmanager.admin.instance.application.service.InstanceLogService(), mock(org.springframework.messaging.simp.SimpMessagingTemplate.class), null, mock(org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor.class), repository));
+        var service = new InstanceService(null, new MinehubProperties(root), null, null, null, repository,
+                new InstanceProcessService(new MinehubProperties(root), new com.minehub.minecraftmanager.admin.instance.application.service.InstanceLogService(), mock(org.springframework.messaging.simp.SimpMessagingTemplate.class), null, mock(org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor.class), repository));
 
         service.delete(instance.getId());
 
@@ -73,8 +73,8 @@ class InstanceDeletionIntegrationTest {
     void preservesDirectoryWhenRecordIsMissing() throws IOException {
         Path directory = Files.createDirectories(root.resolve("instances/999"));
         Files.writeString(directory.resolve("world.dat"), "world");
-        var service = new InstanceConfigService(null, new MinehubProperties(root), null, null, null, repository,
-                new InstanceLifecycleService(new MinehubProperties(root), new com.minehub.minecraftmanager.admin.instance.application.service.InstanceLogService(), mock(org.springframework.messaging.simp.SimpMessagingTemplate.class), null, mock(org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor.class), repository));
+        var service = new InstanceService(null, new MinehubProperties(root), null, null, null, repository,
+                new InstanceProcessService(new MinehubProperties(root), new com.minehub.minecraftmanager.admin.instance.application.service.InstanceLogService(), mock(org.springframework.messaging.simp.SimpMessagingTemplate.class), null, mock(org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor.class), repository));
 
         BusinessException error = assertThrows(BusinessException.class, () -> service.delete(999L));
 

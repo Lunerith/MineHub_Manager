@@ -1,6 +1,6 @@
 package com.minehub.minecraftmanager.admin.instance.infrastructure.process;
 
-import com.minehub.minecraftmanager.admin.instance.infrastructure.config.InstanceProcessConfig;
+import com.minehub.minecraftmanager.admin.instance.infrastructure.constants.InstanceProcessConstants;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
@@ -76,7 +76,7 @@ public class MinecraftServerProcess {
         Process stoppingProcess = process;
         Thread.ofVirtual().start(() -> {
             try {
-                if (stoppingProcess.waitFor(InstanceProcessConfig.STOP_TIMEOUT_SECONDS, TimeUnit.SECONDS)) return;
+                if (stoppingProcess.waitFor(InstanceProcessConstants.STOP_TIMEOUT_SECONDS, TimeUnit.SECONDS)) return;
                 if (!stoppingProcess.isAlive()) return;
                 try { listener.onStopTimeout(); }
                 catch (RuntimeException exception) { notifyError("处理关服超时通知失败", exception); }

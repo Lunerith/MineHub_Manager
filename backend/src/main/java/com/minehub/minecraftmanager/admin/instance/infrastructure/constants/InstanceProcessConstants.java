@@ -1,4 +1,4 @@
-package com.minehub.minecraftmanager.admin.instance.infrastructure.config;
+package com.minehub.minecraftmanager.admin.instance.infrastructure.constants;
 
 import lombok.experimental.UtilityClass;
 
@@ -10,7 +10,7 @@ import lombok.experimental.UtilityClass;
  */
 
 @UtilityClass
-public class InstanceProcessConfig {
+public class InstanceProcessConstants {
 
     // 实例进程运行标记文件
     public final String RUNNING_MARKER_FILE = ".minehub-running";

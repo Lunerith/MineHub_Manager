@@ -29,12 +29,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * @since 1.0.0
  */
 
-class InstanceCoreServiceTest {
+class InstanceDirectoryServiceTest {
 
     @TempDir
     Path root;
 
-    private InstanceCoreService service;
+    private InstanceDirectoryService service;
     private CoreInfo core;
 
     /** 准备核心文件与事务同步 */
@@ -42,7 +42,7 @@ class InstanceCoreServiceTest {
     void setUp() throws IOException {
         Files.createDirectories(root.resolve("core"));
         Files.write(root.resolve("core/test.jar"), new byte[]{1, 2, 3});
-        service = new InstanceCoreService(new MinehubProperties(root));
+        service = new InstanceDirectoryService(new MinehubProperties(root));
         core = new CoreInfo(1L, "test", CoreType.PURPUR, "1.21.1", "core/test.jar", null, null, null);
         TransactionSynchronizationManager.initSynchronization();
     }

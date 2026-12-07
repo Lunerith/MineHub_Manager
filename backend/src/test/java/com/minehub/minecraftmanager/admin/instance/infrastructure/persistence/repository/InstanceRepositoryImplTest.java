@@ -3,7 +3,7 @@ package com.minehub.minecraftmanager.admin.instance.infrastructure.persistence.r
 import com.minehub.minecraftmanager.admin.common.domain.enums.EnableStatus;
 import com.minehub.minecraftmanager.admin.core.domain.enums.CoreType;
 import com.minehub.minecraftmanager.admin.instance.domain.model.InstanceConfig;
-import com.minehub.minecraftmanager.admin.instance.domain.repository.InstanceConfigRepository;
+import com.minehub.minecraftmanager.admin.instance.domain.repository.InstanceRepository;
 import com.minehub.minecraftmanager.admin.java.domain.model.JavaEnvironmentInfo;
 import com.minehub.minecraftmanager.admin.java.domain.repository.JavaEnvironmentRepository;
 import org.junit.jupiter.api.Test;
@@ -24,10 +24,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 
 @SpringBootTest
-class InstanceConfigRepositoryImplTest {
+class InstanceRepositoryImplTest {
 
     @Autowired
-    private InstanceConfigRepository repository;
+    private InstanceRepository repository;
 
     @Autowired
     private JavaEnvironmentRepository javaEnvironmentRepository;

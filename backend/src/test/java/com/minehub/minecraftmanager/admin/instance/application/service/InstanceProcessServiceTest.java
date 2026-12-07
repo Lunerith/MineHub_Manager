@@ -6,9 +6,9 @@ import com.minehub.minecraftmanager.admin.common.domain.enums.EnableStatus;
 import com.minehub.minecraftmanager.admin.core.domain.enums.CoreType;
 import com.minehub.minecraftmanager.admin.instance.domain.enums.InstanceRunStatus;
 import com.minehub.minecraftmanager.admin.instance.domain.model.InstanceConfig;
-import com.minehub.minecraftmanager.admin.instance.domain.repository.InstanceConfigRepository;
+import com.minehub.minecraftmanager.admin.instance.domain.repository.InstanceRepository;
 import com.minehub.minecraftmanager.admin.instance.infrastructure.process.MinecraftServerProcess;
-import com.minehub.minecraftmanager.admin.instance.infrastructure.config.InstanceProcessConfig;
+import com.minehub.minecraftmanager.admin.instance.infrastructure.constants.InstanceProcessConstants;
 import com.minehub.minecraftmanager.admin.instance.interfaces.vo.InstanceLogVO;
 import com.minehub.minecraftmanager.admin.common.interfaces.vo.WebSocketEnvelope;
 import com.minehub.minecraftmanager.admin.instance.infrastructure.constants.InstanceWsConstants;
@@ -60,16 +60,16 @@ import static org.mockito.Mockito.when;
  * @since 1.0.0
  */
 
-class InstanceLifecycleServiceTest {
+class InstanceProcessServiceTest {
 
     @TempDir
     Path root;
 
-    private final InstanceConfigRepository repository = mock(InstanceConfigRepository.class);
+    private final InstanceRepository repository = mock(InstanceRepository.class);
     private final JavaEnvironmentService javaService = mock(JavaEnvironmentService.class);
     private final SimpMessagingTemplate messagingTemplate = mock(SimpMessagingTemplate.class);
     private final ThreadPoolTaskExecutor logExecutor = mock(ThreadPoolTaskExecutor.class);
-    private InstanceLifecycleService service;
+    private InstanceProcessService service;
 
     /** 准备实例配置和启动文件 */
     @BeforeEach
@@ -86,7 +86,7 @@ class InstanceLifecycleServiceTest {
         when(repository.findStandaloneById(1L)).thenReturn(Optional.of(config));
         when(javaService.findById(2L)).thenReturn(new JavaEnvironmentInfo(2L, "21", javaExecutable.toString(), null, null));
         doAnswer(invocation -> { ((Runnable) invocation.getArgument(0)).run(); return null; }).when(logExecutor).execute(any(Runnable.class));
-        service = new InstanceLifecycleService(new MinehubProperties(root), new com.minehub.minecraftmanager.admin.instance.application.service.InstanceLogService(), messagingTemplate, javaService, logExecutor, repository);
+        service = new InstanceProcessService(new MinehubProperties(root), new com.minehub.minecraftmanager.admin.instance.application.service.InstanceLogService(), messagingTemplate, javaService, logExecutor, repository);
     }
 
     /** 停止请求等待退出回调并保留超时信息 */
@@ -221,7 +221,7 @@ class InstanceLifecycleServiceTest {
         when(repository.findAllStandalone()).thenReturn(List.of(config));
         JavaEnvironmentInfo javaEnvironment = javaService.findById(2L);
         when(javaService.findAll()).thenReturn(List.of(javaEnvironment));
-        InstanceConfigService configService = new InstanceConfigService(null, new MinehubProperties(root), null, javaService, null, repository, service);
+        InstanceService configService = new InstanceService(null, new MinehubProperties(root), null, javaService, null, repository, service);
         try (MockedConstruction<MinecraftServerProcess> processes = mockConstruction(MinecraftServerProcess.class)) {
             service.start(1L);
             assertEquals(InstanceRunStatus.RUNNING.getCode(), configService.findAll().getFirst().runStatus());
@@ -257,7 +257,7 @@ class InstanceLifecycleServiceTest {
     @Test
     void tracksRunningMarker() throws IOException {
         AtomicReference<MinecraftServerProcess.Listener> listener = new AtomicReference<>();
-        Path marker = root.resolve("instance").resolve(InstanceProcessConfig.RUNNING_MARKER_FILE);
+        Path marker = root.resolve("instance").resolve(InstanceProcessConstants.RUNNING_MARKER_FILE);
         try (MockedConstruction<MinecraftServerProcess> processes = mockConstruction(MinecraftServerProcess.class,
             (process, context) -> {
                 listener.set((MinecraftServerProcess.Listener) context.arguments().get(3));
@@ -281,17 +281,17 @@ class InstanceLifecycleServiceTest {
             (process, context) -> doThrow(new IOException("start failed")).when(process).start())) {
             assertThrows(BusinessException.class, () -> service.start(1L));
             assertEquals(InstanceRunStatus.FAILED, service.getRuntime(1L).status());
-            assertFalse(Files.exists(root.resolve("instance").resolve(InstanceProcessConfig.RUNNING_MARKER_FILE)));
+            assertFalse(Files.exists(root.resolve("instance").resolve(InstanceProcessConstants.RUNNING_MARKER_FILE)));
         }
     }
 
     /** 后端重启后标记为宕机并阻止启动和删除 */
     @Test
     void protectsInstanceWithLeftoverMarker() throws IOException {
-        Path marker = root.resolve("instance").resolve(InstanceProcessConfig.RUNNING_MARKER_FILE);
+        Path marker = root.resolve("instance").resolve(InstanceProcessConstants.RUNNING_MARKER_FILE);
         Files.writeString(marker, "previous run");
-        InstanceLifecycleService recovered = new InstanceLifecycleService(new MinehubProperties(root), new com.minehub.minecraftmanager.admin.instance.application.service.InstanceLogService(), messagingTemplate, javaService, logExecutor, repository);
-        InstanceConfigService configService = new InstanceConfigService(null, new MinehubProperties(root), null, javaService, null, repository, recovered);
+        InstanceProcessService recovered = new InstanceProcessService(new MinehubProperties(root), new com.minehub.minecraftmanager.admin.instance.application.service.InstanceLogService(), messagingTemplate, javaService, logExecutor, repository);
+        InstanceService configService = new InstanceService(null, new MinehubProperties(root), null, javaService, null, repository, recovered);
         assertEquals(InstanceRunStatus.FAILED, recovered.getRuntime(1L).status());
         assertThrows(BusinessException.class, () -> recovered.start(1L));
         assertThrows(BusinessException.class, () -> configService.delete(1L));
@@ -316,7 +316,7 @@ class InstanceLifecycleServiceTest {
             CompletableFuture.runAsync(service::shutdown).get(5, TimeUnit.SECONDS);
             verify(processes.constructed().getFirst()).stop();
             assertEquals(InstanceRunStatus.STOPPED, service.getRuntime(1L).status());
-            assertFalse(Files.exists(root.resolve("instance").resolve(InstanceProcessConfig.RUNNING_MARKER_FILE)));
+            assertFalse(Files.exists(root.resolve("instance").resolve(InstanceProcessConstants.RUNNING_MARKER_FILE)));
             assertThrows(BusinessException.class, () -> service.start(1L));
         }
     }
@@ -332,7 +332,7 @@ class InstanceLifecycleServiceTest {
         when(repository.findAllStandalone()).thenReturn(List.of(config));
         when(repository.findStandaloneById(1L)).thenReturn(Optional.empty());
         clearInvocations(repository);
-        InstanceConfigService configService = new InstanceConfigService(null, new MinehubProperties(root), null, javaService, null, repository, service);
+        InstanceService configService = new InstanceService(null, new MinehubProperties(root), null, javaService, null, repository, service);
         assertEquals(1, configService.findAll().size());
         verify(repository, never()).findStandaloneById(1L);
     }
@@ -351,7 +351,7 @@ class InstanceLifecycleServiceTest {
             service.restart(1L);
             previous.onExit(0);
             assertEquals(InstanceRunStatus.FAILED, service.getRuntime(1L).status());
-            assertTrue(Files.exists(root.resolve("instance").resolve(InstanceProcessConfig.RUNNING_MARKER_FILE)));
+            assertTrue(Files.exists(root.resolve("instance").resolve(InstanceProcessConstants.RUNNING_MARKER_FILE)));
         }
     }
 
@@ -363,7 +363,7 @@ class InstanceLifecycleServiceTest {
             (process, context) -> listener.set((MinecraftServerProcess.Listener) context.arguments().get(3)))) {
             service.start(1L);
             service.restart(1L);
-            Path marker = root.resolve("instance").resolve(InstanceProcessConfig.RUNNING_MARKER_FILE);
+            Path marker = root.resolve("instance").resolve(InstanceProcessConstants.RUNNING_MARKER_FILE);
             Files.delete(marker);
             Files.createDirectory(marker);
             Files.writeString(marker.resolve("keep"), "block cleanup");

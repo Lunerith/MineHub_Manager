@@ -1,9 +1,9 @@
 package com.minehub.minecraftmanager.admin.common.infrastructure.handler;
 
-import com.minehub.minecraftmanager.admin.instance.application.service.InstanceConfigService;
+import com.minehub.minecraftmanager.admin.instance.application.service.InstanceService;
 import com.minehub.minecraftmanager.admin.common.domain.exception.BusinessException;
 import com.minehub.minecraftmanager.admin.common.domain.enums.ResultCode;
-import com.minehub.minecraftmanager.admin.instance.interfaces.controller.InstanceConfigController;
+import com.minehub.minecraftmanager.admin.instance.interfaces.controller.InstanceController;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
@@ -29,14 +29,14 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 
 class GlobalExceptionHandlerTest {
 
-    private InstanceConfigService service;
+    private InstanceService service;
     private MockMvc mvc;
 
     /** 准备实例接口及全局异常处理器 */
     @BeforeEach
     void setUp() {
-        service = mock(InstanceConfigService.class);
-        mvc = MockMvcBuilders.standaloneSetup(new InstanceConfigController(service))
+        service = mock(InstanceService.class);
+        mvc = MockMvcBuilders.standaloneSetup(new InstanceController(service))
                 .setControllerAdvice(new GlobalExceptionHandler()).build();
     }
 

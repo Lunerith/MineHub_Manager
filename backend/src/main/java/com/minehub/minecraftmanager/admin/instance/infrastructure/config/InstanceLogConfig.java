@@ -12,7 +12,7 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
  */
 
 @Configuration
-public class InstanceLogPushConfig {
+public class InstanceLogConfig {
 
     /** 创建单线程有界的实例日志推送队列 */
     @Bean

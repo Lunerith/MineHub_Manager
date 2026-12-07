@@ -1,7 +1,7 @@
 package com.minehub.minecraftmanager.admin.instance.interfaces.controller;
 
 import com.minehub.minecraftmanager.admin.common.interfaces.vo.Result;
-import com.minehub.minecraftmanager.admin.instance.application.service.InstanceConfigService;
+import com.minehub.minecraftmanager.admin.instance.application.service.InstanceService;
 import com.minehub.minecraftmanager.admin.instance.interfaces.dto.InstanceSaveDTO;
 import com.minehub.minecraftmanager.admin.instance.interfaces.dto.InstanceCreateDTO;
 import com.minehub.minecraftmanager.admin.instance.interfaces.vo.InstanceVO;
@@ -28,14 +28,14 @@ import java.util.List;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/instances")
-public class InstanceConfigController {
+public class InstanceController {
 
-    private final InstanceConfigService instanceConfigService;
+    private final InstanceService instanceService;
 
     /** 查询全部单例服配置 */
     @GetMapping
     public Result<List<InstanceVO>> findAll() {
-        return Result.success(instanceConfigService.findAll());
+        return Result.success(instanceService.findAll());
     }
 
     /**
@@ -45,7 +45,7 @@ public class InstanceConfigController {
      */
     @GetMapping("/{id}")
     public Result<InstanceVO> findById(@PathVariable Long id) {
-        return Result.success(instanceConfigService.findById(id));
+        return Result.success(instanceService.findById(id));
     }
 
     /**
@@ -55,7 +55,7 @@ public class InstanceConfigController {
      */
     @PostMapping
     public Result<InstanceVO> create(@Valid @RequestBody InstanceCreateDTO dto) {
-        return Result.success(instanceConfigService.create(dto));
+        return Result.success(instanceService.create(dto));
     }
 
     /**
@@ -66,7 +66,7 @@ public class InstanceConfigController {
      */
     @PutMapping("/{id}")
     public Result<Void> update(@PathVariable Long id, @Valid @RequestBody InstanceSaveDTO dto) {
-        instanceConfigService.update(id, dto);
+        instanceService.update(id, dto);
         return Result.success();
     }
 
@@ -77,7 +77,7 @@ public class InstanceConfigController {
      */
     @DeleteMapping("/{id}")
     public Result<Void> delete(@PathVariable Long id) {
-        instanceConfigService.delete(id);
+        instanceService.delete(id);
         return Result.success();
     }
 }

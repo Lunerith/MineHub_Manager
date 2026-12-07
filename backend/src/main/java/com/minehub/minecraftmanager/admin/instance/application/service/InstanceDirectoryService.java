@@ -30,7 +30,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class InstanceCoreService {
+public class InstanceDirectoryService {
 
     private final MinehubProperties properties;
 

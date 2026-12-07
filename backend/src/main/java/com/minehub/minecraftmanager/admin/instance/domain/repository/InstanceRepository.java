@@ -12,7 +12,7 @@ import java.util.Optional;
  * @since 1.0.0
  */
 
-public interface InstanceConfigRepository {
+public interface InstanceRepository {
 
     /** 查询全部单例服配置 */
     List<InstanceConfig> findAllStandalone();

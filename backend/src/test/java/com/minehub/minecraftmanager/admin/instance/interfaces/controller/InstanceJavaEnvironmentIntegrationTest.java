@@ -5,12 +5,12 @@ import com.minehub.minecraftmanager.admin.core.application.service.CoreService;
 import com.minehub.minecraftmanager.admin.core.domain.enums.CoreType;
 import com.minehub.minecraftmanager.admin.core.domain.model.CoreInfo;
 import com.minehub.minecraftmanager.admin.instance.application.assembler.InstanceConfigAssembler;
-import com.minehub.minecraftmanager.admin.instance.application.service.InstanceCoreService;
+import com.minehub.minecraftmanager.admin.instance.application.service.InstanceDirectoryService;
 import com.minehub.minecraftmanager.admin.common.infrastructure.config.MineHubConfig;
 import com.minehub.minecraftmanager.admin.common.infrastructure.properties.MinehubProperties;
-import com.minehub.minecraftmanager.admin.instance.application.service.InstanceConfigService;
-import com.minehub.minecraftmanager.admin.instance.application.service.InstanceLifecycleService;
-import com.minehub.minecraftmanager.admin.instance.domain.repository.InstanceConfigRepository;
+import com.minehub.minecraftmanager.admin.instance.application.service.InstanceService;
+import com.minehub.minecraftmanager.admin.instance.application.service.InstanceProcessService;
+import com.minehub.minecraftmanager.admin.instance.domain.repository.InstanceRepository;
 import com.minehub.minecraftmanager.admin.instance.domain.model.InstanceConfig;
 import com.minehub.minecraftmanager.admin.java.application.service.JavaEnvironmentService;
 import com.minehub.minecraftmanager.admin.java.domain.model.JavaEnvironmentInfo;
@@ -50,7 +50,7 @@ class InstanceJavaEnvironmentIntegrationTest {
     private JavaEnvironmentService javaService;
 
     @Autowired
-    private InstanceConfigRepository instanceRepository;
+    private InstanceRepository instanceRepository;
 
     @Autowired
     private InstanceConfigAssembler assembler;
@@ -65,10 +65,10 @@ class InstanceJavaEnvironmentIntegrationTest {
         MinehubProperties properties = new MinehubProperties(root);
         CoreService coreService = mock(CoreService.class);
         when(coreService.findById(1L)).thenReturn(new CoreInfo(1L, "core", CoreType.PURPUR, "1.21.1", "core/server.jar", null, null, null));
-        InstanceConfigService instanceService = new InstanceConfigService(coreService, properties, mock(InstanceCoreService.class),
+        InstanceService instanceService = new InstanceService(coreService, properties, mock(InstanceDirectoryService.class),
                 javaService, assembler, instanceRepository,
-                new InstanceLifecycleService(properties, new com.minehub.minecraftmanager.admin.instance.application.service.InstanceLogService(), mock(org.springframework.messaging.simp.SimpMessagingTemplate.class), javaService, mock(org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor.class), instanceRepository));
-        MockMvc mvc = MockMvcBuilders.standaloneSetup(new InstanceConfigController(instanceService), new JavaEnvironmentController(javaService))
+                new InstanceProcessService(properties, new com.minehub.minecraftmanager.admin.instance.application.service.InstanceLogService(), mock(org.springframework.messaging.simp.SimpMessagingTemplate.class), javaService, mock(org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor.class), instanceRepository));
+        MockMvc mvc = MockMvcBuilders.standaloneSetup(new InstanceController(instanceService), new JavaEnvironmentController(javaService))
                 .setControllerAdvice(new GlobalExceptionHandler()).build();
 
         JavaEnvironmentSaveDTO javaRequest = new JavaEnvironmentSaveDTO();

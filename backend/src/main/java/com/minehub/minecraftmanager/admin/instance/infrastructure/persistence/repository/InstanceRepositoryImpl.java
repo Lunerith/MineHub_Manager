@@ -4,7 +4,7 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.minehub.minecraftmanager.admin.common.domain.exception.BusinessException;
 import com.minehub.minecraftmanager.admin.common.domain.enums.ResultCode;
 import com.minehub.minecraftmanager.admin.instance.domain.model.InstanceConfig;
-import com.minehub.minecraftmanager.admin.instance.domain.repository.InstanceConfigRepository;
+import com.minehub.minecraftmanager.admin.instance.domain.repository.InstanceRepository;
 import com.minehub.minecraftmanager.admin.instance.infrastructure.adapter.InstanceConfigPersistenceAdapter;
 import com.minehub.minecraftmanager.admin.instance.infrastructure.persistence.entity.InstanceEntity;
 import com.minehub.minecraftmanager.admin.instance.infrastructure.persistence.mapper.InstanceMapper;
@@ -24,7 +24,7 @@ import java.util.Optional;
 
 @Repository
 @RequiredArgsConstructor
-public class InstanceConfigRepositoryImpl implements InstanceConfigRepository {
+public class InstanceRepositoryImpl implements InstanceRepository {
 
     private final InstanceMapper instanceMapper;
 

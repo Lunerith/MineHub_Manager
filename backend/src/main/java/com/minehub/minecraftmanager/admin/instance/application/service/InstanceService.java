@@ -10,8 +10,8 @@ import com.minehub.minecraftmanager.admin.common.domain.enums.ResultCode;
 import com.minehub.minecraftmanager.admin.instance.domain.model.InstanceConfig;
 import com.minehub.minecraftmanager.admin.instance.application.runtime.InstanceRuntime;
 import com.minehub.minecraftmanager.admin.instance.domain.enums.InstanceRunStatus;
-import com.minehub.minecraftmanager.admin.instance.infrastructure.config.InstanceProcessConfig;
-import com.minehub.minecraftmanager.admin.instance.domain.repository.InstanceConfigRepository;
+import com.minehub.minecraftmanager.admin.instance.infrastructure.constants.InstanceProcessConstants;
+import com.minehub.minecraftmanager.admin.instance.domain.repository.InstanceRepository;
 import com.minehub.minecraftmanager.admin.instance.interfaces.dto.InstanceCreateDTO;
 import com.minehub.minecraftmanager.admin.instance.interfaces.dto.InstanceSaveDTO;
 import com.minehub.minecraftmanager.admin.instance.interfaces.assembler.InstanceConfigInterfaceAssembler;
@@ -46,15 +46,15 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 @Slf4j
-public class InstanceConfigService {
+public class InstanceService {
 
     private final CoreService coreService;
     private final MinehubProperties properties;
-    private final InstanceCoreService instanceCoreService;
+    private final InstanceDirectoryService instanceDirectoryService;
     private final JavaEnvironmentService javaEnvironmentService;
     private final InstanceConfigAssembler instanceConfigAssembler;
-    private final InstanceConfigRepository instanceConfigRepository;
-    private final InstanceLifecycleService instanceLifecycleService;
+    private final InstanceRepository instanceRepository;
+    private final InstanceProcessService instanceProcessService;
 
     /** 查询全部单例服配置 */
     public List<InstanceVO> findAll() {
@@ -62,10 +62,10 @@ public class InstanceConfigService {
             .findAll()
             .stream()
             .collect(Collectors.toMap(JavaEnvironmentInfo::id, JavaEnvironmentInfo::javaVersion));
-        return instanceConfigRepository.findAllStandalone()
+        return instanceRepository.findAllStandalone()
             .stream()
             .map(config -> InstanceConfigInterfaceAssembler.toVO(config, versions.get(config.getJavaEnvironmentId()),
-                properties.dataRoot().resolve(config.getWorkingDirectory()).toString(), instanceLifecycleService.getRuntime(config)))
+                properties.dataRoot().resolve(config.getWorkingDirectory()).toString(), instanceProcessService.getRuntime(config)))
             .toList();
     }
 
@@ -75,12 +75,12 @@ public class InstanceConfigService {
      * @param id 实例 ID
      */
     public InstanceVO findById(Long id) {
-        InstanceConfig instanceConfig = instanceConfigRepository
+        InstanceConfig instanceConfig = instanceRepository
             .findStandaloneById(id)
             .orElseThrow(() -> new BusinessException(ResultCode.NOT_FOUND, "单例服配置不存在"));
         String javaVersion = javaEnvironmentService.findById(instanceConfig.getJavaEnvironmentId()).javaVersion();
         return InstanceConfigInterfaceAssembler.toVO(instanceConfig, javaVersion,
-                properties.dataRoot().resolve(instanceConfig.getWorkingDirectory()).toString(), instanceLifecycleService.getRuntime(instanceConfig));
+                properties.dataRoot().resolve(instanceConfig.getWorkingDirectory()).toString(), instanceProcessService.getRuntime(instanceConfig));
     }
 
     /**
@@ -94,19 +94,19 @@ public class InstanceConfigService {
         Long javaEnvironmentId = Long.valueOf(dto.getJavaEnvironmentId());
         JavaEnvironmentInfo javaEnvironment = javaEnvironmentService.findById(javaEnvironmentId);
         String coreFileName = Path.of(core.filePath()).getFileName().toString();
-        InstanceConfig instanceConfig = instanceConfigRepository.insert(instanceConfigAssembler.toNewDomain(dto, core, javaEnvironmentId, coreFileName));
+        InstanceConfig instanceConfig = instanceRepository.insert(instanceConfigAssembler.toNewDomain(dto, core, javaEnvironmentId, coreFileName));
         String workingDirectory = MineHubConfig.INSTANCE_DIRECTORY + "/" + instanceConfig.getId();
         instanceConfig = instanceConfig.toBuilder().workingDirectory(workingDirectory).build();
-        if (!instanceConfigRepository.update(instanceConfig)) throw new BusinessException(ResultCode.NOT_FOUND, "单例服配置不存在");
-        instanceConfig = instanceConfigRepository
+        if (!instanceRepository.update(instanceConfig)) throw new BusinessException(ResultCode.NOT_FOUND, "单例服配置不存在");
+        instanceConfig = instanceRepository
             .findStandaloneById(instanceConfig.getId())
             .orElseThrow(() -> new BusinessException(ResultCode.NOT_FOUND, "单例服配置不存在"));
-        instanceCoreService.copyToNewInstance(Path.of(instanceConfig.getWorkingDirectory()), core);
+        instanceDirectoryService.copyToNewInstance(Path.of(instanceConfig.getWorkingDirectory()), core);
         return InstanceConfigInterfaceAssembler.toVO(
             instanceConfig,
             javaEnvironment.javaVersion(),
             properties.dataRoot().resolve(instanceConfig.getWorkingDirectory()).toString(),
-            instanceLifecycleService.getRuntime(instanceConfig)
+            instanceProcessService.getRuntime(instanceConfig)
         );
     }
 
@@ -117,11 +117,11 @@ public class InstanceConfigService {
      * @param dto 单例服配置请求
      */
     public void update(Long id, InstanceSaveDTO dto) {
-        InstanceConfig instanceConfig = instanceConfigRepository
+        InstanceConfig instanceConfig = instanceRepository
             .findStandaloneById(id)
             .orElseThrow(() -> new BusinessException(ResultCode.NOT_FOUND, "单例服配置不存在"));
         instanceConfigAssembler.updateDomain(instanceConfig, dto);
-        if (!instanceConfigRepository.update(instanceConfig)) throw new BusinessException(ResultCode.NOT_FOUND, "单例服配置不存在");
+        if (!instanceRepository.update(instanceConfig)) throw new BusinessException(ResultCode.NOT_FOUND, "单例服配置不存在");
     }
 
     /**
@@ -130,25 +130,25 @@ public class InstanceConfigService {
      * @param id 实例 ID
      */
     public void delete(Long id) {
-        InstanceConfig existing = instanceConfigRepository.findStandaloneById(id)
+        InstanceConfig existing = instanceRepository.findStandaloneById(id)
             .orElseThrow(() -> new BusinessException(ResultCode.NOT_FOUND, "单例服配置不存在"));
-        InstanceRuntime runtime = instanceLifecycleService.runtimeFor(existing);
+        InstanceRuntime runtime = instanceProcessService.runtimeFor(existing);
         synchronized (runtime) {
             InstanceRunStatus status = runtime.getStatus();
             if (status == InstanceRunStatus.STARTING || status == InstanceRunStatus.RUNNING || status == InstanceRunStatus.STOPPING) {
                 throw new BusinessException(ResultCode.CONFLICT, "实例正在启动或运行, 无法删除");
             }
-            InstanceConfig instanceConfig = instanceConfigRepository
+            InstanceConfig instanceConfig = instanceRepository
                 .findStandaloneById(id)
                 .orElseThrow(() -> new BusinessException(ResultCode.NOT_FOUND, "单例服配置不存在"));
             Path relativeDirectory = Path.of(instanceConfig.getWorkingDirectory());
             Path directory = properties.dataRoot().resolve(relativeDirectory);
-            if (!Files.notExists(directory.resolve(InstanceProcessConfig.RUNNING_MARKER_FILE))) {
+            if (!Files.notExists(directory.resolve(InstanceProcessConstants.RUNNING_MARKER_FILE))) {
                 throw new BusinessException(ResultCode.CONFLICT, "实例存在运行标记, 请确认原服务端进程已退出后恢复");
             }
-            if (!instanceConfigRepository.deleteStandaloneById(id)) throw new BusinessException(ResultCode.NOT_FOUND, "单例服配置不存在");
+            if (!instanceRepository.deleteStandaloneById(id)) throw new BusinessException(ResultCode.NOT_FOUND, "单例服配置不存在");
             runtime.setDeleted(true);
-            instanceLifecycleService.removeLogs(id);
+            instanceProcessService.removeLogs(id);
             if (Files.notExists(directory, LinkOption.NOFOLLOW_LINKS)) return;
             if (!Files.isDirectory(directory, LinkOption.NOFOLLOW_LINKS)) throw new BusinessException(ResultCode.CONFLICT, "实例配置已删除, 工作目录不可用");
             try {
