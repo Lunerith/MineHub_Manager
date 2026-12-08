@@ -3,6 +3,8 @@ package com.minehub.minecraftmanager.admin.common.application.service;
 import com.minehub.minecraftmanager.admin.common.domain.enums.FileType;
 import com.minehub.minecraftmanager.admin.common.infrastructure.properties.MinehubProperties;
 import lombok.RequiredArgsConstructor;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -21,7 +23,7 @@ import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
-public class FileUploadService {
+public class NetworkService {
 
     private final MinehubProperties properties;
 
@@ -60,13 +62,15 @@ public class FileUploadService {
     }
 
     /**
-     * 删除文件
+     * 获取待下载的文件
      *
      * @param relativePath 相对于数据根目录的文件路径
      */
-    public void delete(Path relativePath) throws IOException {
+    public Resource download(Path relativePath) throws IOException {
         Path target = properties.dataRoot().resolve(relativePath);
-        if (target.equals(properties.dataRoot()) || Files.isDirectory(target)) throw new IllegalArgumentException("只能删除文件");
-        Files.deleteIfExists(target);
+        if (!Files.isRegularFile(target) || !Files.isReadable(target)) {
+            throw new IOException("下载文件不存在或无法读取: " + relativePath);
+        }
+        return new FileSystemResource(target);
     }
 }
