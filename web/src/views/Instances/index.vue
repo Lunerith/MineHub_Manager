@@ -86,15 +86,15 @@ const filteredInstances = computed(() => {
 // 计算核心选项
 const coreOptions = computed<MSelectOption[]>(() => cores.value.map((core) => ({
   value: core.id,
-  label: `${core.name}
-  · ${core.gameVersion}
-  · ${core.coreType === 0 ? 'Paper' : core.coreType === 1 ? 'Purpur' : '未知类型'}`
+  label: `${core.coreName}
+  · ${core.coreGameVersion}
+  · ${core.coreType === 0 ? 'Purpur' : core.coreType === 1 ? 'Paper' : '未知类型'}`
 })))
 
 // 计算 Java 版本选项
 const javaOptions = computed<MSelectOption[]>(() => javaList.value.map((java) => ({
   value: java.id,
-  label: `${java.javaVersion} · ${java.executablePath}`
+  label: `${java.javaVersion} · ${java.javaPath}`
 })))
 
 // 获取实例列表数据

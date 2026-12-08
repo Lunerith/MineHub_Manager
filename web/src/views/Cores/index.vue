@@ -11,7 +11,7 @@ import { useConfirm, useDrawer, useMessage } from '@minehub/ui'
 import CoreUploadDrawer from './components/CoreUploadDrawer.vue'
 import { coreActions } from '@/views/Cores/constants/coreActions'
 import CoreDetailsDrawer from './components/CoreDetailsDrawer.vue'
-import { createCore, deleteCore, getCores, updateCore } from '@/api'
+import { createCore, deleteCore, downloadCore, getCores, updateCore } from '@/api'
 
 // 定义变量
 const drawer = useDrawer()
@@ -44,11 +44,15 @@ async function submitCore(data: CoreSave, file: File, success: () => void) {
   uploadError.value = ''
 
   try {
-    await createCore(data, file, {
+    const response = await createCore(data, file, {
       onUploadProgress: ({ loaded, total }) => {
         uploadProgress.value = total ? Math.min(100, Math.round(loaded / total * 100)) : null
       }
     })
+    if (!response.data.data) {
+      uploadError.value = '上传核心失败'
+      return
+    }
     success()
   } catch (error: unknown) {
     uploadError.value = error instanceof Error ? error.message : '上传核心失败'
@@ -111,7 +115,11 @@ function openEditDrawer(core: Core) {
         editSubmitting.value = true
         editSubmitError.value = ''
         try {
-          await updateCore(core.id, data)
+          const response = await updateCore(core.id, data)
+          if (!response.data.data) {
+            editSubmitError.value = '保存核心信息失败'
+            return
+          }
           success()
         } catch (error: unknown) {
           editSubmitError.value = error instanceof Error ? error.message : '保存核心信息失败'
@@ -134,18 +142,36 @@ function handleCoreMenu(key: string, id: string) {
       width: '600px',
       content: ({ close }) => h(CoreDetailsDrawer, { core, onClose: close })
     })
+  } else if (key === 'download') {
+    void downloadCoreFile(core)
   } else if (key === 'delete') {
     confirm.open({
       title: '删除核心',
-      content: `确定删除核心「${core.name}」及其核心库文件吗？已创建的实例保留独立的核心文件。`,
+      content: `确定删除核心「${core.coreName}」及其核心库文件吗？已创建的实例保留独立的核心文件。`,
       confirmText: '删除',
       danger: true,
       onConfirm: async () => {
-        await deleteCore(id)
+        const response = await deleteCore(id)
+        if (!response.data.data) throw new Error('删除核心失败')
         message.success('核心删除成功')
         void loadCores()
       }
     })
+  }
+}
+
+// 下载指定核心文件
+async function downloadCoreFile(core: Core) {
+  try {
+    const response = await downloadCore(core.id)
+    const url = URL.createObjectURL(response.data)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = core.corePath.split(/[\\/]/).pop() || 'core.jar'
+    link.click()
+    URL.revokeObjectURL(url)
+  } catch (error: unknown) {
+    message.error(error instanceof Error ? error.message : '下载核心失败')
   }
 }
 

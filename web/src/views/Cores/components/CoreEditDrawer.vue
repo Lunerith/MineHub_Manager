@@ -26,19 +26,19 @@ const formRef = ref<MFormInstance>()
 
 // 定义表单数据
 const form = reactive({
-  name: '',
+  coreName: '',
   coreType: null as MSelectValue | null,
-  gameVersion: '',
-  description: ''
+  coreGameVersion: '',
+  coreDescription: ''
 })
 
 // 使用最新核心信息初始化表单
 watch(() => props.core, (core) => {
   if (!core) return
-  form.name = core.name
+  form.coreName = core.coreName
   form.coreType = core.coreType
-  form.gameVersion = core.gameVersion
-  form.description = core.description ?? ''
+  form.coreGameVersion = core.coreGameVersion
+  form.coreDescription = core.coreDescription ?? ''
 }, { immediate: true })
 
 // 校验并提交核心信息
@@ -47,10 +47,10 @@ async function submit() {
   const result = await formRef.value?.validate()
   if (!result?.valid || (form.coreType !== 0 && form.coreType !== 1)) return
   emit('submit', {
-    name: form.name.trim(),
+    coreName: form.coreName.trim(),
     coreType: form.coreType,
-    gameVersion: form.gameVersion.trim(),
-    description: form.description.trim() || undefined
+    coreGameVersion: form.coreGameVersion.trim(),
+    coreDescription: form.coreDescription.trim()
   })
 }
 </script>
@@ -64,17 +64,17 @@ async function submit() {
         <section class="core-edit-drawer__section">
           <h3>核心信息</h3>
           <div class="core-edit-drawer__fields">
-            <MFormItem path="name" label="核心名称" class="core-edit-drawer__field--wide">
-              <MInput v-model="form.name" :maxlength="100" :disabled="props.submitting" placeholder="输入核心名称" />
+            <MFormItem path="coreName" label="核心名称" class="core-edit-drawer__field--wide">
+              <MInput v-model="form.coreName" :maxlength="100" :disabled="props.submitting" placeholder="输入核心名称" />
             </MFormItem>
             <MFormItem path="coreType" label="核心类型">
               <MSelect v-model="form.coreType" :options="coreTypes" :disabled="props.submitting" placeholder="选择核心类型" />
             </MFormItem>
-            <MFormItem path="gameVersion" label="游戏版本">
-              <MInput v-model="form.gameVersion" :maxlength="32" :disabled="props.submitting" placeholder="例如 1.21.4" />
+            <MFormItem path="coreGameVersion" label="游戏版本">
+              <MInput v-model="form.coreGameVersion" :maxlength="12" :disabled="props.submitting" placeholder="例如 1.21.4" />
             </MFormItem>
-            <MFormItem path="description" label="核心备注" class="core-edit-drawer__field--wide">
-              <MTextarea v-model="form.description" :max-length="500" :disabled="props.submitting" :rows="4" show-count placeholder="选填，填写核心说明" />
+            <MFormItem path="coreDescription" label="核心备注" class="core-edit-drawer__field--wide">
+              <MTextarea v-model="form.coreDescription" :max-length="500" :disabled="props.submitting" :rows="4" show-count placeholder="选填，填写核心说明" />
             </MFormItem>
           </div>
         </section>

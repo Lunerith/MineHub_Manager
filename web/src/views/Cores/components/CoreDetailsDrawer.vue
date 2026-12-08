@@ -17,11 +17,11 @@ const fields = computed(() => {
   return [
     { label: '核心 ID', value: core.id },
     { label: '核心类型', value: getCoreTypeLabel(core.coreType) },
-    { label: '游戏版本', value: core.gameVersion },
-    { label: '文件路径', value: core.filePath },
+    { label: '游戏版本', value: core.coreGameVersion },
+    { label: '文件路径', value: core.corePath },
     { label: '创建时间', value: formatTime(core.createTime) },
     { label: '更新时间', value: formatTime(core.updateTime) },
-    { label: '核心备注', value: core.description || '暂无' }
+    { label: '核心备注', value: core.coreDescription || '暂无' }
   ]
 })
 
@@ -30,7 +30,7 @@ const fields = computed(() => {
 <template>
   <MCard title="查看详情" :icon="Info" class="core-details-drawer">
     <div class="core-details-drawer__body">
-      <h3>{{ core.name }}</h3>
+      <h3>{{ core.coreName }}</h3>
       <dl class="core-details-drawer__grid">
         <div v-for="field in fields" :key="field.label">
           <dt>{{ field.label }}</dt>

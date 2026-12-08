@@ -27,10 +27,10 @@ const emit = defineEmits<{
 // 定义表单
 const form = reactive({
   file: [] as File[],
-  name: '',
+  coreName: '',
   coreType: null as MSelectValue | null,
-  gameVersion: '',
-  description: ''
+  coreGameVersion: '',
+  coreDescription: ''
 })
 
 // 定义变量
@@ -52,10 +52,10 @@ async function submit() {
   if (!file || (form.coreType !== 0 && form.coreType !== 1)) return
 
   emit('submit', {
-    name: form.name.trim(),
+    coreName: form.coreName.trim(),
     coreType: form.coreType,
-    gameVersion: form.gameVersion.trim(),
-    description: form.description.trim() || undefined
+    coreGameVersion: form.coreGameVersion.trim(),
+    coreDescription: form.coreDescription.trim() || undefined
   }, file)
 }
 </script>
@@ -76,18 +76,18 @@ async function submit() {
         <section class="core-upload-drawer__section">
           <h3 class="core-upload-drawer__section-title">核心信息</h3>
           <div class="core-upload-drawer__fields">
-            <MFormItem path="name" label="核心名称" class="core-upload-drawer__field--wide">
-              <MInput v-model="form.name" :maxlength="100" :disabled="props.submitting" placeholder="输入核心名称" />
+            <MFormItem path="coreName" label="核心名称" class="core-upload-drawer__field--wide">
+              <MInput v-model="form.coreName" :maxlength="100" :disabled="props.submitting" placeholder="输入核心名称" />
             </MFormItem>
             <MFormItem path="coreType" label="核心类型">
               <MSelect v-model="form.coreType" :options="coreTypes" :disabled="props.submitting" placeholder="选择核心类型" />
             </MFormItem>
-            <MFormItem path="gameVersion" label="游戏版本">
-              <MInput v-model="form.gameVersion" :maxlength="32" :disabled="props.submitting" placeholder="例如 1.21.4" />
+            <MFormItem path="coreGameVersion" label="游戏版本">
+              <MInput v-model="form.coreGameVersion" :maxlength="12" :disabled="props.submitting" placeholder="例如 1.21.4" />
             </MFormItem>
-            <MFormItem path="description" label="核心备注" class="core-upload-drawer__field--wide">
+            <MFormItem path="coreDescription" label="核心备注" class="core-upload-drawer__field--wide">
               <MTextarea
-                v-model="form.description"
+                v-model="form.coreDescription"
                 :max-length="500"
                 :disabled="props.submitting"
                 :rows="4"

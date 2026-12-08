@@ -11,6 +11,7 @@ const request = axios.create({
 // 处理响应结果
 request.interceptors.response.use(
   (response) => {
+    if (response.config.responseType === 'blob') return response
     const result = response.data
     if (result.code !== 200) return Promise.reject(new Error(result.message || '请求失败'))
     return response

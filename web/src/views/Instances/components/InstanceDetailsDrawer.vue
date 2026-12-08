@@ -30,7 +30,7 @@ const groups = computed(() => {
       { label: '更新时间', value: formatTime(data.updateTime) }
     ] },
     { title: '运行配置', icon: Settings2, items: [
-      { label: '核心类型', value: data.coreType === 0 ? 'Paper' : data.coreType === 1 ? 'Purpur' : '未知类型' },
+      { label: '核心类型', value: data.coreType === 0 ? 'Purpur' : data.coreType === 1 ? 'Paper' : '未知类型' },
       { label: '核心文件', value: data.coreName || '暂无' },
       { label: 'Java 版本', value: data.javaVersion || '暂无' },
       { label: '内存范围', value: `${data.minMemoryMb}–${data.maxMemoryMb} MB` },

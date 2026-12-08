@@ -15,8 +15,10 @@ const fields = computed(() => {
   const environment = props.java
   return [
     { label: '环境 ID', value: environment.id },
+    { label: '环境名称', value: environment.javaName },
     { label: 'Java 版本', value: environment.javaVersion },
-    { label: '可执行文件路径', value: environment.executablePath },
+    { label: '可执行文件路径', value: environment.javaPath },
+    { label: '描述', value: environment.javaDescription },
     { label: '创建时间', value: formatTime(environment.createTime) },
     { label: '更新时间', value: formatTime(environment.updateTime) }
   ]
@@ -27,7 +29,7 @@ const fields = computed(() => {
 <template>
   <MCard title="查看详情" :icon="Info" class="java-environment-details-drawer">
     <div class="java-environment-details-drawer__body">
-      <h3>{{ java.javaVersion }}</h3>
+      <h3>{{ java.javaName }}</h3>
       <dl class="java-environment-details-drawer__grid">
         <div v-for="field in fields" :key="field.label">
           <dt>{{ field.label }}</dt>

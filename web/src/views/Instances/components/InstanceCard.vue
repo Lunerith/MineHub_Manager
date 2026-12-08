@@ -29,7 +29,7 @@ const emit = defineEmits<{ openConsole: [], openFiles: [], menuSelect: [key: str
 // 根据实例配置生成展示信息
 const details = computed(() => [
   { key: 'type', value: props.instance.type === 0 ? '单例服' : props.instance.type === 1 ? '群组服' : '未知类型', icon: Boxes },
-  { key: 'core', value: props.instance.coreType === 0 ? 'Paper' : props.instance.coreType === 1 ? 'Purpur' : '未知核心', icon: Cpu },
+  { key: 'core', value: props.instance.coreType === 0 ? 'Purpur' : props.instance.coreType === 1 ? 'Paper' : '未知核心', icon: Cpu },
   { key: 'port', value: String(props.instance.port), icon: Network },
   { key: 'version', value: props.instance.gameVersion, icon: Tag }
 ])

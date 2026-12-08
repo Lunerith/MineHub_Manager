@@ -1,10 +1,10 @@
 <script setup lang="ts">
 // 引入依赖
 import { Settings2 } from 'lucide'
-import { reactive, ref, watch } from 'vue'
+import { reactive, ref } from 'vue'
+import type { Java, JavaSave } from '@/types'
 import type { MFormInstance, MFormRules } from '@minehub/ui'
-import type { Java, JavaSave, JavaTestResult } from '@/types'
-import { MAlert, MButton, MCard, MForm, MFormItem, MInput } from '@minehub/ui'
+import { MAlert, MButton, MCard, MForm, MFormItem, MInput, MTextarea } from '@minehub/ui'
 
 // 定义组件名称
 defineOptions({ name: 'JavaConfigDrawer' })
@@ -14,55 +14,51 @@ const props = defineProps<{
   environment?: Java
   submitting: boolean
   submitError: string
-  testing: boolean
-  testError: string
-  testResult: JavaTestResult | null
 }>()
 
 // 定义组件事件
 const emit = defineEmits<{
   close: []
   submit: [data: JavaSave]
-  test: [path: string]
-  pathChange: []
 }>()
 
 // 定义表单
-const form = reactive<JavaSave>({
+const form = reactive<JavaSave & { javaDescription: string }>({
+  javaName: props.environment?.javaName ?? '',
   javaVersion: props.environment?.javaVersion ?? '',
-  executablePath: props.environment?.executablePath ?? ''
-})
-
-// 路径改变时清除对应的测试结果
-watch(() => form.executablePath, () => emit('pathChange'), { flush: 'sync' })
-
-// 测试成功后回填检测到的 Java 版本
-watch(() => props.testResult, (result) => {
-  if (result?.available && result.detectedVersion) form.javaVersion = result.detectedVersion
+  javaPath: props.environment?.javaPath ?? '',
+  javaDescription: props.environment?.javaDescription ?? ''
 })
 
 // 定义表单校验
 const formRef = ref<MFormInstance>()
 const rules: MFormRules = {
+  javaName: [
+    { required: true, message: '请输入 Java 环境名称' },
+    { max: 100, message: '环境名称不能超过 100 个字符' }
+  ],
   javaVersion: [
     { required: true, message: '请输入 Java 版本' },
     { max: 100, message: 'Java 版本不能超过 100 个字符' }
   ],
-  executablePath: [
+  javaPath: [
     { required: true, message: '请输入 Java 可执行文件路径' },
     { max: 1024, message: '可执行文件路径不能超过 1024 个字符' }
-  ]
+  ],
+  javaDescription: { max: 500, message: '描述不能超过 500 个字符' }
 }
 
 // 校验表单并提交 Java 环境信息
 async function submit() {
-  if (props.submitting || props.testing) return
+  if (props.submitting) return
   const result = await formRef.value?.validate()
   if (!result?.valid) return
 
   emit('submit', {
+    javaName: form.javaName.trim(),
     javaVersion: form.javaVersion.trim(),
-    executablePath: form.executablePath.trim()
+    javaPath: form.javaPath.trim(),
+    javaDescription: form.javaDescription?.trim() ?? ''
   })
 }
 </script>
@@ -76,26 +72,28 @@ async function submit() {
         <p v-if="props.submitError" class="java-environment-config-drawer__error" role="alert">{{ props.submitError }}</p>
 
         <section class="java-environment-config-drawer__section">
+          <MFormItem path="javaName" label="环境名称">
+            <MInput v-model="form.javaName" :maxlength="100" :disabled="props.submitting" placeholder="输入环境名称" />
+          </MFormItem>
           <MFormItem path="javaVersion" label="Java 版本">
             <MInput v-model="form.javaVersion" :maxlength="100" :disabled="props.submitting" placeholder="例如 21.0.6" />
           </MFormItem>
-          <MFormItem path="executablePath" label="Java 可执行文件路径">
+          <MFormItem path="javaPath" label="Java 可执行文件路径">
             <div class="java-environment-config-drawer__path-control">
               <div class="java-environment-config-drawer__path-input">
                 <MInput
-                  v-model="form.executablePath"
+                  v-model="form.javaPath"
                   :maxlength="1024"
                   :disabled="props.submitting"
                   placeholder="例如 D:\DevTools\Java\bin\java.exe"
                 />
-                <MButton :loading="props.testing" :disabled="props.submitting || props.testing || !form.executablePath.trim() || form.executablePath.length > 1024" @click="emit('test', form.executablePath.trim())">测试</MButton>
               </div>
               <p class="java-environment-config-drawer__path-hint">填写服务端主机上的 Java 可执行文件完整路径，包含文件名：Windows 为 java.exe，Linux 为 java。</p>
-              <p v-if="props.testError" class="java-environment-config-drawer__error">{{ props.testError }}</p>
-              <p v-else-if="props.testResult" :class="props.testResult.available ? 'java-environment-config-drawer__success' : 'java-environment-config-drawer__error'">
-                {{ props.testResult.available ? `测试成功，Java 版本：${props.testResult.detectedVersion || '未知'}` : (props.testResult.reason || 'Java 环境不可用') }}
-              </p>
+              <p class="java-environment-config-drawer__path-hint">保存后可通过环境列表的右键菜单测试。</p>
             </div>
+          </MFormItem>
+          <MFormItem path="javaDescription" label="描述">
+            <MTextarea v-model="form.javaDescription" :max-length="500" :rows="3" :disabled="props.submitting" placeholder="选填，填写环境说明" />
           </MFormItem>
         </section>
       </div>
@@ -104,7 +102,7 @@ async function submit() {
     <template #footer>
       <div class="java-environment-config-drawer__footer">
         <MButton type="text" :disabled="props.submitting" @click="emit('close')">取消</MButton>
-        <MButton type="primary" :loading="props.submitting" :disabled="props.submitting || props.testing" @click="submit">保存环境</MButton>
+        <MButton type="primary" :loading="props.submitting" :disabled="props.submitting" @click="submit">保存环境</MButton>
       </div>
     </template>
   </MCard>

@@ -6,7 +6,7 @@ import { useRefreshQueue } from '@/composables'
 import { javaActions } from './constants/javaActions'
 import JavaContent from './components/JavaContent.vue'
 import JavaActions from './components/JavaActions.vue'
-import type { Java, JavaSave, JavaTestResult } from '@/types'
+import type { Java, JavaSave } from '@/types'
 import { useConfirm, useDrawer, useMessage } from '@minehub/ui'
 import JavaConfigDrawer from './components/JavaConfigDrawer.vue'
 import JavaDetailsDrawer from './components/JavaDetailsDrawer.vue'
@@ -41,8 +41,11 @@ async function saveJava(data: JavaSave, success: () => void, id?: string) {
   submitError.value = ''
 
   try {
-    if (id) await updateJava(id, data)
-    else await createJava(data)
+    const response = id ? await updateJava(id, data) : await createJava(data)
+    if (!response.data.data) {
+      submitError.value = '保存 Java 环境失败'
+      return
+    }
     success()
   } catch (error: unknown) {
     submitError.value = error instanceof Error ? error.message : '保存 Java 环境失败'
@@ -54,39 +57,8 @@ async function saveJava(data: JavaSave, success: () => void, id?: string) {
 // 打开 Java 环境配置抽屉
 function openConfigDrawer(environment?: Java) {
   submitError.value = ''
-  const isTesting = ref(false)
-  const testError = ref('')
-  const testResult = ref<JavaTestResult | null>(null)
-  let testId = 0
-
-  // 清除测试状态并忽略旧请求
-  function clearTest() {
-    testId++
-    isTesting.value = false
-    testError.value = ''
-    testResult.value = null
-  }
-
-  // 测试当前填写的 Java 可执行文件路径
-  async function testPath(executablePath: string) {
-    const id = ++testId
-    isTesting.value = true
-    testError.value = ''
-    testResult.value = null
-    try {
-      const response = await testJava({ executablePath })
-      const result = response.data.data
-      if (id === testId) testResult.value = result
-    } catch (error: unknown) {
-      if (id === testId) testError.value = error instanceof Error ? error.message : '测试 Java 环境失败'
-    } finally {
-      if (id === testId) isTesting.value = false
-    }
-  }
-
   drawer.open({
     width: '600px',
-    onClose: clearTest,
     onSuccess: () => {
       message.success(environment ? 'Java 环境更新成功' : 'Java 环境保存成功')
       void loadJava()
@@ -95,12 +67,7 @@ function openConfigDrawer(environment?: Java) {
       environment,
       submitting: isSubmitting.value,
       submitError: submitError.value,
-      testing: isTesting.value,
-      testError: testError.value,
-      testResult: testResult.value,
       onClose: close,
-      onPathChange: clearTest,
-      onTest: (path) => { void testPath(path) },
       onSubmit: (data) => { void saveJava(data, success, environment?.id) }
     })
   })
@@ -132,6 +99,9 @@ function handleEnvironmentMenu(key: string, id: string) {
     case 'edit':
       openConfigDrawer(environment)
       break
+    case 'test':
+      void testEnvironment(id)
+      break
     case 'delete':
       confirm.open({
         title: '删除 Java 版本',
@@ -139,12 +109,24 @@ function handleEnvironmentMenu(key: string, id: string) {
         confirmText: '删除',
         danger: true,
         onConfirm: async () => {
-          await deleteJava(id)
+          const response = await deleteJava(id)
+          if (!response.data.data) throw new Error('删除 Java 环境失败')
           message.success('Java 环境删除成功')
           void loadJava()
         }
       })
       break
+  }
+}
+
+// 测试已保存的 Java 环境
+async function testEnvironment(id: string) {
+  try {
+    const response = await testJava(id)
+    if (response.data.data) message.success('Java 环境测试成功')
+    else message.error('Java 环境不可用')
+  } catch (error: unknown) {
+    message.error(error instanceof Error ? error.message : '测试 Java 环境失败')
   }
 }
 
