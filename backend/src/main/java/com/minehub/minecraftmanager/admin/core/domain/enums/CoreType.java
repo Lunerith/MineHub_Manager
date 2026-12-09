@@ -17,12 +17,19 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public enum CoreType {
 
-    PURPUR(0, "Purpur"),
-    PAPER(1, "Paper");
+    PURPUR(0, "Purpur", Type.PLUGIN),
+    PAPER(1, "Paper", Type.PLUGIN);
 
     @EnumValue
-    private final int code;             // 启用状态编码
-    private final String description;   // 状态描述
+    private final int code;             // 核心编码
+    private final String description;   // 核心名称
+    private final Type type;            // 核心分类
+
+    public enum Type {
+        PLUGIN, // 插件服
+        MOD,    // 模组服
+        GROUP   // 群组服
+    }
 
     /**
      * 根据类型编码查找类型

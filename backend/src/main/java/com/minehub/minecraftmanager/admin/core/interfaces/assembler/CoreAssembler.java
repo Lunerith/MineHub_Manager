@@ -42,6 +42,7 @@ public class CoreAssembler {
             .id(entity.getId().toString())
             .coreName(entity.getCoreName())
             .coreType(entity.getCoreType().getCode())
+            .coreCategory(entity.getCoreType().getType())
             .coreGameVersion(entity.getCoreGameVersion())
             .corePath(entity.getCorePath())
             .coreDescription(entity.getCoreDescription())
