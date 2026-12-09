@@ -25,4 +25,14 @@ public enum EnableStatus {
     private final int code;             // 启用状态编码
     private final String description;   // 状态描述
 
+    /**
+     * 根据编码查找启用状态
+     *
+     * @param code 启用状态编码
+     * @return 启用状态
+     */
+    public static EnableStatus findByCode(int code) {
+        for (EnableStatus status : values()) if (status.code == code) return status;
+        throw new BusinessException(ResultCode.BAD_REQUEST, "不支持的启用状态");
+    }
 }
