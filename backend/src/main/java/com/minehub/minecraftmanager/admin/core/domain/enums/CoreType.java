@@ -17,8 +17,8 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public enum CoreType {
 
-    PURPUR(0, "Purpur", Type.PLUGIN),
-    PAPER(1, "Paper", Type.PLUGIN);
+    PURPUR(0, "PURPUR", Type.PLUGIN),
+    PAPER(1, "PAPER", Type.PLUGIN);
 
     @EnumValue
     private final int code;             // 核心编码
