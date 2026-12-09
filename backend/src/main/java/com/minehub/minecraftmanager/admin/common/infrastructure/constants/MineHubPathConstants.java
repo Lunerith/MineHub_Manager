@@ -17,4 +17,7 @@ public class MineHubPathConstants {
 
     // 服务端实例目录
     public final String INSTANCE_DIRECTORY = "instances";
+
+    // 服务端备份目录
+    public final String BACKUP_DIRECTORY = "backups";
 }
