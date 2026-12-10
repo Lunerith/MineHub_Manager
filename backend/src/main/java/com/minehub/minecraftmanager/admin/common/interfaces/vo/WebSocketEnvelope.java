@@ -1,5 +1,8 @@
 package com.minehub.minecraftmanager.admin.common.interfaces.vo;
 
+import com.minehub.minecraftmanager.admin.common.domain.enums.MineHubModule;
+import com.minehub.minecraftmanager.admin.common.domain.enums.MineHubOperation;
+import com.minehub.minecraftmanager.admin.common.domain.enums.MineHubType;
 import lombok.Builder;
 
 import java.time.Instant;
@@ -9,7 +12,7 @@ import java.time.Instant;
  *
  * @param module    模块标识
  * @param type      数据类型
- * @param event     事件类型
+ * @param event     操作类型
  * @param data      事件数据
  * @param timestamp 事件时间
  *
@@ -18,4 +21,4 @@ import java.time.Instant;
  */
 
 @Builder
-public record WebSocketEnvelope<T>(String module, String type, String event, T data, Instant timestamp) {}
+public record WebSocketEnvelope<T>(MineHubModule module, MineHubType type, MineHubOperation event, T data, Instant timestamp) {}
