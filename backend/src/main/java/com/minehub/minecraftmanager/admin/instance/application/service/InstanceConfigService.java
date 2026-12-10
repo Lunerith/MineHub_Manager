@@ -97,28 +97,9 @@ public class InstanceConfigService extends ServiceImpl<InstanceMapper, InstanceE
             .map(key -> {
                 String value = config.getProperty(key);
                 return switch (key) {
-                    case "difficulty" -> new InstancePropertiesVO(
-                        key,
-                        value,
-                        "select",
-                        Arrays.stream(InstanceGameDifficulty.values())
-                            .map(item -> new InstancePropertiesVO.Option(item.getValue(), item.getDescription()))
-                            .toList()
-                    );
-                    case "gamemode" -> new InstancePropertiesVO(
-                        key,
-                        value,
-                        "select",
-                        Arrays.stream(InstanceGameMode.values())
-                            .map(item -> new InstancePropertiesVO.Option(item.getValue(), item.getDescription()))
-                            .toList()
-                    );
-                    default -> new InstancePropertiesVO(
-                        key,
-                        value,
-                        "true".equals(value) || "false".equals(value) ? "boolean" : "input",
-                        List.of()
-                    );
+                    case "difficulty" -> new InstancePropertiesVO(key, value, "select", Arrays.stream(InstanceGameDifficulty.values()).map(item -> new InstancePropertiesVO.Option(item.getValue(), item.getDescription())).toList());
+                    case "gamemode" -> new InstancePropertiesVO(key, value, "select", Arrays.stream(InstanceGameMode.values()).map(item -> new InstancePropertiesVO.Option(item.getValue(), item.getDescription())).toList());
+                    default -> new InstancePropertiesVO(key, value, "true".equals(value) || "false".equals(value) ? "boolean" : "input", List.of());
                 };
             }).toList();
     }
