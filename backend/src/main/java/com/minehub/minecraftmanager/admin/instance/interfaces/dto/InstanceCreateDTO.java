@@ -88,12 +88,10 @@ public record InstanceCreateDTO(
     String gameMode,
 
     // 白名单开关
-    @NotNull
-    @Min(0) @Max(1)
-    Integer whitelistMode,
+    @NotBlank
+    String whitelistMode,
 
     // 正版验证开关
-    @NotNull
-    @Min(0) @Max(1)
-    Integer onlineMode
+    @NotBlank
+    String onlineMode
 ) {}

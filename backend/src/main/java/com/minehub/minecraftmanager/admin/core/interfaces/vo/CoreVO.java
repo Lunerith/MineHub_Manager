@@ -26,7 +26,7 @@ import java.time.Instant;
 public record CoreVO(
     String id,
     String coreName,
-    int coreType,
+    String coreType,
     CoreType.Type coreCategory,
     String coreGameVersion,
     String corePath,

@@ -1,7 +1,6 @@
 package com.minehub.minecraftmanager.admin.core.interfaces.dto;
 
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
@@ -25,8 +24,8 @@ public record CoreSaveDTO(
     String coreName,
 
     // 核心类型
-    @NotNull
-    Integer coreType,
+    @NotBlank
+    String coreType,
 
     // 核心支持的游戏版本
     @NotBlank

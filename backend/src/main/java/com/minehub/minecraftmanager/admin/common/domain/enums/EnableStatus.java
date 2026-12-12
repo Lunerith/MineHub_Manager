@@ -5,7 +5,6 @@ import com.minehub.minecraftmanager.admin.common.domain.exception.BusinessExcept
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
-import java.util.Arrays;
 
 /**
  * 定义通用启用状态
@@ -18,11 +17,11 @@ import java.util.Arrays;
 @RequiredArgsConstructor
 public enum EnableStatus {
 
-    DISABLED(0, "关闭"),
-    ENABLED(1, "启用");
+    DISABLED("DISABLED", "关闭"),
+    ENABLED("ENABLED", "启用");
 
     @EnumValue
-    private final int code;             // 启用状态编码
+    private final String code;          // 启用状态编码
     private final String description;   // 状态描述
 
     /**
@@ -31,8 +30,8 @@ public enum EnableStatus {
      * @param code 启用状态编码
      * @return 启用状态
      */
-    public static EnableStatus findByCode(int code) {
-        for (EnableStatus status : values()) if (status.code == code) return status;
+    public static EnableStatus findByCode(String code) {
+        for (EnableStatus status : values()) if (status.code.equals(code)) return status;
         throw new BusinessException(ResultCode.BAD_REQUEST, "不支持的启用状态");
     }
 }

@@ -15,14 +15,14 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public enum InstanceStatus {
 
-    STARTING(0, "启动中"),
-    STARTED(1, "已运行"),
-    STOPPING(2, "停止中"),
-    STOPPED(3, "未运行"),
-    DELETING(4, "删除中"),
-    ERROR(5, "已宕机");
+    STARTING("STARTING", "启动中"),
+    STARTED("STARTED", "已运行"),
+    STOPPING("STOPPING", "停止中"),
+    STOPPED("STOPPED", "未运行"),
+    DELETING("DELETING", "删除中"),
+    ERROR("ERROR", "已宕机");
 
     @EnumValue
-    private final int code;             // 状态码
+    private final String code;          // 状态码
     private final String description;   // 描述
 }

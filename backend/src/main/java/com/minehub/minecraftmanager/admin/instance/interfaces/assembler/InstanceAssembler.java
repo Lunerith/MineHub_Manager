@@ -51,8 +51,8 @@ public class InstanceAssembler {
             .instanceAddress(dto.instanceAddress())
             .instancePort(dto.instancePort())
             .instanceMaxPlayers(dto.maxPlayers())
-            .instanceGameDifficulty(InstanceGameDifficulty.findByValue(dto.gameDifficulty()))
-            .instanceGameMode(InstanceGameMode.findByValue(dto.gameMode()))
+            .instanceGameDifficulty(InstanceGameDifficulty.findByCode(dto.gameDifficulty()))
+            .instanceGameMode(InstanceGameMode.findByCode(dto.gameMode()))
             .instanceWhitelistMode(EnableStatus.findByCode(dto.whitelistMode()))
             .instanceOnlineMode(EnableStatus.findByCode(dto.onlineMode()))
             .instanceStatus(InstanceStatus.STOPPED)
@@ -74,8 +74,8 @@ public class InstanceAssembler {
         entity.setInstanceAddress(dto.instanceAddress());
         entity.setInstancePort(dto.instancePort());
         entity.setInstanceMaxPlayers(dto.maxPlayers());
-        entity.setInstanceGameDifficulty(InstanceGameDifficulty.findByValue(dto.gameDifficulty()));
-        entity.setInstanceGameMode(InstanceGameMode.findByValue(dto.gameMode()));
+        entity.setInstanceGameDifficulty(InstanceGameDifficulty.findByCode(dto.gameDifficulty()));
+        entity.setInstanceGameMode(InstanceGameMode.findByCode(dto.gameMode()));
         entity.setInstanceWhitelistMode(EnableStatus.findByCode(dto.whitelistMode()));
         entity.setInstanceOnlineMode(EnableStatus.findByCode(dto.onlineMode()));
         return entity;
@@ -103,8 +103,8 @@ public class InstanceAssembler {
             .instanceAddress(entity.getInstanceAddress())
             .instancePort(entity.getInstancePort())
             .instanceMaxPlayers(entity.getInstanceMaxPlayers())
-            .instanceGameDifficulty(entity.getInstanceGameDifficulty().getValue())
-            .instanceGameMode(entity.getInstanceGameMode().getValue())
+            .instanceGameDifficulty(entity.getInstanceGameDifficulty().getCode())
+            .instanceGameMode(entity.getInstanceGameMode().getCode())
             .instanceWhitelistMode(entity.getInstanceWhitelistMode().getCode())
             .instanceOnlineMode(entity.getInstanceOnlineMode().getCode())
             .instanceStatus(entity.getInstanceStatus().getCode())

@@ -21,11 +21,13 @@ WebSocket 的 STOMP 心跳发送和接收间隔默认均为 10000 毫秒，可�
 
 - `GET /api/cores`：查询核心列表
 - `GET /api/cores/{id}`：查询核心详情
-- `POST /api/cores`：使用 `multipart/form-data` 提交 `name`、`coreType`、`gameVersion`、可选 `description` 和 `file`，上传 JAR 并创建核心信息
-- `PUT /api/cores/{id}`：使用 JSON 提交 `name`、`coreType`、`gameVersion` 和可选 `description`，更新核心信息，不替换文件
+- `POST /api/cores`：使用 `multipart/form-data` 提交 `coreName`、`coreType`、`coreGameVersion`、可选 `coreDescription` 和 `file`，上传 JAR 并创建核心信息
+- `PUT /api/cores/{id}`：使用 JSON 提交 `coreName`、`coreType`、`coreGameVersion` 和可选 `coreDescription`，更新核心信息，不替换文件
 - `DELETE /api/cores/{id}`：删除核心信息及核心库中的原文件，不影响已创建实例的副本
 
-核心类型编码为 `0`（Paper）和 `1`（Purpur）。上传仅校验文件扩展名，不解析 JAR 内容。核心文件默认大小上限为 512 MB，请求上限为 513 MB；可分别通过 `MINEHUB_UPLOAD_MAX_FILE_SIZE` 和 `MINEHUB_UPLOAD_MAX_REQUEST_SIZE` 调整。
+核心类型编码为 `PAPER` 和 `PURPUR`。上传仅校验文件扩展名，不解析 JAR 内容。核心文件默认大小上限为 512 MB，请求上限为 513 MB；可分别通过 `MINEHUB_UPLOAD_MAX_FILE_SIZE` 和 `MINEHUB_UPLOAD_MAX_REQUEST_SIZE` 调整。
+
+实例请求与响应中的游戏难度使用 `PEACEFUL`、`EASY`、`NORMAL`、`HARD`，游戏模式使用 `SURVIVAL`、`CREATIVE`、`ADVENTURE`、`SPECTATOR`，白名单和正版验证使用 `ENABLED` 或 `DISABLED`。实例状态使用 `STARTING`、`STARTED`、`STOPPING`、`STOPPED`、`DELETING`、`ERROR`。配置文件接口仍使用 `server.properties` 中的小写值和布尔字符串。
 
 创建实例时通过 `GET /api/cores` 获取核心列表，并在 `POST /api/instances` 请求中以字符串 `coreId` 指定核心。实例的游戏版本和核心类型取自所选核心，核心文件复制到实例工作目录时保留核心库中的文件名。创建后不能通过实例更新接口更换核心或修改核心信息。删除核心后，实例仍保留创建时的核心 ID 和配置快照。
 

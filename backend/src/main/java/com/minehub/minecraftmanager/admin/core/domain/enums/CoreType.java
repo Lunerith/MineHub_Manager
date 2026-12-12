@@ -17,12 +17,11 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public enum CoreType {
 
-    PURPUR(0, "PURPUR", Type.PLUGIN),
-    PAPER(1, "PAPER", Type.PLUGIN);
+    PURPUR("PURPUR", Type.PLUGIN),
+    PAPER("PAPER", Type.PLUGIN);
 
     @EnumValue
-    private final int code;             // 核心编码
-    private final String description;   // 核心名称
+    private final String code;          // 核心编码
     private final Type type;            // 核心分类
 
     public enum Type {
@@ -37,8 +36,8 @@ public enum CoreType {
      * @param code  类型编码
      * @return      核心类型
      */
-    public static CoreType findByCode(int code) {
-        for (CoreType type : values()) if (type.code == code) return type;
+    public static CoreType findByCode(String code) {
+        for (CoreType type : values()) if (type.code.equals(code)) return type;
         throw new BusinessException(ResultCode.BAD_REQUEST, "不支持的核心类型");
     }
 }
