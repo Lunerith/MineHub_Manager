@@ -1,10 +1,9 @@
 // 引入依赖
 import { readonly, ref } from 'vue'
+import { WEBSOCKET_STATUS } from '@/constants'
+import type { WebSocketStatus } from '@/types'
 import { Client, ReconnectionTimeMode } from '@stomp/stompjs'
 import type { IMessage, StompSubscription } from '@stomp/stompjs'
-
-// 定义连接状态
-export type WebSocketStatus = 'disconnected' | 'connecting' | 'connected' | 'reconnecting'
 
 // 定义订阅信息
 interface SubscriptionEntry {
@@ -15,13 +14,13 @@ interface SubscriptionEntry {
 
 // 定义变量
 let client: Client | undefined
-let connectionPromise: Promise<void> | undefined
 let resolveConnection: (() => void) | undefined
+let connectionPromise: Promise<void> | undefined
 let rejectConnection: ((error: Error) => void) | undefined
 
 // 定义订阅和状态
 const subscriptions = new Set<SubscriptionEntry>()
-const status = ref<WebSocketStatus>('disconnected')
+const status = ref<WebSocketStatus>(WEBSOCKET_STATUS.DISCONNECTED)
 
 // 完成或取消等待中的连接
 function settleConnection(error?: Error) {
@@ -47,7 +46,7 @@ function createClient() {
 
   // 创建客户端连接 & 每次连接成功后重新建立仍然有效的订阅
   stompClient.onConnect = () => {
-    status.value = 'connected'
+    status.value = WEBSOCKET_STATUS.CONNECTED
     for (const entry of subscriptions) entry.subscription = stompClient.subscribe(
       entry.destination,
       entry.callback
@@ -58,14 +57,14 @@ function createClient() {
   // 断开客户端连接
   stompClient.onWebSocketClose = () => {
     for (const entry of subscriptions) entry.subscription = undefined
-    status.value = stompClient.active ? 'reconnecting' : 'disconnected'
+    status.value = stompClient.active ? WEBSOCKET_STATUS.RECONNECTING : WEBSOCKET_STATUS.DISCONNECTED
     settleConnection(new Error('Websocket 客户端连接已关闭'))
   }
 
   // 客户端断开连接回调
   stompClient.onStompError = (frame) => {
     settleConnection(new Error(frame.headers.message || 'STOMP 连接失败'))
-    status.value = stompClient.active ? 'reconnecting' : 'disconnected'
+    status.value = stompClient.active ? WEBSOCKET_STATUS.RECONNECTING : WEBSOCKET_STATUS.DISCONNECTED
     if (stompClient.active) stompClient.forceDisconnect()
   }
 
@@ -74,11 +73,11 @@ function createClient() {
 
 // 建立共享连接
 function connect(): Promise<void> {
-  if (status.value === 'connected') return Promise.resolve()
+  if (status.value === WEBSOCKET_STATUS.CONNECTED) return Promise.resolve()
   if (connectionPromise) return connectionPromise
 
   client ??= createClient()
-  status.value = client.active ? 'reconnecting' : 'connecting'
+  status.value = client.active ? WEBSOCKET_STATUS.RECONNECTING : WEBSOCKET_STATUS.CONNECTING
 
   connectionPromise = new Promise<void>((resolve, reject) => {
     resolveConnection = resolve
@@ -95,7 +94,7 @@ async function disconnect() {
   settleConnection(new Error('WebSocket 已主动断开'))
   subscriptions.clear()
   if (client) await client.deactivate()
-  status.value = 'disconnected'
+  status.value = WEBSOCKET_STATUS.DISCONNECTED
 }
 
 // 发送 STOMP 消息

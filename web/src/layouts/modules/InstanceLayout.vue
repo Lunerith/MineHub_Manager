@@ -3,13 +3,14 @@
 import { Server } from 'lucide'
 import { MEmpty } from '@minehub/ui'
 import type { InstanceLayoutMode } from '@/types'
+import { INSTANCE_LAYOUT_MODE } from '@/constants'
 
 // 定义布局模式
 defineProps<{ mode: InstanceLayoutMode }>()
 </script>
 
 <template>
-  <div class="instance-layout" :class="{ 'instance-layout--grid': mode === 'grid', 'is-empty': !$slots.default }">
+  <div class="instance-layout" :class="{ 'instance-layout--grid': mode === INSTANCE_LAYOUT_MODE.GRID, 'is-empty': !$slots.default }">
     <slot>
       <MEmpty
         :icon="Server"
@@ -27,8 +28,9 @@ defineProps<{ mode: InstanceLayoutMode }>()
 
   &--grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
     gap: var(--mh-semantic-spacing-comfortable);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+
     &:not(.is-empty) { align-content: start; }
   }
 

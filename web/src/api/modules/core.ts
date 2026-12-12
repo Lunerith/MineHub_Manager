@@ -17,7 +17,7 @@ export function getCore(id: string) {
 export function createCore(data: CoreSave, file: File, config: Pick<AxiosRequestConfig<FormData>, 'onUploadProgress'> = {}) {
   const formData = new FormData()
   formData.append('coreName', data.coreName)
-  formData.append('coreType', String(data.coreType))
+  formData.append('coreType', data.coreType)
   formData.append('coreGameVersion', data.coreGameVersion)
   if (data.coreDescription !== undefined) formData.append('coreDescription', data.coreDescription)
   formData.append('file', file)

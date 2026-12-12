@@ -1,5 +1,6 @@
 // 引入依赖
 import { ref, type Ref } from 'vue'
+import { APP_THEME } from '@/constants'
 import type { AppTheme } from '@/types'
 import { prefersReducedMotion } from '@minehub/ui'
 
@@ -16,7 +17,7 @@ export function useThemeTransition(options: ThemeTransitionOptions) {
   // 切换主题并从点击位置展开圆弧扫描
   async function toggleTheme(event?: MouseEvent) {
     if (isTransitioning.value) return
-    const nextTheme: AppTheme = options.theme.value === 'light' ? 'dark' : 'light'
+    const nextTheme: AppTheme = options.theme.value === APP_THEME.LIGHT ? APP_THEME.DARK : APP_THEME.LIGHT
     const applyTheme = () => {
       if (options.setTheme) options.setTheme(nextTheme)
       else options.theme.value = nextTheme
